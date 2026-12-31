@@ -292,9 +292,9 @@ await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', as
   await page.waitForSelector('#lns .lnc');
   assert.equal(await page.title(), 'Daftar Lin · Teman Komuter');
   assert.equal(await page.locator('#lns .lnc').count(), 8);
-  assert.match(await page.textContent('#lns .hw4'), /Rata-rata \d+ menit/);
+  assert.match(await page.textContent('#lns .hwt'), /Rata-rata.*Sibuk Pagi 06\.00–09\.00\d+ menit/);
   assert.equal(await page.locator('#lns .ov').count(), 0);
-  assert.equal(await page.locator('#lns .hw4').count(), 8); // Priok dan Bandara satu kalimat, Merak dan Walahar daftar jam
+  assert.equal(await page.locator('#lns .hwt').count(), 8); // Priok dan Bandara satu kalimat, Merak dan Walahar daftar jam
   assert.match(
     await page.textContent('#lns .lnc[data-l="W"] .hflat'),
     /Stasiun Cikarang, pukul 06\.14, 08\.05, 11\.03, 13\.25, 15\.34, 18\.50, 21\.05/,
@@ -306,12 +306,14 @@ await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', as
   // Satu arah tampil; tombol arah menggantinya.
   assert.equal(await page.locator('#lns details.lnc[data-l="B"] .hd2:visible').count(), 1);
   await page.locator('#lns .lnc').first().locator('[data-s="g"] > summary').first().click();
-  await page.locator('#lns .lnc').first().locator('g[data-h="7"]').first().click();
+  await page.locator('#lns .lnc').first().locator('.hb [data-h="7"]').first().click();
   assert.match(await page.textContent('#lns .lnc .hcap'), /^Pukul 07\.00–07\.59: \d+ KA/);
-  assert.match(await page.textContent('#lns .lnc .hsrc'), /Dihitung di Stasiun Citayam/);
+  // Stasiun hitungan bisa diganti: yang paling banyak KA, atau stasiun tertentu.
+  await page.selectOption('#lns select[data-l="B"]', '');
+  assert.match(await page.textContent('#lns .lnc .hsrc'), /berangkat dari Stasiun Citayam/);
   assert.ok((await page.locator('#lns .lnc').first().locator('.rel li').count()) >= 4);
   await page.selectOption('#lns select[data-l="B"]', 'BOO');
-  assert.match(await page.textContent('#lns .lnc .hsrc'), /Dihitung di Stasiun Bogor/);
+  assert.match(await page.innerText('#lns .lnc .lsum'), /^Tiap \d+–\d+ menit di Bogor$/);
   assert.equal(await page.locator('#lns details.lnc[data-l="B"][open]').count(), 1);
   // Lin dengan jadwal rata (Tanjung Priok) cukup satu kalimat, tanpa grafik.
   await page.locator('#lns details.lnc[data-l="P"] > summary').click();
@@ -323,7 +325,7 @@ await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', as
   await page.click('#lday [data-d="L"]');
   assert.doesNotMatch(await page.textContent('#lns'), /Sibuk/);
   await page.click('#lday [data-d="K"]');
-  assert.match(await page.textContent('#lns .hw4'), /Sibuk Pagi/);
+  assert.match(await page.textContent('#lns .hwt'), /Sibuk Pagi/);
   await page.locator('#lns .lnc').first().locator('[data-s="s"] > summary').click();
   await page.locator('#lns button[data-c="DP"]').click();
   assert.equal(await page.isVisible('#vs'), true);
@@ -876,7 +878,7 @@ await check(
     await q.click('#mn [data-m="vl"]');
     await q.click('#lns details.lnc > summary');
     await q.click('#lns [data-s="g"] > summary');
-    const svg = q.locator('#lns svg.hb').first();
+    const svg = q.locator('#lns .hb').first();
     await svg.focus();
     await q.keyboard.press('End');
     const last = +(await svg.getAttribute('aria-valuenow'));
@@ -902,6 +904,9 @@ await check('huruf browser 200%: tidak ada gulir mendatar atau tombol terpotong'
       const W = document.documentElement.clientWidth;
       return [
         ...(document.documentElement.scrollWidth > W ? ['halaman melebar'] : []),
+        ...[...document.querySelectorAll('.hwt')]
+          .filter((e) => e.offsetWidth > e.parentElement.offsetWidth)
+          .map(() => 'tabel melewati kartu'),
         ...[...document.querySelectorAll('button, summary, h2, p, b')]
           .filter(
             (e) =>
@@ -2157,7 +2162,7 @@ await check(
     assert.equal(await p.locator('#pp .gone').count(), 0);
     await p.click('#mn [data-m="vl"]');
     const on = () => p.textContent('#lday .on');
-    const sum = () => p.locator('.lsum').first().textContent();
+    const sum = () => p.locator('.lnc').first().textContent(); // jumlah KA tiap rute
     assert.equal(await on(), 'Hari Kerja');
     const kerja = await sum();
     await p.click('#lday [data-d="L"]');
@@ -2242,7 +2247,7 @@ await check(
     await p.click('#mn [data-m="vl"]');
     await p.click('.lnc[data-l="B"] > summary');
     const potong = await p
-      .locator('.hw4 small:visible')
+      .locator('.hwt :is(th, td):visible')
       .evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
     assert.deepEqual(potong, []);
     await p.context().close();
@@ -2299,6 +2304,86 @@ await check('dini hari: KA terakhir dari hasil pagi ini tetap pada tanggal yang 
   assert.doesNotMatch(await p.innerText('#o'), /Sudah berangkat/);
   await p.context().close();
 });
+
+await check(
+  'daftar lin: mulai dari stasiun dan arah pengguna, dengan KA pertama dan terakhir',
+  async () => {
+    const p = await fresh('07:20:00', '2027-01-06');
+    const buka = async () => {
+      await p.click('#mn [data-m="vl"]');
+      await p.waitForSelector('#lns .lnc');
+    };
+    const bogor = p.locator('#lns .lnc[data-l="B"]');
+    // Belum pernah mencari: rute bawaan bukan milik pengguna, jadi memakai stasiun dengan KA terbanyak.
+    await buka();
+    assert.equal(await bogor.locator('select').inputValue(), '');
+    await p.evaluate(() => localStorage.setItem('jkrl_last', '{"a":"NMO","b":"DP"}'));
+    await p.reload();
+    await p.waitForSelector('main:not(.booting)');
+    await buka();
+    assert.equal(await bogor.locator('select').inputValue(), 'NMO');
+    assert.equal(await bogor.locator('.lsum').innerText(), 'Tiap 63 menit di Nambo');
+    await bogor.locator('summary').first().click();
+    assert.equal(await bogor.locator('.ldir [aria-pressed="true"]').innerText(), 'ke Jakarta Kota');
+    assert.match(
+      (await bogor.locator('.hfl:visible').innerText()).replace(/\s+/g, ' '),
+      /^KA Pertama 04\.55 sampai Jakarta Kota KA Terakhir 22\.50 sampai Depok$/,
+    );
+    // Satu kalimat cukup; tabel hanya untuk jadwal yang tidak rata.
+    assert.equal(await bogor.locator('.hwt:visible').count(), 0);
+    // Arah lainnya: penandanya, kepala kartu, dan isinya ikut berganti.
+    await bogor.locator('.ldir [data-dir="1"]').click();
+    assert.equal(await bogor.locator('.ldir [aria-pressed="true"]').innerText(), 'ke Bogor/Nambo');
+    assert.match(await bogor.locator('.hfl:visible').innerText(), /KA Terakhir Tiba/);
+    // Lin yang tidak melewati stasiun pengguna tetap memakai stasiun dengan KA terbanyak.
+    assert.equal(await p.locator('#lns .lnc[data-l="T"] select').inputValue(), '');
+    // Lipatan diingat per lin: tidak ikut terbuka di lin lain sesudah hari diganti.
+    await bogor.locator('[data-s="s"] > summary').click();
+    await p.click('#lday [data-d="L"]');
+    assert.equal(await p.locator('#lns [data-s="s"][open]').count(), 1);
+    // Hari libur, malam Lin Bandara lebih jarang: tidak disebut sama sepanjang hari.
+    assert.equal(await p.locator('#lns .lnc[data-l="A"] .hflat').count(), 0);
+    assert.match(
+      await p.innerText('#lns .lnc[data-l="A"] .lsum'),
+      /^Tiap 30–60 menit di Manggarai$/,
+    );
+    await p.context().close();
+  },
+);
+
+await check(
+  'grafik KA per jam: semua KA termuat, hurufnya tetap, dan jamnya bisa digeser',
+  async () => {
+    // 31 Desember: KA Tambahan berjalan sampai lewat pukul 01.00.
+    const p = await fresh('12:00:00', '2026-12-31', { viewport: { width: 768, height: 1024 } });
+    await p.click('#mn [data-m="vl"]');
+    await p.click('#lns .lnc[data-l="B"] > summary');
+    const arah = p.locator('#lns .lnc[data-l="B"] .hd2:visible');
+    assert.match(await arah.locator('.hsrc').innerText(), /Termasuk \d+ KA Tambahan .*31 Desember/);
+    await arah.locator('[data-s="g"] > summary').click();
+    const hb = arah.locator('.hb');
+    const jam = await hb.locator('[data-h]').evaluateAll((l) => l.map((x) => +x.dataset.h));
+    assert.ok(jam[0] <= 4 && jam.at(-1) >= 25, jam.join());
+    const huruf = (s) =>
+      hb
+        .locator(s)
+        .first()
+        .evaluate((e) => getComputedStyle(e).fontSize);
+    assert.equal(await huruf('small'), '12px');
+    // Angka hanya satu, dan berpindah ke jam yang dipilih.
+    await hb.scrollIntoViewIfNeeded();
+    const b = await hb.boundingBox();
+    const x = (h) => b.x + ((h - jam[0] + 0.5) / jam.length) * b.width;
+    await p.mouse.move(x(8), b.y + 60);
+    await p.mouse.down();
+    await p.mouse.move(x(15), b.y + 60, { steps: 6 });
+    await p.mouse.up();
+    assert.equal(await hb.locator('.on').count(), 1);
+    assert.equal(await hb.locator('.on').getAttribute('data-h'), '15');
+    assert.match(await arah.locator('.hcap').innerText(), /^Pukul 15\.00–15\.59: \d+ KA/);
+    await p.context().close();
+  },
+);
 
 await check('jenis hari di Daftar Lin tidak mengubah pencarian, papan, dan peta', async () => {
   const p = await fresh('17:40:00', '2027-01-02'); // Sabtu

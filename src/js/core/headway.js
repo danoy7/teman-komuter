@@ -75,6 +75,18 @@ export function relations(trips, c, arrive = false) {
   return [...g.values()].sort((x, y) => y.n - x.n || x.first - y.first);
 }
 
+// Jadwal rata: KA per jam selisihnya paling banyak 1 dan rata-rata keempat waktunya hampir sama (15%).
+// Hasil: rata-rata selang sepanjang hari, atau 0 bila tidak rata.
+export function rata(d) {
+  const a = d.hours.findIndex((v) => v);
+  const act = d.hours.slice(a, d.hours.findLastIndex((v) => v) + 1);
+  const avg = d.periods.map((p) => p.hw?.avg);
+  if (d.counted < 2 || avg.includes(undefined)) return 0;
+  if (Math.max(...act) - Math.min(...act) > 1) return 0;
+  const n = Math.round((d.last - d.first) / (d.counted - 1));
+  return Math.max(...avg) - Math.min(...avg) > n * 0.15 ? 0 : n;
+}
+
 // Ringkasan satu lintas: per arah, stasiun acuan, KA per jam, headway per periode, dan relasi.
 // `at` (opsional) = stasiun pilihan pengguna; bila arah itu tidak punya keberangkatan di sana,
 // dipakai stasiun tersibuk.
@@ -88,6 +100,11 @@ export function lineHeadway(trips, line, at) {
     const ref = ok ? at : refStation(d);
     const arrive = !!ok && !departuresAt(d, at).length;
     const mins = departuresAt(d, ref, arrive);
+    // Tujuan KA yang lewat pada menit m (atau asalnya, bila yang dihitung kedatangan).
+    const ujung = (m) => {
+      const t = d.find((x) => departuresAt([x], ref, arrive)[0] == m);
+      return t && ends(t)[arrive ? 0 : 1][0];
+    };
     return {
       dir,
       ref,
@@ -98,6 +115,9 @@ export function lineHeadway(trips, line, at) {
       times: mins,
       first: mins[0],
       last: mins[mins.length - 1],
+      firstTo: ujung(mins[0]),
+      lastTo: ujung(mins[mins.length - 1]),
+      gap: Math.max(0, ...mins.slice(1).map((m, i) => m - mins[i])),
       hours: hourly(mins),
       periods: PERIODS.map((p) => ({
         ...p,

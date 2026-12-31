@@ -62,7 +62,7 @@ putih di atas dua yang pertama harus berkontras minimal 4,5:1. Isi halaman selal
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
 Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`, Bandara `#262262`, Merak `#00A651`,
 Walahar `#7A3E9D`. Sebagian terlalu terang untuk
-teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang; huruf di dalam ikon memakai `--tx`. Kontras teks minimal 4,5:1. Tema selalu terang.
+teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang (batang grafik bertepi `--lct`, warna lin yang digelapkan, agar kontrasnya minimal 3:1); huruf di dalam ikon memakai `--tx`. Kontras teks minimal 4,5:1. Tema selalu terang.
 
 ## Huruf dan sudut
 
@@ -127,6 +127,8 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Jumlah stasiun singgah `--mu`,
   posisi KA `--tx`, dan pembuka daftar stasiun tulisan biru tanpa latar, agar "Mulai Perjalanan" paling menonjol.
 - Jam, titik, dan label di daftar stasiun sejajar dengan nama stasiunnya, bukan di tengah baris.
+- Di kartu lin, kepalanya menjawab seberapa sering KA datang dan di stasiun mana. Isinya berurutan: arah, stasiun, KA pertama
+  dan terakhir, jarak waktu, lalu yang dilipat (grafik, rute, daftar stasiun).
 - Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
   Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
 - Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk

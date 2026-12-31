@@ -1,5 +1,6 @@
-/* Daftar Lin: ringkasan headway */
+/* Daftar Lin: jarak waktu antar-KA */
 .lnc {
+  --lct: color-mix(in srgb, var(--lc) 60%, var(--tx)); /* tepi batang grafik */
   position: relative;
   background: var(--card);
   box-shadow: var(--lift);
@@ -23,51 +24,74 @@
   border-bottom: 1px dashed var(--bd);
 }
 .hd2 {
-  padding: 10px 0 2px;
+  padding-top: 10px;
 }
+/* Grafik KA per jam: satu kolom per jam. Angka hanya di atas jam yang dipilih, atau di jam tersibuk. */
 .hb {
-  display: block;
-  width: 100%;
-  height: auto;
+  display: flex;
+  height: 104px;
   margin-top: 6px;
-  overflow: visible;
+  cursor: pointer;
+  touch-action: pan-y; /* geser mendatar memilih jam, geser tegak tetap menggulir halaman */
 }
 .hb:focus-visible {
   border-radius: var(--r-s);
 }
-.hb .pk {
-  fill: var(--soft);
+.hb span {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--bd);
 }
-.hb .bl {
-  stroke: var(--bd);
-  stroke-width: 1;
+.hb .on {
+  z-index: 1; /* angkanya melewati kolom sebelah */
 }
-.hb text {
-  font-size: var(--f-svg);
-  fill: var(--tx);
-  text-anchor: middle;
-  font-weight: 700;
+.hb .sbk {
+  background: var(--soft);
 }
-.hb text.ax {
-  fill: var(--mu);
-  font-weight: 400;
-}
-.hb .hit {
-  fill: transparent;
-}
-.hb g {
-  cursor: pointer;
-}
-.hb g path {
+.hb i {
+  flex: 1;
+  height: calc(var(--v) * (100% - 16px));
+  margin: 0 1px;
+  border-radius: var(--r-s) var(--r-s) 0 0;
+  background: var(--lc);
+  /* Sebagian warna lin terlalu pucat di atas putih: tepinya digelapkan */
+  box-shadow: inset 0 0 0 1px var(--lct);
   transition: opacity var(--g-cepat);
 }
-.hb:hover g path,
-.hb:has(g.on) g path {
+.hb.pilih span:not(.on) i {
   opacity: var(--o-mati);
 }
-.hb:hover g:hover path,
-.hb:has(g.on) g.on path {
-  opacity: 1;
+.hb small,
+.hb .on::after {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--f-2xs);
+  line-height: var(--l-rapat);
+  white-space: nowrap;
+}
+.hb small {
+  top: 100%;
+  color: var(--mu);
+}
+.hb .on::after {
+  content: attr(data-v) ' KA';
+  bottom: calc(var(--v) * (100% - 16px) + 1px);
+  font-weight: 700;
+}
+/* Di kedua ujung, tulisannya merapat ke dalam agar tidak melewati kartu */
+.hb span:nth-child(-n + 2)::after {
+  left: 0;
+  transform: none;
+}
+.hb span:nth-last-child(-n + 2)::after,
+.hb span:last-child small {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 .hcap {
   margin: 2px 0 6px;
@@ -75,26 +99,61 @@
   color: var(--mu);
   min-height: 1.3em;
 }
-.hw4 > div + div {
-  border-left: 1px solid var(--bd);
+/* KA pertama dan terakhir di stasiun hitungan */
+.hfl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
-.hw4 small {
+.hfl small {
   display: block;
   font-size: var(--f-xs);
+  line-height: var(--l-sedang);
   color: var(--mu);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-.hw4 b {
+.hfl b {
   font-size: var(--f-xl);
+  line-height: var(--l-rapat);
   font-variant-numeric: tabular-nums;
 }
-.hw4 b i {
-  font-style: normal;
+/* Jarak waktu antar-KA */
+.hwt {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
   font-size: var(--f-xs);
-  font-weight: 500;
   color: var(--mu);
+  font-variant-numeric: tabular-nums;
+}
+.hwt th {
+  text-align: left;
+  font-weight: 400;
+}
+.hwt thead th {
+  padding: 4px 0;
+  font-weight: 600;
+}
+.hwt tbody th {
+  color: var(--tx);
+}
+.hwt small {
+  font-size: inherit;
+  color: var(--mu);
+  white-space: nowrap;
+}
+.hwt :is(td, th) + :is(td, th) {
+  padding-left: 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+.hwt tbody :is(td, th) {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-top: 1px solid var(--bd);
+}
+.hwt b {
+  font-size: var(--f-lg);
+  color: var(--tx);
 }
 .lsd {
   margin-top: 10px;
@@ -122,28 +181,39 @@
   transform: rotate(-135deg);
 }
 
-/* Daftar Lin: sumber hitungan, pilihan stasiun, relasi */
+/* Daftar Lin: pilihan stasiun, sumber hitungan, relasi */
 .hsel {
+  position: relative;
   display: grid;
-  text-align: left;
-  gap: 4px;
-  margin-top: 10px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
   font-size: var(--f-md);
   color: var(--mu);
 }
-.hsel span {
-  flex: none;
-}
 .hsel select {
-  flex: 1;
-  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
   border: 1px solid var(--bdk);
   border-radius: var(--r-m);
   background: var(--bg);
   color: var(--tx);
-  padding: 8px 8px;
+  padding: 8px 28px 8px 10px;
   font: inherit;
   font-size: var(--f-lg);
+  text-overflow: ellipsis;
+}
+.hsel::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: 19px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--mu);
+  border-bottom: 2px solid var(--mu);
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 .hsrc {
   margin: 8px 0 0;
@@ -153,12 +223,6 @@
 .hsrc b {
   color: var(--tx);
   font-weight: 600;
-}
-.hw4 small.mx {
-  font-size: var(--f-xs);
-  margin-top: 1px;
-  white-space: normal;
-  line-height: var(--l-rapat);
 }
 .rel {
   margin-top: 10px;
@@ -193,11 +257,6 @@
   --lc: var(--bdk);
   color: var(--mu);
 }
-.rn {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .rb {
   height: 8px;
   background: var(--soft);
@@ -209,6 +268,7 @@
   width: var(--w);
   background: var(--lc);
   border-radius: 0 var(--r-s) var(--r-s) 0;
+  box-shadow: inset 0 0 0 1px var(--lct);
 }
 .rel li > b {
   text-align: right;
@@ -272,29 +332,15 @@ details.lnc[open] > summary .chev {
 .lnb .lsd {
   margin: 10px 0;
 }
-.lnb > .lsd:first-child {
-  margin-top: 0;
-  border-top: 0; /* kepala kartunya sudah bergaris */
-}
-.ldir {
+.lnb .ldir {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  margin: 4px 0 10px;
+  margin: 10px 0;
 }
 .ldir button {
   white-space: normal;
   line-height: var(--l-rapat);
-}
-.hd2 + .hd2 {
-  border-top: 0;
-  margin-top: 0;
-}
-.hw4 small.pr {
-  display: block;
-  font-size: var(--f-xs);
-  color: var(--mu);
-  font-variant-numeric: tabular-nums;
 }
 .hflat {
   margin: 8px 0 10px;
@@ -303,31 +349,6 @@ details.lnc[open] > summary .chev {
   background: var(--soft);
   font-size: var(--f-md);
 }
-.hw4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-radius: var(--r-m);
-  gap: 1px;
-  background: var(--bd);
-  border: 1px solid var(--bd);
-  overflow: hidden;
-}
-
-/* Kotak periode: 2 x 2 di layar sempit agar jam dan angka tidak terpotong */
-.hw4 > div {
-  padding: 6px 8px;
-  background: var(--card);
-  border: 0 !important;
-}
-.lnb {
-  container-type: inline-size;
-}
-@container (max-width: 32.5rem) {
-  .hw4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* Panah buka/tutup, sama dengan di components.css */
 .rel details > summary::after {
   content: '';
@@ -424,18 +445,16 @@ details.lnc[open] > summary .chev {
 
 /* Huruf browser yang besar; lihat huruf-besar.css */
 @media (max-width: 19rem), (min-width: 1000px) and (max-width: 55rem) {
-  .hsel,
-  .hw4 {
+  .hsel {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hw4 > div + div {
-    border-left: 0;
+  .hwt :is(td, th, small) {
+    white-space: normal !important;
   }
   .rel li {
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .rel .rn {
     grid-column: 1 / -1;
-    white-space: normal;
   }
 }

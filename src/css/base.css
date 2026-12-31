@@ -91,8 +91,7 @@
   --z-pilih: 4000;
 
   /* skala huruf dalam rem agar mengikuti setelan huruf browser (lihat docs/panduan-merek.md) */
-  --f-2xs: 0.75rem; /* hanya di dalam ikon dan atribusi */
-  --f-svg: 12px; /* di dalam grafik SVG yang sudah ikut melebar */
+  --f-2xs: 0.75rem; /* hanya di dalam grafik, ikon, dan atribusi */
   --f-xs: 0.8125rem; /* keterangan pendek dan label */
   --f-md: 0.9375rem; /* teks isi */
   --f-lg: 1rem;

@@ -36,7 +36,7 @@ Fitur:
 - **Jika tertinggal**: di bawah tiap titik pindah pada kartu, KA berikutnya dan pukul tibanya (`backup` di `core/perjalanan.js`).
 - **Penanda jalur**: bila suatu rute dilayani lewat Manggarai dan juga Pasar Senen (mis. Bekasi–Angke), kartu menulis "via Manggarai" atau "via Pasar Senen" sebagai pengganti tujuan KA (tujuannya ada di dalam kartu), dan papan Per Stasiun menulisnya di baris nomor KA (`lewat` di `core/trips.js`).
 - **Ikuti KA**: tombol di kartu rincian KA pada Peta. Peta bergeser bersama KA itu (`follow` di `peta.js`) sampai peta digeser sendiri, KA lain dipilih, atau KA tiba. Posisinya tetap perkiraan menurut jadwal.
-- **Daftar Lin**: jumlah KA, KA pertama/terakhir per arah, daftar stasiun termasuk cabang. Pilihan jenis harinya hanya berlaku di layar itu; Per Stasiun dan Peta selalu memakai jadwal hari ini.
+- **Daftar Lin**: seberapa sering KA datang, KA pertama/terakhir per arah beserta tujuannya, grafik per jam, daftar stasiun termasuk cabang. Pilihan jenis harinya hanya berlaku di layar itu; Per Stasiun dan Peta selalu memakai jadwal hari ini.
 - **Jenis hari**: KA di daftar `weekdayOnly` (bertanda "Hanya Hari Kerja") tidak beroperasi pada Sabtu, Minggu, dan Libur Nasional. Dipilih otomatis dari tanggal, termasuk libur nasional (daftar `HOLIDAYS` di `src/js/core/time.js`, dari SKB 3 Menteri 2026 dan 2027; cuti bersama tetap hari kerja). Perbarui daftar itu setiap SKB baru terbit. Waktu dihitung sebagai UTC+7 tetap, jadi tidak terpengaruh zona waktu perangkat.
 - Full Racket dan KA yang berganti nomor (mis. 2115 → 5776 di Duri) ditampilkan sebagai satu perjalanan "tetap di kereta".
 
@@ -170,16 +170,18 @@ Isi divalidasi ketat (`src/js/core/notice.js`) dan selalu ditampilkan sebagai te
 
 Kode dan gayanya (`ui/lintas.js`, `core/headway.js`, `css/daftar-lin.css`) berada di berkas kedua bersama Mode Perjalanan, diunduh sesudah aplikasi tampil.
 
-Daftar Lin menghitung headway (selang antar-KA) dari Gapeka, per lin dan arah
+Daftar Lin menghitung headway (di aplikasi: "Jarak Waktu Antar-KA") dari Gapeka, per lin dan arah
 (`src/js/core/headway.js`): rata-rata dan selang terlama untuk sibuk pagi 06.00–09.00, siang
-10.00–15.00, sibuk sore 16.00–19.00, dan malam 20.00–24.00, ditambah grafik jumlah KA per jam.
+10.00–15.00, sibuk sore 16.00–19.00, dan malam 20.00–24.00, ditambah KA pertama dan terakhir beserta
+tujuannya, dan grafik jumlah KA per jam (dari jam KA pertama sampai jam KA terakhir lin itu).
 
-Supaya transparan:
-
-- Bawaannya dihitung di stasiun yang paling banyak keberangkatan KA lin itu, dan nama stasiunnya
-  selalu ditulis ("Dihitung di St. Citayam: 181 dari 194 KA arah ini berangkat dari sini").
-- Pengguna bisa memilih stasiun lain. Di stasiun ujung (mis. Bogor untuk arah Bogor) yang dihitung
-  adalah kedatangan.
+- **Stasiun hitungan** mulai dari stasiun asal terakhir pengguna bila dilalui lin itu, dan arahnya mengikuti
+  rutenya. Selain itu dipakai stasiun yang paling banyak keberangkatan KA-nya, dan namanya ditulis. Pilihan
+  pengguna di layar ini berlaku selama aplikasi terbuka.
+- Di stasiun ujung (mis. Bogor untuk arah Bogor) yang dihitung adalah kedatangan.
+- **Jadwal rata** (`rata`): bila keempat waktunya hampir sama (selisih paling banyak 15%), cukup satu kalimat
+  "tiap … menit sepanjang hari". Paling banyak 10 KA sehari: semua jamnya ditulis.
+- KA yang hanya beroperasi pada tanggal tertentu ikut dihitung pada tanggal itu dan disebutkan jumlahnya.
 - Daftar relasi (stasiun awal → akhir) menunjukkan jumlah KA tiap relasi dan menandai relasi yang
   tidak lewat stasiun hitung, mis. KA Depok → Jakarta Kota tidak terhitung di Citayam.
 

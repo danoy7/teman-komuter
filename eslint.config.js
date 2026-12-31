@@ -138,6 +138,7 @@ const core = [
   'hourly',
   'headway',
   'lineHeadway',
+  'rata',
   'LEVELS',
   'THEMES',
   'noticeReq',
