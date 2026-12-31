@@ -8,9 +8,7 @@ const tpNow = () => {
   return t < DAY_CUT ? t + 1440 : t;
 };
 function tpClear(ol) {
-  ol.querySelectorAll(':scope > .trn, :scope > .sgm, :scope > .fill, :scope > .fm').forEach((x) =>
-    x.remove(),
-  );
+  ol.querySelectorAll(':scope > .trn, :scope > .sgm, :scope > .fill').forEach((x) => x.remove());
   if (!ol.closest('#o')) tpNote(ol, '');
   delete ol.dataset.k;
 }
@@ -108,24 +106,20 @@ function tpOne(ol, t) {
 
   const sg = tpEl(ol, 'sgm');
   const fl = tpEl(ol, 'fill');
-  const fmv = tpEl(ol, 'fm');
   const tr = tpEl(ol, 'trn', 'i');
   tr.title = 'Perkiraan posisi KA menurut jadwal';
   // Pindah ruas (atau baru dibuat): langsung loncat tanpa transisi.
   const jump = ol.dataset.k != String(k);
   ol.dataset.k = k;
-  if (jump) [fl, fmv, tr].forEach((x) => (x.style.transition = 'none'));
+  if (jump) tr.style.transition = 'none';
   sg.style.top = y0 + 'px';
   sg.style.height = y1 - y0 + 'px';
-  const half = Math.max(0, y - y0) / 2;
   fl.style.top = y0 + 'px';
-  fl.style.height = half + 'px';
-  fmv.style.top = y0 + half + 'px';
-  fmv.style.height = Math.max(0, half - 6) + 'px';
-  tr.style.top = y - 8 + 'px';
+  fl.style.height = Math.max(0, y - y0) + 'px';
+  tr.style.transform = `translateY(${y - 8}px)`;
   if (jump) {
     void tr.offsetHeight;
-    [fl, fmv, tr].forEach((x) => (x.style.transition = ''));
+    tr.style.transition = '';
   }
 
   if (!ol.closest('#o')) tpNote(ol, tandaKa(kataKa(f == 1, tpName(l1)))); // kartu hasil: tpKartu

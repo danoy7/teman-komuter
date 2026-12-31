@@ -151,6 +151,21 @@
   padding-bottom: 4px;
   border-top: 1px solid var(--bd);
 }
+.hwt tr {
+  transition: background-color var(--g-pindah);
+}
+.hwt .kini {
+  background: var(--pilih);
+}
+.hwt .kini th {
+  font-weight: 700;
+}
+.hwt .kini :is(th, td) {
+  color: var(--tx);
+}
+.hwt .kini small {
+  color: inherit;
+}
 .hwt b {
   font-size: var(--f-lg);
   color: var(--tx);

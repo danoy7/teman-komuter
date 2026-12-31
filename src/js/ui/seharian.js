@@ -113,6 +113,7 @@ function pilihan(G, g) {
 function pilihArah(v, fokus) {
   PG = v;
   seharian(...SARG, true);
+  timbul($('pp'));
   $('pg').querySelector(fokus)?.focus({ preventScroll: true });
 }
 $('pg').addEventListener('click', (e) => {

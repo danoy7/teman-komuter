@@ -74,6 +74,14 @@
   flex: 1 1 200px;
 }
 
+.mis {
+  display: block;
+}
+/* "1 menit lagi" tidak terpisah */
+.mis span {
+  white-space: nowrap;
+}
+
 /* ===== Peta OpenStreetMap (Leaflet) ===== */
 .mpx {
   position: relative;

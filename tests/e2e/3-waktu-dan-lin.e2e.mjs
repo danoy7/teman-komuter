@@ -5,6 +5,7 @@ import {
   browser,
   check,
   diam,
+  errors,
   fakeTiles,
   fresh,
   jam,
@@ -841,7 +842,7 @@ await check(
     await p.click('#mn [data-m="vs"]');
     assert.match(
       await p.locator('.fbs').first().textContent(),
-      /lagi malam ini\. KA pertama Senin, 28 Desember, pukul 04\.\d\d\./,
+      /^KA pertama 2 jam \d+ menit lagi\s*Senin, 28 Desember pukul 04\.\d\d$/,
     );
     await p.click('#pm [data-pm="L"]');
     await p.waitForSelector('#pp .tr');
@@ -1009,7 +1010,7 @@ await check(
     await p.waitForSelector('main:not(.booting)');
     await buka();
     assert.equal(await bogor.locator('select').inputValue(), 'NMO');
-    assert.equal(await bogor.locator('.lsum').innerText(), 'Tiap 63 menit di Nambo');
+    assert.equal(await bogor.locator('.lsum').innerText(), 'KA berikutnya 08.00 di Nambo');
     await bogor.locator('summary').first().click();
     assert.equal(await bogor.locator('.ldir [aria-pressed="true"]').innerText(), 'ke Jakarta Kota');
     assert.match(
@@ -1037,6 +1038,74 @@ await check(
     await p.context().close();
   },
 );
+
+await check('Daftar Lin menyebut keadaan saat ini, dan berganti menurut waktu', async () => {
+  const p = await fresh('08:59:00', '2027-01-06');
+  await p.click('#mn [data-m="vl"]');
+  const kartu = p.locator('#lns .lnc[data-l="B"]');
+  const kepala = () => kartu.locator('.lsum').innerText();
+  const baris = () => kartu.locator('tr[aria-current="time"]:visible').allInnerTexts();
+  assert.match(await kepala(), /^Kini tiap ±\d+ menit di \S/);
+  await kartu.locator('summary').first().click();
+  await kartu.locator('[data-s="g"]:visible > summary').click();
+  const jam = () => kartu.locator('.hb:visible .on').getAttribute('data-h');
+  assert.match((await baris()).join('|'), /^Sibuk Pagi[^|]*$/);
+  assert.equal(await jam(), '8');
+  // Menit berganti: baris dan jamnya ikut, tanpa menulis ulang kartunya
+  await kartu.evaluate((e) => (e.tanda = 1));
+  await p.clock.runFor(70_000);
+  assert.equal(await jam(), '9');
+  assert.equal((await baris()).length, 0, 'di antara dua masa tidak ada yang ditandai');
+  assert.equal(await kartu.evaluate((e) => e.tanda), 1);
+  // Jam yang dipilih pengguna tidak dipindahkan
+  await kartu.locator('.hb:visible [data-h="7"]').click();
+  await p.clock.runFor(61_000);
+  assert.equal(await jam(), '7');
+  // Jenis hari lain: ringkasan seharian, tanpa "kini"
+  await p.click('#lday [data-d="L"]');
+  assert.match(await kepala(), /^Tiap \d+(–\d+)? menit di /);
+  assert.equal((await baris()).length, 0);
+  await p.context().close();
+  // Dini hari: KA pertama; larut malam di lin yang sudah habis: KA terakhir
+  const q = await fresh('02:40:00', '2027-01-06');
+  await q.click('#mn [data-m="vl"]');
+  const semua = await q.locator('#lns .lsum .lf:visible').allInnerTexts();
+  assert.equal(semua.length, 8);
+  for (const x of semua) assert.match(x, /^KA pertama( tiba)? 0\d\.\d\d di /);
+  await q.context().close();
+  const r = await fresh('22:40:00', '2027-01-06');
+  await r.click('#mn [data-m="vl"]');
+  assert.match(
+    await r.innerText('#lns .lnc[data-l="W"] .lsum'),
+    /^KA terakhir sudah (berangkat|tiba) pukul 2\d\.\d\d di /,
+  );
+  await r.context().close();
+});
+
+await check('berkas kedua lambat: layarnya menyebut sedang memuat, lalu terisi', async () => {
+  for (const [menu, kotak, teks, isi] of [
+    ['vl', '#lns', 'Memuat daftar lin…', '.lnc'],
+    ['vs', '#pp', 'Memuat jadwal…', '.tr'],
+  ]) {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await fakeTiles(c);
+    let lepas;
+    const tahan = new Promise((ok) => (lepas = ok));
+    await c.route(/assets\/jalan\.[^/]*js$/, async (r) => (await tahan, r.continue()));
+    const p = await c.newPage();
+    p.on('pageerror', (e) => errors.push(String(e)));
+    await p.clock.install({ time: at('07:20:00', '2027-01-06') });
+    await p.goto(server.url);
+    await p.waitForSelector('main:not(.booting)');
+    await p.click(`#mn [data-m="${menu}"]`);
+    if (menu == 'vs') await p.click('#pm [data-pm="L"]');
+    assert.equal(await p.textContent(`${kotak} [role="status"]`), teks);
+    lepas();
+    await p.waitForSelector(`${kotak} ${isi}`);
+    assert.equal(await p.locator('.tunggu').count(), 0);
+    await c.close();
+  }
+});
 
 await check(
   'grafik KA per jam: semua KA termuat, hurufnya tetap, dan jamnya bisa digeser',

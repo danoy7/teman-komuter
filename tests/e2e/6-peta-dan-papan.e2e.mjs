@@ -371,7 +371,10 @@ await check(
     assert.equal(await m.locator('#pg button, #pg select').count(), 0);
     assert.match(await m.textContent('#pp .fbh'), /Lin Merak · ke Rangkasbitung/);
     assert.match(await m.textContent('#pp .hfl'), /KA Pertama \d\d\.\d\d.*KA Terakhir \d\d\.\d\d/);
-    assert.match(await m.textContent('#pp .fbs'), /lagi hari ini\. KA pertama Rabu, 9 Desember/);
+    assert.match(
+      await m.textContent('#pp .fbs'),
+      /^KA pertama \d jam( \d+ menit)? lagi\s*Rabu, 9 Desember pukul 0\d\.\d\d$/,
+    );
     await m.context().close();
     // Lewat tengah malam: KA yang belum berangkat malam ini dahulu, baru jadwal hari berikutnya
     const d = await buka('00:10:00', '2026-12-09', 'BKS');
@@ -465,5 +468,77 @@ await check(
     }
   },
 );
+
+await check(
+  'Per Stasiun: KA yang berangkat melaju keluar sekali, dan tidak bila animasi dimatikan',
+  async () => {
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+      const p = await fresh('07:20:10', '2027-01-06', { reducedMotion });
+      await p.evaluate(() => {
+        window.pergi = [];
+        new MutationObserver((l) => {
+          for (const x of l)
+            for (const e of x.addedNodes)
+              if (e.classList?.contains('pgi')) window.pergi.push(e.dataset.no);
+        }).observe(document.getElementById('pbd'), { childList: true, subtree: true });
+      });
+      await p.click('#mn [data-m="vs"]');
+      await p.waitForSelector('#pbd .fbr');
+      // Satu baris dibuka: garis dan posisi KA ada di dalamnya
+      const no = await p.locator('#pbd .fbr').nth(1).getAttribute('data-no');
+      await p.locator('#pbd .fbr > summary').nth(1).click();
+      const pos = p.locator(`#pbd .fbr[data-no="${no}"] .pbk`);
+      await pos.locator('.posg i svg').waitFor();
+      assert.match(await pos.locator('.posk').textContent(), /^KA /);
+      const awal = await p.locator('#pbd .fbr').first().getAttribute('data-no');
+      assert.deepEqual(await p.evaluate(() => window.pergi), []);
+      for (
+        let i = 0;
+        i < 20 && (await p.locator(`#pbd .fbr:not(.pgi)[data-no="${awal}"]`).count());
+        i++
+      )
+        await p.clock.runFor(60_000);
+      const pergi = await p.evaluate(() => window.pergi);
+      if (reducedMotion == 'reduce') assert.deepEqual(pergi, []);
+      else assert.ok(pergi.includes(awal), pergi.join());
+      await p.waitForFunction(() => !document.querySelector('.pgi'));
+      await p.context().close();
+    }
+  },
+);
+
+await check('Per Stasiun: Segera menyebut menitnya, sama dengan di halaman awal', async () => {
+  const p = await fresh('07:20:10', '2027-01-06');
+  await p.click('#mn [data-m="vs"]');
+  await p.click('#ps');
+  await p.fill('#pkq', 'manggarai');
+  await p.click('#pkl li[data-c="MRI"]');
+  const l = await p.locator('#pbd .stt.sg').allTextContents();
+  assert.ok(l.length > 0);
+  for (const x of l) assert.match(x, /^Segera, [123] menit$/);
+  await p.context().close();
+});
+
+await check('peta: kartu KA menyebut sisa waktu ke stasiun yang dituju', async () => {
+  const p = await fresh('07:20:10', '2027-01-06');
+  await p.click('#mn [data-m="vp"]');
+  await p.waitForSelector('.mt');
+  await p.locator('.mt').first().dispatchEvent('click');
+  const t = await p.textContent('#mpi .mis');
+  assert.match(t, /^Tiba di \S.* (\d+ menit lagi|sekarang)$/);
+  // Tanpa rute milik pengguna, yang disebut stasiun berikutnya
+  assert.ok(
+    (await p.textContent('#mpi .mib')).includes(t.match(/^Tiba di (.*?) (\d|sekarang)/)[1]),
+  );
+  // Penanda ketuk yang tidak terlihat tidak ikut dianimasikan
+  await p.clock.runFor(3000);
+  assert.equal(
+    await p.evaluate(
+      () => document.getAnimations().filter((a) => a.effect.target.closest('.mt')).length,
+    ),
+    0,
+  );
+  await p.context().close();
+});
 
 await akhiri();

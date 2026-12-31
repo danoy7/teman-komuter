@@ -232,7 +232,7 @@ await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', as
   assert.match(await page.textContent('#lns .lnc .hsrc'), /berangkat dari Stasiun Citayam/);
   assert.ok((await page.locator('#lns .lnc').first().locator('.rel li').count()) >= 4);
   await page.selectOption('#lns select[data-l="B"]', 'BOO');
-  assert.match(await page.innerText('#lns .lnc .lsum'), /^Tiap \d+–\d+ menit di Bogor$/);
+  assert.match(await page.innerText('#lns .lnc .lsum'), /^Kini tiap ±\d+ menit di Bogor$/);
   assert.equal(await page.locator('#lns details.lnc[data-l="B"][open]').count(), 1);
   // Lin dengan jadwal rata (Tanjung Priok) cukup satu kalimat, tanpa grafik.
   await page.locator('#lns details.lnc[data-l="P"] > summary').click();

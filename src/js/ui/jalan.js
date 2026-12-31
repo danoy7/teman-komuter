@@ -19,7 +19,10 @@ function jalan() {
 }
 // Daftar Lin digambar berkas kedua. Bila berkasnya gagal diunduh, dicoba lagi saat menunya dibuka lagi.
 async function lintas() {
-  if (!SIAP) await jalan();
+  if (!SIAP) {
+    $('lns').innerHTML = tunggu('Memuat daftar lin…');
+    await jalan();
+  }
   if (SIAP) SIAP.lintas(DAY);
   else
     $('lns').innerHTML =

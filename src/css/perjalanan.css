@@ -67,6 +67,7 @@ main:has(#vj:not([hidden])) #jb {
   border-radius: var(--r-l);
   background: var(--pri);
   color: var(--on);
+  transition: background-color var(--g-pindah);
 }
 .jp > b {
   font-size: var(--f-xl);
@@ -299,6 +300,31 @@ main:has(#vj:not([hidden])) #jb {
   height: 16px;
   overflow: hidden;
   margin-top: 6px;
+}
+/* Di Mode Perjalanan: dari stasiun naik sampai stasiun turun, di atas putih supaya warna linnya terbaca */
+.jp .posg {
+  box-sizing: content-box;
+  margin-top: 10px;
+  border: solid var(--card);
+  border-width: 6px 10px;
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.posg[hidden] {
+  display: none;
+}
+.posg.rapat b {
+  top: 5px;
+  margin-left: 2px;
+  width: 6px;
+  height: 6px;
+  border-width: 1px;
+}
+.pbk {
+  padding: 0 14px 10px;
+}
+#pbd .posg i {
+  animation: none;
 }
 /* Rel */
 .posg::before {

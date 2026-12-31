@@ -168,9 +168,70 @@ const KRL =
   '<path class="pt" d="M17 8l2-2.5L21 8l-2 2.5zM19 4.8v6.4"/>' + // pantograf
   '<path class="kc" d="M4.6 4.6h2.2v6.8H4.6zM53.2 4.6h2.2v6.8h-2.2z"/>' + // kaca kabin
   '<path class="ek" d="M2 4.8h1.6v1.8H2zM2 9.4h1.6v1.8H2z"/><path class="lp" d="M56.4 4.8H58v1.8h-1.6zM56.4 9.4H58v1.8h-1.6z"/></svg>';
+// Garis dari perhentian ke-a sampai ke-b pada KA t, dan kereta di letaknya menurut jadwal. Dipakai di kartu KA terdekat,
+// di Mode Perjalanan, dan pada baris Per Stasiun yang dibuka.
+function garis(e, t, a, b, n) {
+  const s = t.st.filter((x) => x[1] != null);
+  const [d, z] = [s.indexOf(t.st[a]), s.indexOf(t.st[b])];
+  const ruas = z - d;
+  const id = [t.no, a, b].join();
+  if (e.dataset.id != id) {
+    e.dataset.id = id;
+    e.style.setProperty('--lc', lc(t.line));
+    e.classList.toggle('rapat', ruas > 12);
+    e.innerHTML =
+      s
+        .slice(d, z + 1)
+        .map((_, k) => `<b style="--v:${ruas ? k / ruas : 1}"></b>`)
+        .join('') + `<i>${KRL}</i>`;
+  }
+  const q = positions([t], n, DWELL)[0];
+  const di = q && s.indexOf(t.st[q.i]);
+  // Belum terlihat (-0.5) sampai mendekat; di stasiun awalnya, atau sesudah stasiun terakhir, kereta di ujung garis
+  let v = !ruas || n >= s[z][1] ? 1 : -0.5;
+  if (ruas && q) v = Math.min(1, Math.max(v, (di + q.f - d) / ruas));
+  e.lastChild.style.setProperty('--v', v);
+  const tuju = q && !q.at ? di + 1 - d : -1;
+  e.querySelectorAll('b').forEach((x, k) => x.classList.toggle('tuju', k == tuju));
+}
+// Tiga stasiun terakhir sebelum stasiun i
+function sebelum(t, i) {
+  let a = i;
+  for (let k = i - 1, m = 0; k >= 0 && m < 3; k--) if (t.st[k][1] != null) [a, m] = [k, m + 1];
+  return a;
+}
+// Garis tiga stasiun terakhir dan satu kalimat posisi KA t yang akan tiba di perhentian ke-i, di dalam kotak box.
+const POS =
+  '<span class="posg" aria-hidden="true"></span><span class="posk"><span></span><small><span>Perkiraan</span> <span>menurut jadwal</span></small></span>';
+function posisi(box, t, i, n) {
+  if (!box.querySelector('.posg')) box.insertAdjacentHTML('beforeend', POS);
+  garis(box.querySelector('.posg'), t, sebelum(t, i), i, n);
+  const awal = t.st.find((s) => s[1] != null);
+  const p =
+    n >= t.st[i][1] ? `KA berangkat dari ${N[t.st[i][0]]}` : awal != t.st[i] && posisiKa(t, n);
+  const teks =
+    p ||
+    (awal == t.st[i]
+      ? `KA ini berawal dari ${N[awal[0]]}`
+      : `KA berangkat dari ${N[awal[0]]} pukul ${fm(awal[1])}`);
+  const e = box.querySelector('.posk');
+  if (e.firstChild.textContent != teks) e.firstChild.textContent = teks;
+  e.lastChild.hidden = !p; // stasiun awal dan waktu berangkat adalah jadwal, bukan perkiraan
+}
 function hidup() {
-  if ($('vc').hidden || document.hidden) return;
+  if (document.hidden) return;
   const n = tpNow();
+  // Per Stasiun: baris yang dibuka
+  if (!$('vs').hidden)
+    for (const e of $('pbd').querySelectorAll('details[open]:not(.pgi)')) {
+      const t = nowTrips().find((x) => x.no == e.dataset.no);
+      const i = t ? t.st.findIndex((z) => z[0] == PS.dataset.c && z[1] != null) : -1;
+      if (i < 0) continue;
+      if (!e.querySelector('.pbk'))
+        e.firstElementChild.insertAdjacentHTML('afterend', '<div class="pbk"></div>');
+      posisi(e.querySelector('.pbk'), t, i, n);
+    }
+  if ($('vc').hidden) return;
   let box = $('aw').querySelector('.r');
   let legs = box && awTop();
   if (!box && isToday()) {
@@ -183,53 +244,70 @@ function hidup() {
     }
   }
   // KA yang tadi terdekat sudah berangkat
-  document.querySelectorAll('.posk, .posg').forEach((e) => e.parentNode != box && e.remove());
-  if (!box || !legs) return;
-  const { t, i } = legs[0];
-  const awal = t.st.find((s) => s[1] != null);
-  const p = awal != t.st[i] && posisiKa(t, n);
-  const teks =
-    awal == t.st[i]
-      ? `KA ini berawal dari ${N[awal[0]]}`
-      : p || `KA berangkat dari ${N[awal[0]]} pukul ${fm(awal[1])}`;
-  let e = box.querySelector('.posk');
-  if (!e) {
-    box.insertAdjacentHTML(
-      'beforeend',
-      '<span class="posk"><span></span><small><span>Perkiraan</span> <span>menurut jadwal</span></small></span>',
-    );
-    e = box.querySelector('.posk');
-  }
-  if (e.firstChild.textContent != teks) e.firstChild.textContent = teks;
-  e.lastChild.hidden = !p; // stasiun awal dan waktu berangkat adalah jadwal, bukan perkiraan
-  // Garis kedatangan: tiga stasiun terakhir sebelum stasiun naik, dan kereta di letaknya menurut jadwal.
-  const s = t.st.filter((x) => x[1] != null);
-  const naik = s.indexOf(t.st[i]);
-  const awalan = Math.max(0, naik - 3);
-  const ruas = naik - awalan || 1;
-  const q = positions([t], n, DWELL)[0];
-  const di = q && s.indexOf(t.st[q.i]);
-  let v = naik - awalan ? -1 : 1; // -1: belum terlihat; stasiun awal: kereta sudah menunggu di ujung
-  if (naik - awalan && q) v = Math.min(1, (di + q.f - awalan) / ruas);
-  let g = box.querySelector('.posg');
-  if (!g) {
-    e.insertAdjacentHTML(
-      'beforebegin',
-      `<span class="posg" style="--lc:${lc(t.line)}" aria-hidden="true">${s
-        .slice(awalan, naik + 1)
-        .map((_, k) => `<b style="--v:${naik - awalan ? k / ruas : 1}"></b>`)
-        .join('')}<i>${KRL}</i></span>`,
-    );
-    g = e.previousElementSibling;
-  }
-  g.lastChild.style.setProperty('--v', Math.max(v, -0.5));
-  const tuju = q && !q.at ? di + 1 - awalan : -1;
-  g.querySelectorAll('b').forEach((x, k) => x.classList.toggle('tuju', k == tuju));
+  document
+    .querySelectorAll('#vc :is(.posk, .posg)')
+    .forEach((e) => e.parentNode != box && e.remove());
+  if (box && legs) posisi(box, legs[0].t, legs[0].i, n);
 }
-for (const id of ['aw', 'o']) new MutationObserver(hidup).observe($(id), { childList: true });
+for (const id of ['aw', 'o', 'pbd'])
+  new MutationObserver(hidup).observe($(id), { childList: true });
+$('pbd').addEventListener('toggle', hidup, true);
 setInterval(hidup, 5000);
 document.addEventListener('visibilitychange', hidup);
 hidup();
+
+// ---- Per Stasiun: KA yang berangkat melaju ke kanan, lalu KA sesudahnya naik ke tempatnya ----
+// Dipanggil sebelum papannya ditulis ulang; hasilnya dipanggil sesudahnya.
+function geser(bx) {
+  if (CALM.matches || $('vs').hidden) return null;
+  const letak = (f) => [...f.querySelectorAll('.fbr:not(.pgi)')].map((e) => [e.dataset.no, e]);
+  const lama = new Map();
+  for (const f of bx.querySelectorAll('.fb'))
+    lama.set(f.dataset.g, new Map(letak(f).map(([no, e]) => [no, [e, e.offsetTop]])));
+  return () => {
+    for (const f of bx.querySelectorAll('.fb')) {
+      const dulu = lama.get(f.dataset.g) || new Map();
+      const kini = new Map(letak(f));
+      const pergi = [...dulu.values()].filter(([e]) => !kini.has(e.dataset.no) && !e.open);
+      if (!pergi.length) continue;
+      let dy = 0; // KA yang baru masuk daftar ikut naik bersama KA di atasnya
+      for (const [no, e] of kini) {
+        if (dulu.has(no)) dy = dulu.get(no)[1] - e.offsetTop;
+        e.animate(
+          { transform: [`translateY(${dy}px)`, 'none'] },
+          { duration: 280, delay: 200, fill: 'backwards', easing: 'ease-out' },
+        );
+      }
+      for (const [e, y] of pergi) {
+        e.classList.add('pgi');
+        e.style.top = y + 'px';
+        e.inert = true;
+        f.append(e);
+        e.animate(
+          { transform: 'translateX(60%)', opacity: 0 },
+          { duration: 450, easing: 'cubic-bezier(.3,0,.2,1)' },
+        ).onfinish = () => e.remove();
+      }
+    }
+  };
+}
+
+// ---- Peta: sisa waktu di kartu KA yang diketuk ----
+let MSIS = []; // KA dan stasiunnya, menit, dan tulisan menit sebelumnya
+// Sisa waktu KA sampai stasiun yang penting bagi pengguna: asal rutenya, lalu tujuannya sesudah asal itu lewat;
+// di luar rutenya, stasiun berikutnya.
+function sisaKa(no, s, nx, n) {
+  const ke = (c) => s.find((z) => z[0] == c && z[1] > n);
+  const i = (c) => s.findIndex((z) => z[0] == c);
+  const [a, b] = LS.get('last', null) ? [ca(), cb()] : [];
+  const [c, m] = (i(a) >= 0 && i(a) < i(b) && (ke(a) || ke(b))) || nx;
+  const w = Math.ceil(m - n);
+  // Angkanya bergulir saat menit berganti, seperti di kartu KA Berikutnya
+  if (MSIS[0] != no + c || w > MSIS[1]) MSIS = [no + c, w, ''];
+  else if (w < MSIS[1]) MSIS = [no + c, w, dm(MSIS[1])];
+  const kini = MSIS[2] ? `<span class="gl" data-l="${MSIS[2]}">${dm(w)}</span>` : dm(w);
+  return `<b class="mis">Tiba di ${esc(N[c])} <span>${w > 0 ? `${kini} lagi` : 'sekarang'}</span></b>`;
+}
 
 // ---- Catatan perjalanan: diisi Mode Perjalanan setiap kali tiba ----
 function catat(d, a, b, m) {

@@ -330,7 +330,7 @@ details.pre .d {
   justify-content: center;
   font-style: normal;
   pointer-events: none;
-  transition: top 5s linear;
+  transition: transform var(--g-pindah);
   filter: drop-shadow(0 0 2px var(--card));
 }
 .trn::before {
@@ -368,27 +368,10 @@ details.pre .d {
   background: var(--yel);
   z-index: 3;
   pointer-events: none;
-  transition:
-    top 5s linear,
-    height 5s linear;
 }
-.d .fm {
-  position: absolute;
-  left: 4px;
-  width: 8px;
-  z-index: 3;
-  pointer-events: none;
-  transition:
-    top 5s linear,
-    height 5s linear;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='7'%3E%3Cpath d='M1 1l3 4 3-4' fill='none' stroke='%23ffb800' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    repeat-y 0 0 / 8px 7px;
-  animation: fmv 0.7s linear infinite;
-}
-@keyframes fmv {
-  to {
-    background-position: 0 7px;
-  }
+/* Memuat berkas kedua: baru disebut bila lebih dari sekejap */
+.tunggu {
+  animation: muncul var(--g-cepat) 0.4s both;
 }
 .trs {
   margin: 8px 0 0;

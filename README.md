@@ -198,7 +198,7 @@ Aplikasi ini sepenuhnya statis: tidak ada server aplikasi, basis data, atau API 
 Semua berkas dilayani CDN Vercel dari lokasi terdekat pengguna, jadi lonjakan pengguna (jam sibuk,
 gangguan besar) ditangani CDN, bukan oleh satu server.
 
-- Kunjungan pertama sekitar 105 KB terkompresi (data jadwal ~35 KB, Mode Perjalanan ~15 KB); batasnya dijaga `tests/build.test.js`.
+- Kunjungan pertama sekitar 110 KB terkompresi (data jadwal ~35 KB, Mode Perjalanan dan Daftar Lin ~20 KB); batasnya dijaga `tests/build.test.js`.
 - Aset dan data jadwal berhash di-cache satu tahun (`immutable`): dari browser yang sama tidak
   diminta lagi sampai Gapeka/aplikasi berubah.
 - `index.html`, `version.json` (~100 byte), dan `pemberitahuan.json` divalidasi ulang dengan ETag

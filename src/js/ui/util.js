@@ -25,6 +25,13 @@ try {
 const WIDE = matchMedia('(min-width: 1000px)');
 const scroller = () => (WIDE.matches ? document.querySelector('main') : document.scrollingElement);
 
+// Isi yang baru diganti (tab, arah, stasiun, atau jenis hari) muncul sekali, tanpa bergeser.
+const timbul = (...l) =>
+  CALM.matches ||
+  l.forEach((e) => e.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' }));
+// Hanya tampil bila memuatnya terasa lama (css/components.css)
+const tunggu = (t) => `<p class="n tunggu" role="status">${t}</p>`;
+
 // Riwayat browser: tiap pindah menu dan pemilih stasiun mendapat satu entri, sehingga tombol Kembali
 // di ponsel bekerja seperti yang diharapkan. Bingkai tertentu menolak riwayat; aplikasi tetap jalan.
 let VIEW = 'vc'; // menu yang sedang tampil

@@ -70,7 +70,12 @@ function awUi() {
   const R = on ? upcoming(a, b, opMin(nowMin())) : [];
   // KA teratas pada rute yang sama baru saja berangkat: kartunya melaju ke kanan, KA berikutnya muncul di tempat yang sama.
   const pergi =
-    !CALM.matches && AWK == a + b && R[0] && AWR[0]?.x < R[0].x && $('aw').querySelector('.uta');
+    VIEW == 'vc' &&
+    !CALM.matches &&
+    AWK == a + b &&
+    R[0] &&
+    AWR[0]?.x < R[0].x &&
+    $('aw').querySelector('.uta');
   AWK = a + b;
   $('aw').hidden = !on;
   AWR = R;

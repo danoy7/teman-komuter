@@ -79,7 +79,7 @@ export function groups(o, trips) {
 export function rowStatus(depMin, nf) {
   const dd = Math.ceil(depMin - nf);
   if (depMin <= nf) return ['now', 'Sekarang'];
-  if (dd <= 3) return ['sg', 'Segera'];
+  if (dd <= 3) return ['sg', `Segera, ${dd} menit`];
   return ['', dm(dd) + ' lagi'];
 }
 

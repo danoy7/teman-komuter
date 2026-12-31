@@ -505,7 +505,7 @@ async function mapUpd() {
       : `Tidak ada KA berjalan${which}. KA berikutnya pukul ${fm(nextStart(n))}`);
   if ($('mpc').textContent != sum) $('mpc').textContent = sum;
   $('ptc').textContent = P.length ? `${P.length} KA berjalan · perkiraan` : 'Tidak ada KA berjalan';
-  if (MSEL) mapInfo(MSEL, P);
+  if (MSEL) mapInfo(MSEL, P, n);
 }
 
 // Tidak ada KA di jalur: keberangkatan pertama sesudah menit n, hari ini atau pada hari operasi berikutnya.
@@ -524,7 +524,7 @@ function nextStart(n) {
 }
 
 let MINF = ''; // isi rincian terakhir: hanya ditulis ulang bila berubah
-function mapInfo(no, P) {
+function mapInfo(no, P, n) {
   const p = P.find((x) => x.t.no == no);
   const e = $('mpi');
   const close = `<button class="pkx" id="mix" type="button" aria-label="Tutup">✕</button>`;
@@ -542,7 +542,7 @@ function mapInfo(no, P) {
         : `Dari <b>${esc(N[p.a])}</b> menuju ${go}`) +
       (nx[0] == end[0] ? '' : ` · tujuan akhir <b>${fm(end[1])}</b>`);
     h = `<div class="mic" style="--lc:${lc(t.line)}"><div class="mih">${ico(t.line, 'sm')}<b>KA ${esc(t.no)}</b><span>${esc(N[s[0][0]])} → ${esc(dst(t))}</span>${close}</div>
-<div class="mib"><span>${way}</span><button id="mif" type="button">${MFOL == no ? 'Berhenti Mengikuti' : 'Ikuti KA'}</button></div>${tags(t)}</div>`;
+<div class="mib"><span>${SIAP?.sisaKa(no, s, nx, n) || ''}${way}</span><button id="mif" type="button">${MFOL == no ? 'Berhenti Mengikuti' : 'Ikuti KA'}</button></div>${tags(t)}</div>`;
   } else follow(null);
   if (h == MINF) return;
   const id = document.activeElement.id;

@@ -28,7 +28,15 @@
 #ps b {
   font-weight: 700;
 }
+.pgi {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+}
 .fb {
+  position: relative;
   background: var(--card);
   margin-bottom: 12px;
   overflow: hidden;

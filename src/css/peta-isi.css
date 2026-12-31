@@ -104,7 +104,7 @@
 .mt.sel {
   z-index: var(--z-pilih) !important;
 }
-/* Posisi dihitung tiap detik; transisi membuat KA melaju mulus di antaranya */
-.run .mt {
+/* Letaknya dihitung tiap detik. Hanya lingkaran fokus yang terlihat, jadi hanya itu yang meluncur di antaranya. */
+.run .mt:focus-visible {
   transition: transform 1s linear;
 }
