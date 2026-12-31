@@ -133,7 +133,8 @@ const dayUi = () => {
         )} memakai jadwal ${nm(auto)}. <button type="button" id="dayr">Kembali ke Jadwal Otomatis</button>`;
   // Dilipat selama jadwal hari ini; terbuka sendiri bila yang dipilih bukan itu.
   $('dyl').textContent = `${dateShort(v)} · ${DAY == 'L' ? 'Akhir Pekan/Libur' : 'Hari Kerja'}`;
-  if (!isToday() && !GESER) $('dyd').open = true;
+  if (!isToday() && !GESER) $('tmf').open = $('dyd').open = true;
+  timeLine();
   const r = $('dayr');
   if (r) r.onclick = () => setDay(auto);
 };
@@ -290,7 +291,10 @@ if (V0 != 'vc') showV(V0, true, true);
 const sapaReady = jalan();
 
 // Jendela dilebarkan, disempitkan, atau tablet diputar: susun ulang tanpa mengubah menu yang dibuka.
-WIDE.addEventListener('change', () => showV(VIEW, true));
+WIDE.addEventListener('change', () => {
+  showV(VIEW, true);
+  mapRoute(SHOWN[0]);
+});
 if (WIDE.matches) {
   $('vp').hidden = false;
   mapUpd();

@@ -253,14 +253,22 @@ details.pre .d {
   background: var(--bg);
 }
 
-/* Stasiun di luar perjalanan Anda sedikit diredupkan; yang sudah dilewati KA (menurut jadwal)
-   diredupkan lebih kuat, ditandai oleh ui/trainpos.js dengan kelas .lw */
+/* Stasiun di luar perjalanan Anda sedikit diredupkan. Yang sudah dilewati KA (menurut jadwal, kelas .lw
+   dari ui/trainpos.js) memakai teks abu-abu yang tetap terbaca serta titik dan garis abu-abu. */
 .d li.pre,
 .d li.post {
   opacity: var(--o-samar);
 }
 .d li.lw {
-  opacity: var(--o-mati);
+  opacity: 1;
+  color: var(--mu);
+}
+.d li.lw::before {
+  background: var(--bd);
+}
+.d li.lw::after {
+  border-color: var(--bdk);
+  background: var(--bd);
 }
 .d b {
   min-width: 46px;
