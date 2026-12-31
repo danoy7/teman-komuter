@@ -8,21 +8,21 @@
   color: var(--hl);
 }
 
-/* Ubin dipudarkan sedikit agar jalur dan KA menonjol */
+/* Ubin menjadi abu-abu muda agar jalur dan KA menonjol; nama tempat tetap terbaca samar */
 #mpbox .leaflet-tile-pane {
-  filter: saturate(0.55) opacity(0.85);
+  filter: grayscale(1) contrast(0.6) brightness(1.28) opacity(0.52);
 }
 
 /* Stasiun: area sentuh 30 px, titik terlihat lebih kecil */
 .ms > i {
   position: absolute;
   inset: 8px;
-  border: 3.5px solid var(--lc);
+  border: 2.5px solid var(--lc);
   border-radius: 50%;
   background: var(--card);
 }
 .ms.tr2 > i {
-  inset: 5px;
+  inset: 7px;
   border-color: var(--tx);
 }
 .ms.fd {
@@ -71,11 +71,12 @@
   color: var(--mu);
 }
 .z1 .ms > i {
-  inset: 10px;
-  border-width: 2.5px;
+  inset: 11px;
+  border-width: 1.5px;
 }
 .z1 .ms.tr2 > i {
-  inset: 8px;
+  inset: 9px;
+  border-width: 2.5px;
 }
 .z1 .ml:not(.bd, .show, .rt) > span,
 .z0 .ml:not(.mj, .show, .rt) > span,
@@ -103,6 +104,10 @@
 }
 .mt.sel {
   z-index: var(--z-pilih) !important;
+}
+/* .sel milik kolom pilihan stasiun menambah panah kecil di sini */
+.mt.sel::after {
+  content: none;
 }
 /* Letaknya dihitung tiap detik. Hanya lingkaran fokus yang terlihat, jadi hanya itu yang meluncur di antaranya. */
 .run .mt:focus-visible {

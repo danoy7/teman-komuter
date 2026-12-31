@@ -157,7 +157,7 @@
   fill: var(--pri);
 }
 .k-tr .at {
-  fill: var(--bd);
+  fill: color-mix(in srgb, var(--card) 22%, var(--pri));
 }
 .k-tr .gl {
   fill: var(--tx);

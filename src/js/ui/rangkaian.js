@@ -42,21 +42,23 @@ function inks() {
 }
 
 // Satu kereta, menghadap ke kanan, titik tengah di (0, 0). end: 1 kepala, -1 ekor, 0 tengah.
-// Badan perak dengan garis warna lin di kedua sisi; muka kabin berwarna lin.
+// Seluruh badan sewarna lin; atapnya sedikit lebih terang daripada sisi dan muka kabin.
 // loco: lokomotif, badan berwarna lin dengan kabin di kedua ujung dan tanpa pantograf.
 function drawCar(g, l, w, color, end, no, loco, hauled) {
   const h = w / 2;
-  const box = (x, y, bw, bh, r, fill) => {
+  const box = (x, y, bw, bh, r, fill, pekat = 1) => {
+    g.globalAlpha = pekat;
     g.beginPath();
     g.roundRect(x, y, bw, bh, r);
     g.fillStyle = fill;
     g.fill();
+    g.globalAlpha = 1;
   };
   const nose = Math.min(h * 0.85, l * 0.4);
   const c = Math.min(1.5, w * 0.12);
   const R = end > 0 ? [c, nose, nose, c] : end < 0 ? [nose, c, c, nose] : c;
   box(-l / 2, -h, l, w, R, color);
-  // Atap perak; di kabin menyisakan muka berwarna lin.
+  // Atap; di kabin menyisakan mukanya.
   const face = end ? Math.max(l * 0.3, 1) : 0;
   const x0 = -l / 2 + (end < 0 ? face : 0);
   const x1 = l / 2 - (end > 0 ? face : 0);
@@ -71,17 +73,17 @@ function drawCar(g, l, w, color, end, no, loco, hauled) {
         box(l / 2 - w * 0.2, y - w * 0.09, w * 0.16, w * 0.18, w * 0.05, TINK.lampu);
     return;
   }
-  box(x0, -h + side, x1 - x0, w - 2 * side, c * 0.5, TINK.atap);
+  box(x0, -h + side, x1 - x0, w - 2 * side, c * 0.5, TINK.tepi, 0.1);
   if (w < 6) return;
   if (w >= 9) {
     // Garis tengah atap yang lebih terang memberi kesan melengkung
-    box(x0, -h * 0.2, x1 - x0, h * 0.4, 0, TINK.tepi);
+    box(x0, -h * 0.2, x1 - x0, h * 0.4, 0, TINK.tepi, 0.25);
     // Dua unit pendingin udara
     for (const f of [0.26, 0.74]) {
       const cx = x0 + (x1 - x0) * f;
-      box(cx - l * 0.1, -h * 0.42, l * 0.2, h * 0.84, w * 0.05, TINK.ac);
+      box(cx - l * 0.1, -h * 0.42, l * 0.2, h * 0.84, w * 0.05, TINK.atap);
       if (w >= 13) {
-        g.fillStyle = TINK.atap;
+        g.fillStyle = TINK.ac;
         for (const k of [-0.05, 0, 0.05]) g.fillRect(cx + l * k - 0.4, -h * 0.3, 0.8, h * 0.6);
       }
     }
@@ -97,7 +99,7 @@ function drawCar(g, l, w, color, end, no, loco, hauled) {
       g.closePath();
       g.moveTo(cx, -h * 0.66);
       g.lineTo(cx, h * 0.66);
-      g.strokeStyle = TINK.gelap;
+      g.strokeStyle = TINK.tepi;
       g.lineWidth = Math.max(0.8, w * 0.07);
       g.stroke();
     }
@@ -163,7 +165,8 @@ function drawTrains() {
     )
       continue;
     TDRAWN.push([p.t.no, cars]);
-    // Alas: garis tepi gelap tipis (kuning bila dipilih) agar lepas dari garis lin
+    // Alas: tepi putih (kuning bila dipilih) lalu tepi gelap tipis, agar lepas dari garis lin dan tetap
+    // berkontras 3:1 untuk semua warna lin
     const sel = p.t.no == MSEL;
     // Dari jauh satu kereta lebih pendek daripada lebarnya: cukup garis lewat titik tengahnya.
     const far = w < 5;
@@ -188,16 +191,15 @@ function drawTrains() {
       g.stroke();
     };
     g.lineJoin = g.lineCap = 'round';
-    line(w + (sel ? 7 : Math.min(3.4, w * 0.45)), sel ? TINK.lampu : TINK.tepi);
-    line(w + Math.min(1.4, w * 0.3), TINK.gelap);
+    const b = Math.max(w, 5); // dari jauh tetap batang yang jelas
+    line(b + (sel ? 7 : 3.6), sel ? TINK.lampu : TINK.tepi);
+    line(b + 1.4, TINK.gelap);
     const color = lc(p.t.line);
-    // Dari jauh: satu badan utuh, atap perak bertepi warna lin, dengan lampu kuning di kepala
+    line(b, color); // dari jauh inilah badannya; dari dekat menjadi sambungan antarkereta
     if (far) {
-      line(w, color);
-      line(w * 0.5, TINK.atap);
       const [x, y] = mid[0];
       g.beginPath();
-      g.arc(x, y, w * 0.36, 0, 7);
+      g.arc(x, y, b * 0.32, 0, 7);
       g.fillStyle = TINK.lampu;
       g.fill();
       continue;

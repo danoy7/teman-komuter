@@ -541,4 +541,48 @@ await check('peta: kartu KA menyebut sisa waktu ke stasiun yang dituju', async (
   await p.context().close();
 });
 
+await check(
+  'peta: dasarnya abu-abu, jalurnya lembut, dan KA sewarna linnya bertepi gelap',
+  async () => {
+    const p = await fresh('07:20:10', '2027-01-06');
+    await p.click('#mn [data-m="vp"]');
+    await p.waitForSelector('.mt');
+    assert.match(
+      await p.$eval('#mpbox .leaflet-tile-pane', (e) => getComputedStyle(e).filter),
+      /^grayscale\(1\)/,
+    );
+    const pekat = () =>
+      p.$$eval('#mpbox .leaflet-overlay-pane path', (l) =>
+        [...new Set(l.map((e) => e.getAttribute('stroke-opacity')))].sort(),
+      );
+    assert.deepEqual(await pekat(), ['0.55']);
+    await p.click('#mpf [data-l="B"]');
+    assert.deepEqual(await pekat(), ['0.15', '0.7'], 'lin yang dipilih lebih tegas');
+    // Hanya KA Lin Bogor yang tergambar: badannya merah, tepinya gelap, tidak ada lagi atap perak.
+    const warna = await p.evaluate(() => {
+      const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const badan = rgb('#E21F26');
+      const perak = rgb(getComputedStyle(document.documentElement).getPropertyValue('--bd').trim());
+      const c = document.querySelector('.mtc');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const n = { badan: 0, tepi: 0, perak: 0 };
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 250) continue;
+        const sama = (w) => w.every((v, j) => Math.abs(v - d[i + j]) < 4);
+        if (sama(badan)) n.badan++;
+        else if (sama(perak)) n.perak++;
+        // tepinya kurang dari satu piksel, jadi tercampur dengan warna di sebelahnya
+        else if (Math.max(d[i], d[i + 1], d[i + 2]) < 130) n.tepi++;
+      }
+      return n;
+    });
+    assert.ok(warna.badan > 100 && warna.tepi > 20, JSON.stringify(warna));
+    assert.ok(warna.perak < warna.badan / 20, JSON.stringify(warna));
+    // Gaya kolom pilihan stasiun (.sel) tidak menambahkan panah pada KA yang dipilih
+    await p.locator('.mt').first().dispatchEvent('click');
+    assert.equal(await p.$eval('.mt.sel', (e) => getComputedStyle(e, '::after').content), 'none');
+    await p.context().close();
+  },
+);
+
 await akhiri();
