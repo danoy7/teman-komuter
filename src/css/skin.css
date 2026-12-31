@@ -1,7 +1,6 @@
 /* Gaya bersama lintas menu: bentuk tombol dan kartu, pilihan (.seg), menu utama, waktu, papan. */
 .go,
 #go {
-  border-radius: var(--r-s);
   letter-spacing: 0.01em;
 }
 
@@ -38,7 +37,7 @@
   border-radius: var(--r-m);
   background: var(--pilih);
   font-size: var(--f-md);
-  line-height: 1.35;
+  line-height: var(--l-sedang);
   color: var(--tx);
 }
 /* Saran keberangkatan di atas kartu: seluruh barisnya tombol */
@@ -58,15 +57,12 @@
 .sar .chv {
   transform: rotate(-45deg);
 }
-.hidn b {
-  color: var(--hl);
-}
 .hidn .si {
   flex: none;
   width: 16px;
   height: 16px;
   margin-top: 1px;
-  color: var(--hl);
+  color: var(--mu);
 }
 
 /* Hierarki tombol: hanya "Lihat jadwal" yang biru penuh; "Sekarang" tombol sekunder */
@@ -149,10 +145,9 @@
   border-radius: var(--r-p);
   color: var(--mu);
   font-size: min(var(--f-xs), max(12px, 3.4vw));
-  line-height: 1.2;
+  line-height: var(--l-rapat);
   white-space: normal; /* turun baris hanya bila huruf ponsel terlalu lebar */
   font-weight: 500;
-  box-shadow: none;
   background: transparent;
 }
 #mn svg {
@@ -166,7 +161,7 @@
 }
 #mn .on {
   color: var(--hl);
-  font-weight: 700;
+  font-weight: 600;
 }
 #mn .on svg {
   stroke-width: 2.3;
@@ -177,14 +172,14 @@
 @media (prefers-reduced-motion: no-preference) {
   #mn::before {
     transition:
-      transform 0.36s cubic-bezier(0.3, 1.2, 0.4, 1),
-      opacity 0.2s;
+      transform var(--g-pindah) cubic-bezier(0.3, 1.2, 0.4, 1),
+      opacity var(--g-cepat);
   }
   #mn button {
-    transition: color 0.2s;
+    transition: color var(--g-cepat);
   }
   #mn svg {
-    transition: transform 0.2s ease-out;
+    transition: transform var(--g-cepat) ease-out;
   }
   #mn button:active svg {
     transform: scale(0.86);
@@ -194,13 +189,30 @@
     --arah: 1;
   }
   .masuk {
-    animation: masuk 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) 0.07s both;
+    animation: masuk var(--g-pindah) cubic-bezier(0.2, 0.7, 0.2, 1) 0.07s both;
   }
   .keluar[hidden] {
     display: block !important;
     position: fixed;
     pointer-events: none;
-    animation: keluar 0.11s ease-out both;
+    animation: keluar var(--g-cepat) ease-out both;
+  }
+}
+/* Buka dan tutup: panahnya berputar, isi kartunya muncul */
+@media (prefers-reduced-motion: no-preference) {
+  .chv,
+  .chev,
+  summary::after,
+  summary .uj::after {
+    transition: transform var(--g-cepat) ease-out;
+  }
+  :is(.r, .lnc)[open] > :not(summary) {
+    animation: muncul var(--g-cepat) ease-out;
+  }
+}
+@keyframes muncul {
+  from {
+    opacity: 0;
   }
 }
 @keyframes masuk {
@@ -288,20 +300,7 @@
   margin-bottom: 8px;
 }
 
-/* ===== Satu gaya untuk semua pilihan: pilihan aktif = latar biru muda + garis biru =====
-   Tombol biru penuh hanya untuk aksi utama (Lihat jadwal, Mengerti). */
-.seg:not(#mn) .on {
-  color: var(--hl);
-  font-weight: 600;
-  box-shadow: none;
-  background: var(--pilih);
-}
-.seg:not(#mn) .on .ic {
-  opacity: 1;
-}
-
 /* Pilihan dengan lebar sama */
-#day,
 #tmk,
 #g,
 #pm {
@@ -314,8 +313,7 @@
 #g button,
 #pm button {
   white-space: normal;
-  line-height: 1.2;
-  min-height: 40px;
+  line-height: var(--l-rapat);
   text-align: center;
 }
 
@@ -381,6 +379,7 @@
   color: var(--tx);
   font-size: var(--f-xs);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Stasiun singgah dilipat */
@@ -400,14 +399,14 @@ li.more button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin: 2px 0;
+  margin: 0 0 0 -6px;
   padding: 6px 10px 6px 6px;
   border: 0;
   border-radius: var(--r-p);
-  background: var(--soft);
+  background: none;
   color: var(--hl);
   font: inherit;
-  font-size: var(--f-md);
+  font-size: var(--f-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -431,16 +430,10 @@ li.more .si {
   background: var(--warnbg);
   color: var(--tx);
   font-size: var(--f-md);
-  line-height: 1.45;
+  line-height: var(--l-isi);
 }
 .dayn.warn b {
   color: var(--warn);
-}
-
-/* Pilihan yang tidak tersedia */
-.seg button:disabled {
-  opacity: var(--o-mati);
-  cursor: not-allowed;
 }
 
 /* Seharian: lencana di baris sendiri di bawah nama tujuan, tidak menempel */
@@ -472,22 +465,6 @@ li.more .si {
 }
 
 /* ===== Per Stasiun ===== */
-.sti .sb.tx {
-  margin-top: 4px;
-}
-.sti .kd {
-  margin-left: auto;
-  text-align: right;
-}
-.sti .kd.satu {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.sti .kd b {
-  font-size: var(--f-xs);
-}
-
 /* Satu jam untuk semua papan */
 .pclk {
   margin: 0 2px 10px;
@@ -504,13 +481,30 @@ li.more .si {
 .thx {
   font-style: normal;
   font-weight: 700;
-  color: var(--hl);
-}
-.dn .tbt {
-  margin-top: 6px;
 }
 
-/* Pilihan lin dan arah di Jadwal Seharian */
+/* Pilihan lin dan arah di Jadwal Seharian: satu baris */
+.arh {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--bdk);
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.arh select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--tx);
+  font-size: var(--f-lg);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
 #pg .seg {
   display: grid;
   grid-auto-flow: column;
@@ -523,7 +517,20 @@ li.more .si {
   justify-content: center;
   gap: 6px;
   white-space: normal;
-  line-height: 1.2;
+  line-height: var(--l-rapat);
+}
+
+/* Jumlah KA dan tautan KA terlewat sebaris */
+#pn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 0 2px 4px;
+}
+#pn .lnk {
+  margin: 0;
 }
 
 /* Lompat ke jam */
@@ -552,28 +559,13 @@ li.more .si {
   cursor: pointer;
   min-width: 44px;
 }
-.pxb {
-  display: block;
-  width: 100%;
-  margin: 0 0 8px;
-  padding: 10px;
-  border: 1px dashed var(--bd);
-  border-radius: var(--r-m);
-  background: transparent;
-  color: var(--hl);
-  font: inherit;
-  font-size: var(--f-md);
-  font-weight: 600;
-  cursor: pointer;
-}
 
 /* Tujuan biasa tampil normal; tujuan yang berbeda dari biasanya ditekankan */
 .tb .dn b {
   color: var(--tx);
   font-weight: 500;
 }
-.tr.odd .dn b {
-  color: var(--hl);
+.tr.odd:not(.gone) .dn b {
   font-weight: 700;
 }
 .tb > div > *:nth-child(3),
@@ -764,16 +756,13 @@ li.more .si {
 #dt {
   margin-top: 4px;
 }
-#dte {
-  scroll-margin-bottom: calc(var(--mnh) + 10px);
-}
 #dts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 #dts button {
   white-space: normal;
-  line-height: 1.2;
+  line-height: var(--l-rapat);
   padding-inline: 4px;
 }
 .dyj {

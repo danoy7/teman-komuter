@@ -13,6 +13,16 @@
   --hd1: #0a3f94;
   --hd2: #0b74c0;
   --hd3: #3fb4ea; /* cahaya di belakang siluet kereta */
+  /* langit kepala menurut waktu (js/boot.js): kiri, kanan, cahaya; siang memakai --hd1 sampai --hd3 */
+  --fajar-1: #2c3a86;
+  --fajar-2: #9c4a78;
+  --fajar-3: #ffb27a;
+  --senja-1: #3a2a78;
+  --senja-2: #b0472f;
+  --senja-3: #ffb35c;
+  --malam-1: #071a3d;
+  --malam-2: #143a70;
+  --malam-3: #3a6cb4;
   --ka: #f0692a; /* muka KA di header */
   --ac: #14b4c8;
   --yel: #ffb800; /* posisi KA, favorit, angka baru; teks di atasnya --tx */
@@ -45,6 +55,11 @@
   --fokus: var(--tx); /* garis fokus keyboard; putih di kepala biru */
 
   /* bayangan: kartu, kartu terbuka, tombol utama, menu bawah */
+  /* lama gerak: umpan balik (panah, warna, isi kartu), dan perpindahan (menu, jendela). Kereta di kepala, penanda
+     posisi KA, dan gerak berulang punya lamanya sendiri. */
+  --g-cepat: 0.15s;
+  --g-pindah: 0.28s;
+
   --lift:
     0 1px 2px color-mix(in srgb, var(--tx) 4%, transparent),
     0 8px 24px color-mix(in srgb, var(--tx) 6%, transparent);
@@ -58,7 +73,8 @@
   --mnb: max(12px, calc(env(safe-area-inset-bottom) - 8px));
   --mnh: calc(var(--mnb) + 62px);
 
-  /* transparansi: tidak tersedia atau sudah lewat, diredupkan, teks pendamping */
+  /* transparansi: tombol dan ikon nonaktif; titik peta; stasiun di luar perjalanan.
+     Teks yang perlu dibaca diredupkan dengan --mu, bukan transparansi. */
   --o-mati: 0.4;
   --o-redup: 0.6;
   --o-samar: 0.85;
@@ -83,6 +99,10 @@
   --f-xl: 1.125rem;
   --f-2xl: 1.25rem;
   --f-3xl: 1.5rem;
+  /* jarak antarbaris: judul, jam, dan tombol; teks umum; paragraf */
+  --l-rapat: 1.2;
+  --l-sedang: 1.4;
+  --l-isi: 1.5;
   /* skala sudut: kecil, kontrol, kartu, pil */
   --r-s: 4px;
   --r-m: 12px;
@@ -95,6 +115,9 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: calc(
+    var(--mnh) * 1.15
+  ); /* yang difokus papan ketik tidak tertutup menu bawah */
 }
 body {
   margin: 0;
@@ -102,18 +125,25 @@ body {
   background: var(--bg);
   color: var(--tx);
   font:
-    var(--f-lg) / 1.4 system-ui,
+    var(--f-lg) / var(--l-sedang) system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
     sans-serif;
   padding-bottom: env(safe-area-inset-bottom);
 }
+/* Bawaan browser membuat tulisan tebal di dalam tulisan tebal menjadi 900, dan small di luar skala */
+b {
+  font-weight: 700;
+}
+small {
+  font-size: var(--f-xs);
+}
 body.noscroll {
   overflow: hidden;
 }
 a {
-  color: var(--pri);
+  color: var(--hl);
 }
 button,
 input,
@@ -153,6 +183,36 @@ select {
   position: relative;
   z-index: 1; /* menutupi isi menu lama yang sedang memudar */
 }
+/* Langit mengikuti waktu. Halamannya sendiri selalu terang. */
+[data-langit='fajar'] {
+  --hd1: var(--fajar-1);
+  --hd2: var(--fajar-2);
+  --hd3: var(--fajar-3);
+}
+[data-langit='senja'] {
+  --hd1: var(--senja-1);
+  --hd2: var(--senja-2);
+  --hd3: var(--senja-3);
+}
+[data-langit='malam'] {
+  --hd1: var(--malam-1);
+  --hd2: var(--malam-2);
+  --hd3: var(--malam-3);
+}
+/* Bintang, dan jendela kereta yang menyala */
+[data-langit='malam'] .hd::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 45%; /* tidak di belakang judul */
+  background:
+    radial-gradient(circle at 20px 12px, var(--on) 1px, transparent 1.6px),
+    radial-gradient(circle at 96px 40px, var(--hd3) 1px, transparent 1.6px),
+    radial-gradient(circle at 142px 8px, var(--on) 0.8px, transparent 1.4px);
+  background-size: 170px 58px;
+}
+[data-langit='malam'] .ha-k {
+  fill: color-mix(in srgb, var(--yel) 80%, transparent);
+}
 /* Siluet KA di header: ukurannya tetap, kelebihannya terpotong di kiri. */
 .ha {
   position: absolute;
@@ -160,8 +220,15 @@ select {
   bottom: 0;
   width: 643px;
   height: 60px;
+  animation: datang 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; /* meluncur masuk sekali saat aplikasi dibuka */
   /* badan KA memudar sebelum mencapai judul */
   mask-image: linear-gradient(90deg, transparent 79%, var(--tx) 91%);
+}
+@keyframes datang {
+  from {
+    opacity: 0;
+    transform: translateX(-72px);
+  }
 }
 .ha-w {
   stroke: color-mix(in srgb, var(--on) 40%, transparent);
@@ -233,13 +300,13 @@ select {
   font-size: min(var(--f-2xl), 9vw);
   overflow-wrap: anywhere;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--l-rapat);
   letter-spacing: -0.01em;
 }
 .hi small {
   /* tagline; tinggi kepala tetap sama */
   font-size: var(--f-xs);
-  line-height: 1.2;
+  line-height: var(--l-rapat);
 }
 .hd :focus-visible {
   --fokus: var(--on);
@@ -280,14 +347,14 @@ main.booting > :not(#boot) {
   border: 1px solid var(--bd);
   border-radius: var(--r-l);
   padding: 16px;
-  line-height: 1.5;
+  line-height: var(--l-isi);
 }
 .bootErr button {
   margin-top: 12px;
   border: 0;
-  border-radius: var(--r-m);
+  border-radius: var(--r-l);
   padding: 10px 16px;
-  font-weight: 600;
+  font-weight: 700;
   background: var(--pri);
   color: var(--on);
   cursor: pointer;
@@ -319,11 +386,12 @@ main.booting > :not(#boot) {
   gap: 6px;
   border-radius: var(--r-m);
 }
+/* Satu gaya untuk semua pilihan aktif; tombol biru penuh hanya untuk aksi utama. Menu utama (#mn) memakai
+   sorotan yang bergeser, lihat skin.css. */
 .seg .on {
-  background: var(--pri);
-  color: var(--on);
+  background: var(--pilih);
+  color: var(--hl);
   font-weight: 600;
-  box-shadow: none;
 }
 .seg.sm {
   margin: 0;
@@ -339,8 +407,8 @@ main.booting > :not(#boot) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   background: var(--card);
-  padding: 12px;
-  margin-bottom: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
 }
 .f.one {
   grid-template-columns: minmax(0, 1fr);
@@ -383,7 +451,7 @@ main.booting > :not(#boot) {
   overflow-wrap: anywhere;
   text-overflow: ellipsis;
   white-space: normal;
-  line-height: 1.2;
+  line-height: var(--l-rapat);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -398,18 +466,20 @@ main.booting > :not(#boot) {
   justify-self: end;
   width: 7px;
   height: 7px;
-  border-right: 1.6px solid var(--mu);
-  border-bottom: 1.6px solid var(--mu);
+  border-right: 2px solid var(--mu);
+  border-bottom: 2px solid var(--mu);
   transform: rotate(45deg) translate(-2px, -2px);
   margin: 0 4px 0 2px;
 }
 .sw {
   border: 0;
-  background: var(--pri);
-  color: var(--on);
+  background: var(--pilih);
+  color: var(--hl);
   font-size: var(--f-xl);
   cursor: pointer;
-  box-shadow: var(--lift-btn);
+}
+.sw span {
+  display: block; /* berputar saat ditekan */
 }
 label,
 .lbl {
@@ -489,13 +559,10 @@ input::-webkit-date-and-time-value {
   font-size: var(--f-md);
   color: var(--mu);
   margin: 10px 2px;
-  line-height: 1.5;
+  line-height: var(--l-isi);
 }
 .n:empty {
   display: none;
-}
-.n.err {
-  color: var(--bad);
 }
 .n.wn {
   color: var(--warn);
@@ -517,7 +584,6 @@ input::-webkit-date-and-time-value {
 .tour > b {
   display: block;
   margin-bottom: 4px;
-  color: var(--hl);
 }
 .tour button {
   border: 0;
@@ -551,12 +617,12 @@ input::-webkit-date-and-time-value {
 }
 .bt {
   font-size: var(--f-md);
-  line-height: 1.5;
+  line-height: var(--l-isi);
 }
 .bt h3 {
   margin: 16px 2px 6px;
   font-size: var(--f-lg);
-  color: var(--hl);
+  color: inherit;
 }
 .bt h3:first-child {
   margin-top: 4px;
@@ -599,29 +665,31 @@ input::-webkit-date-and-time-value {
   gap: 6px;
   font-size: var(--f-md);
 }
-/* Respons sentuhan dan mouse: lapisan gelap tipis di atas warna apa pun.
+/* Respons sentuhan dan mouse: lapisan gelap tipis di atas warna apa pun. Tombol dan baris lipat menggelap
+   sendiri; pada kartu rute (.r) dan kartu lin (.lnc), seluruh kartunya. Kartu yang terbuka tidak menggelap saat
+   disorot, karena mouse biasanya masih di atasnya setelah diklik.
    !important karena banyak tombol memakai "background" yang menghapus lapisan ini. */
 button,
 summary {
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  opacity: var(--o-mati);
+  cursor: default;
 }
 @media (hover: hover) {
   button:not(:disabled):hover,
-  .r:not([open]):has(> summary:hover),
-  .lnc:not([open]):has(> summary:hover) {
+  details:not(.r, .lnc) > summary:hover,
+  :is(.r, .lnc):where(:not([open])):has(> summary:hover) {
     background-image: linear-gradient(var(--sorot) 0 0) !important;
   }
 }
 button:not(:disabled):active,
-.r:not([open]):has(> summary:active),
-.lnc:not([open]):has(> summary:active),
+details:not(.r, .lnc) > summary:active,
+:is(.r, .lnc):has(> summary:active),
 #pkl li[data-c]:active {
   background-image: linear-gradient(var(--tekan) 0 0) !important;
-}
-/* Baris lipat dan kartu yang sudah terbuka: cukup judulnya yang memudar saat ditekan */
-details:not(.r, .lnc) > summary:active,
-details[open] > summary:active {
-  opacity: var(--o-redup);
 }
 @media (prefers-reduced-motion: reduce) {
   *,

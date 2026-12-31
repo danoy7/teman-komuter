@@ -61,7 +61,7 @@ test('bundel JavaScript valid dan tanpa import/export tersisa', () => {
   assert.ok(!/^\s*(import|export)\s/m.test(js));
 });
 
-test('anggaran kuota: kunjungan pertama < 90 KB terkompresi, tanpa service worker', () => {
+test('anggaran kuota: kunjungan pertama < 90 KB terkompresi; service worker kecil dan lengkap', () => {
   const wire = (f, text = true) => {
     const b = readFileSync(dist(f));
     return text ? gzipSync(b).length : b.length;
@@ -74,9 +74,16 @@ test('anggaran kuota: kunjungan pertama < 90 KB terkompresi, tanpa service worke
   ].reduce((a, b) => a + b, 0);
   assert.ok(total < 90_000, `total ${total} byte`);
   const sw = readFileSync(dist('sw.js'), 'utf8');
-  assert.ok(!sw.includes('addAll') && sw.includes('unregister'), 'sw.js harus kill-switch');
-  const js = readFileSync(dist(r.name.js), 'utf8');
-  assert.ok(!js.includes('serviceWorker.register'));
+  assert.ok(wire('sw.js') < 1_500, 'sw.js');
+  assert.ok(!sw.includes('{{'));
+  const files = sw
+    .match(/"\.\/ [^"]+"/)[0]
+    .slice(4, -1)
+    .split(' ');
+  for (const f of files) assert.ok(existsSync(dist(f)), f);
+  for (const f of [r.name.css, r.name.js, 'data/' + r.name.data, 'data/version.json'])
+    assert.ok(files.includes(f), f);
+  assert.equal(files.filter((f) => /jalan\./.test(f)).length, 2);
 });
 
 test('pemberitahuan.json ikut ke dist dengan nama tetap dan tidak di-cache lama', async () => {
@@ -158,6 +165,17 @@ test('warna dan skala: kode warna hanya di daftar token, dan semua token terdefi
     );
     for (const [, v] of body.matchAll(/[\s;{]opacity:\s*([^;]+);/g))
       assert.match(v, /^([01]$|var\(--o-)/, `${f}: opacity ${v}`);
+    // Transparansi menurunkan kontras: hanya untuk yang nonaktif, titik peta, grafik, ikon, dan animasi sesaat.
+    for (const [, sel] of body.matchAll(
+      /([^{};]+)\{[^{}]*[\s;]opacity:\s*var\(--o-(?:mati|redup)\)/g,
+    ))
+      assert.match(sel, /:disabled|\.ms\.fd|\.k-st\.fd|\.hb|\.ic\s*$|from/, `${f}: ${sel.trim()}`);
+    for (const [, v] of body.matchAll(/line-height:\s*([^;]+);/g))
+      assert.match(v, /^var\(--l-/, `${f}: line-height ${v}`);
+    for (const [, v] of body.matchAll(
+      /border(?:-(?:top|right|bottom|left))?:\s*([\d.]+px) (?:solid|dashed) var\(--bd\)/g,
+    ))
+      assert.match(v, /^[12]px$/, `${f}: garis ${v}`);
     for (const [, v] of body.matchAll(/font-weight:\s*([^;]+);/g))
       assert.match(v, /^[4-7]00$/, `${f}: font-weight ${v}`);
     for (const [, v] of body.matchAll(/z-index:\s*([^;]+);/g))
@@ -168,6 +186,16 @@ test('warna dan skala: kode warna hanya di daftar token, dan semua token terdefi
     assert.ok(all.includes(`${name}:`) || js.includes(`${name}:`), `${name} tidak terdefinisi`);
   for (const [, name] of root.matchAll(/(--[\w-]+):/g))
     assert.ok(all.includes(`var(${name}`), `${name} tidak terpakai`);
+});
+
+test('gerak: lamanya memakai token, kecuali gerak berulang dan yang mengikuti posisi KA', () => {
+  const dir = new URL('../src/css/', import.meta.url);
+  for (const f of readdirSync(dir)) {
+    const css = readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+    for (const [, v] of css.matchAll(/(?:transition|animation):\s*([^;]+);/g))
+      if (!/linear|^(datang|lambat|go) /.test(v))
+        assert.match(v, /^none|var\(--g-/, `${f}: gerak ${v}`);
+  }
 });
 
 test('kontras token: teks minimal 4,5:1, batas kolom dan garis fokus minimal 3:1', () => {
@@ -187,6 +215,7 @@ test('kontras token: teks minimal 4,5:1, batas kolom dan garis fokus minimal 3:1
     return (x + 0.05) / (y + 0.05);
   };
   for (const [min, a, on] of [
+    [4.5, 'on', ['hd1', 'hd2', 'fajar-1', 'fajar-2', 'senja-1', 'senja-2', 'malam-1', 'malam-2']],
     [4.5, 'tx', ['card', 'bg', 'soft', 'yel', 'yel-m']],
     [4.5, 'mu', ['card', 'bg', 'soft']],
     [4.5, 'hl', ['card', 'bg', 'soft']],

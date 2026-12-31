@@ -69,6 +69,7 @@ function showV(m, byBack, still) {
     $('pbd')._sig = null;
     ppr();
   }
+  petaAtas();
   mapUpd();
   if (m == 'vl') lintas();
   if (m == 'vn') nSeenAll();
@@ -80,7 +81,15 @@ function showV(m, byBack, still) {
 document
   .querySelectorAll('[data-go]')
   .forEach((x) => (x.onclick = () => (x.focus({ preventScroll: true }), showV(x.dataset.go))));
-document.querySelectorAll('#mn button').forEach((x) => (x.onclick = () => showV(x.dataset.m)));
+// Cari Jadwal diketuk lagi saat hasilnya tampil: formulirnya dibuka. Tombol Ubah ada di atas, jauh dari jempol.
+document.querySelectorAll('#mn button').forEach(
+  (x) =>
+    (x.onclick = () => {
+      const lagi = VIEW == 'vc' && x.dataset.m == 'vc' && !$('fsr').hidden;
+      showV(x.dataset.m);
+      if (lagi) $('fsm').click();
+    }),
+);
 
 document
   .querySelectorAll('[data-back]')
@@ -210,30 +219,21 @@ function dayCheck() {
   setDay(DAYAUTO ? autoDay() : DAY);
 }
 setInterval(() => {
+  kepala();
   dayCheck();
   if (!LZ) refreshStale();
 }, 20000);
 const wake = () => {
   if (document.hidden) return;
+  kepala();
   dayCheck();
   refreshStale();
 };
 document.addEventListener('visibilitychange', wake);
 window.addEventListener('pageshow', (e) => e.persisted && wake());
 
-// Tanpa mode offline: bersihkan service worker dan cache versi lama yang pernah terpasang.
-try {
-  if ('serviceWorker' in navigator)
-    navigator.serviceWorker
-      .getRegistrations()
-      .then((rs) => rs.forEach((r) => r.unregister()))
-      .catch(() => {});
-  if (window.caches)
-    caches
-      .keys()
-      .then((ks) => ks.forEach((k) => caches.delete(k)))
-      .catch(() => {});
-} catch (e) {}
+// Salinan untuk dibuka tanpa sinyal (src/sw.js). Dipasang belakangan, supaya tidak berebut jaringan dengan halaman.
+setTimeout(() => navigator.serviceWorker?.register('sw.js').catch(() => {}), 2000);
 
 const okRoute = (a, b) => (isSt(a) && isSt(b) && a != b ? { a, b } : null);
 // Rute pada tautan lama (#r=BKS-THB), atau null bila tidak ada atau tidak sah. Sesudah dibaca, alamatnya dibersihkan.
@@ -241,8 +241,11 @@ function hashRoute() {
   const h = /^#r=([A-Z]{2,4})-([A-Z]{2,4})$/.exec(location.hash);
   return h && okRoute(h[1], h[2]);
 }
+// Hasil yang tersimpan di sebuah entri riwayat, atau null.
+const hasilOf = (s) => okRoute(...[].concat(s?.r)) && s;
 // Rute yang langsung dicari: dari tautan, atau dari halaman yang dimuat ulang.
-const RT0 = hashRoute() || okRoute(...[].concat(history.state?.r));
+const LAMA0 = hashRoute() ? null : hasilOf(history.state);
+const RT0 = hashRoute() || okRoute(...[].concat(LAMA0?.r));
 
 // Rute awal: tautan atau muat ulang, pencarian terakhir, atau bawaan.
 {
@@ -255,10 +258,8 @@ const RT0 = hashRoute() || okRoute(...[].concat(history.state?.r));
 }
 syncNow();
 favUi();
-if (RT0) {
-  go();
-  foldForm(!!$('o').querySelector('.r'));
-} else awUi();
+if (RT0) pulihkan(LAMA0 || { r: [RT0.a, RT0.b] });
+else awUi();
 
 // Tombol Kembali/Maju, dan alamat #r= yang diganti saat aplikasi terbuka.
 // Halaman yang dimuat ulang kembali ke menu yang tadi dibuka (tersimpan di entri riwayat).
@@ -266,7 +267,7 @@ let V0 = 'vc';
 try {
   history.scrollRestoration = 'manual';
   if (history.state && VW.includes(history.state.v)) V0 = history.state.v;
-  history.replaceState({ v: V0, r: history.state?.r }, '', cleanUrl());
+  history.replaceState({ v: V0, ...rencana() }, '', cleanUrl());
 } catch (e) {
   HOK = false;
 }
@@ -274,16 +275,17 @@ window.addEventListener('popstate', (e) => {
   if (!$('pk').hidden) closePicker(true);
   const r = e.state ? null : hashRoute();
   if (r) {
-    setRoute(r.a, r.b);
     showV('vc', true);
-    go();
-    foldForm(!!$('o').querySelector('.r'));
-    return;
+    return pulihkan({ r: [r.a, r.b] });
   }
   const v = e.state && VW.includes(e.state.v) ? e.state.v : 'vc';
   // Safari sudah menggeser halaman sendiri saat pengguna mengusap dari tepi layar.
   if (v != VIEW) showV(v, true, e.hasUAVisualTransition);
-  if (LZ) saveRoute();
+  // Hasil yang sedang tampil tetap berlaku; entri tanpa hasil membuka formulirnya lagi.
+  const h = hasilOf(e.state);
+  if (!h) LZ && tutupHasil();
+  else if (LZ) saveRoute();
+  else pulihkan(h);
 });
 
 if (V0 != 'vc') showV(V0, true, true);

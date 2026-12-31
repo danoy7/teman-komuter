@@ -31,7 +31,7 @@ let VIEW = 'vc'; // menu yang sedang tampil
 let HOK = true; // riwayat bisa dipakai
 function histPush(extra) {
   try {
-    history.pushState({ v: VIEW, ...(LZ && { r: [ca(), cb()] }), ...extra }, '');
+    history.pushState({ v: VIEW, ...rencana(), ...extra }, '');
   } catch (e) {
     HOK = false;
   }
@@ -229,7 +229,7 @@ document
   .forEach(
     (e) =>
       (e.innerHTML =
-        '<p>Jadwal yang berlaku mengikuti Gapeka 2026. Aplikasi tidak berafiliasi dengan PT Kereta Commuter Indonesia.</p><p>Versi {{VERSI}}</p>'),
+        '<p>Aplikasi tidak resmi, tidak berafiliasi dengan PT Kereta Commuter Indonesia. Jadwal yang berlaku mengikuti Gapeka 2026.</p><p>Versi {{VERSI}}</p>'),
   );
 document
   .querySelectorAll('[data-upd]')

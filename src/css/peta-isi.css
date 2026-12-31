@@ -52,7 +52,7 @@
   color: var(--tx);
   font-size: var(--f-xs);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: var(--l-rapat);
   white-space: nowrap;
 }
 .ml.lf > span {
@@ -67,8 +67,8 @@
 .ml.bd > span {
   font-weight: 700;
 }
-.ml.fd {
-  opacity: var(--o-redup);
+.ml.fd > span {
+  color: var(--mu);
 }
 .z1 .ms > i {
   inset: 10px;

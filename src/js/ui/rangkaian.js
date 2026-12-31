@@ -217,7 +217,7 @@ function drawTrains() {
 // Gambar ulang secukupnya: gerak halus saat diperbesar, hemat baterai saat dilihat dari jauh.
 function trainLoop(now) {
   TRAF = 0;
-  if ($('vp').hidden || document.hidden || !MAP || CALM.matches) return;
+  if (petaMati() || document.hidden || !MAP || CALM.matches) return;
   if (now - TLAST >= (MAP.getZoom() >= 15 ? 32 : 80)) {
     TLAST = now;
     drawTrains();
@@ -246,9 +246,7 @@ function trainLayer() {
         const d = Math.hypot(x - e.containerPoint.x, y - e.containerPoint.y);
         if (d < best) [best, no] = [d, n];
       }
-    if (no == null) return;
-    MSEL = no;
-    mapUpd();
+    if (no != null) tapKa(no);
   });
 }
 

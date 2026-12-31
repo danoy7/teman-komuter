@@ -29,6 +29,7 @@ function nRender() {
     ? act.map((n) => nCard(n)).join('')
     : '<p class="n">Tidak ada pemberitahuan saat ini. Aplikasi ini tidak memantau gangguan dan keterlambatan; lihat kci.id atau akun @commuterline.</p>';
   $('nsrc').textContent = NTC.updated ? `Diperbarui ${fdate(NTC.updated)}.` : '';
+  if (NTC.items.length) petaAtas(); // ruang petanya berkurang
 }
 
 function nSeenAll() {

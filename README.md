@@ -1,15 +1,15 @@
 # Teman Komuter
 
-_Teman perjalanan Anda._ Sampai versi 2.1.1 bernama "Jadwal Commuter Line".
+_Teman perjalanan Anda._ Sebelumnya bernama "Jadwal Commuter Line" (sampai versi 2.1.1); dengan nama baru, nomor versinya dimulai lagi dari 1.0.
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 
-Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Bandara, Merak, dan Walahar. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota, sengaja tidak offline).
+Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Bandara, Merak, dan Walahar. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota); berbeda dari pendahulunya, aplikasi ini tetap bisa dibuka tanpa sinyal.
 
 Fitur:
 
 - **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari ujung Lin Bandara, Merak, dan Walahar serta untuk pasangan yang tidak terjangkau dengan 2 kali pindah, mis. Lin Tangerang ke JIS; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan rute awal Bekasi–Manggarai (atau pencarian terakhir). Rute tidak ditulis di alamat; tautan lama (`#r=BKS-THB`) tetap bisa dibuka, lalu alamatnya dibersihkan. KA Bandara (tiketnya berbeda) hanya ditawarkan untuk rute bandara atau bila menjadi satu-satunya KA langsung, mis. Sudirman Baru–Bogor. Saringan "Semua Rute / Langsung / Pindah KA" hanya muncul bila rute itu punya keduanya.
-- **KA berikutnya di layar awal**: sebelum mencari, tiga KA berikutnya untuk rute yang tertera sudah tampil; ketuk untuk melihat semua jadwal.
+- **KA berikutnya di layar awal**: sebelum mencari, tiga KA berikutnya untuk rute yang tertera sudah tampil; ketuk satu KA untuk melihat semua jadwal dengan kartu KA itu langsung terbuka.
 - **Stasiun terdekat**: di pemilih stasiun, jarak lurus dari lokasi pengguna (`core/jarak.js`, koordinat dari `geo.json`).
 - **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); tiap rute menampilkan KA berikutnya (atau KA pertama besok bila sudah habis); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
 - **Tidak memutar lewat cabang lain Lin Cikarang**: untuk rute di dalam Manggarai–Kampung Bandan, atau antara Cikarang–Jatinegara (dan Matraman) dan Manggarai–Tanah Abang, dua arah, KA lewat Pasar Senen tidak ditawarkan (`detour` di `core/route.js`). Sebaliknya, antara Rajawali–Pondok Jati dan Jatinegara–Cikarang, dua arah, KA lewat Manggarai tidak ditawarkan. Pada keduanya, KA yang memutar tetap tampil larut malam, sesudah semua pilihan lain habis (`lastResort`). Rute pindah KA yang lebih cepat ikut tampil di Semua Rute.
@@ -20,12 +20,14 @@ Fitur:
 - **Nama lin**: tombol "Nama Lin" di Peta dan pemilih stasiun menampilkan nama di samping ikon.
 - **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `cari.js`).
 - **Pencarian stasiun** menerima singkatan ("jkt kota") dan salah ketik ringan ("mangarai"). Daftar singkatan ada di `src/js/core/cocok.js`.
-- **Tombol Kembali**: pindah menu dan pemilih stasiun masuk riwayat browser (`histPush` di `util.js`, `popstate` di `nav.js`).
-- **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta tetap menu tersendiri.
+- **Tombol Kembali**: pindah menu, pemilih stasiun, dan hasil pencarian masuk riwayat browser (`histPush` di `util.js`, `popstate` di `nav.js`). Kembali dari hasil membuka formulirnya lagi (`tutupHasil` di `cari.js`).
+- **Muat ulang** menampilkan hasil yang sama: rute, cara mengisi waktu, waktu, tanggal, dan jenis hari disimpan di entri riwayat (`rencana` dan `pulihkan` di `cari.js`). Rencana untuk tanggal yang sudah lewat kembali ke "Sekarang".
+- **Tanpa sinyal**: sesudah sekali terbuka, aplikasi dan jadwalnya bisa dibuka tanpa internet (`src/sw.js`). Jaringan selalu didahulukan; salinan dipakai bila jaringan gagal atau belum menjawab dalam 4 detik, dan pengguna diberi tahu bahwa jadwalnya salinan terakhir. Gambar peta tidak disimpan.
+- **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta adalah menu tersendiri, dan dipinjam ke atas formulir sampai jadwal dicari, dan lagi saat formulirnya dibuka (`petaAtas` di `peta.js`): hanya bila pernah mencari rute, tidak punya rute favorit, layar tegak setinggi 600 px atau lebih (762 px bila ada pemberitahuan), tidak sedang dalam Mode Perjalanan, tidak luring, dan tidak di jaringan lambat atau mode hemat data.
 - **Per Stasiun**: "Berangkat terdekat" (papan keberangkatan langsung per lin dan arah) dan "Jadwal seharian" (dibuka dari KA berikutnya, dengan lompatan per jam).
 - **Peta**: jalur rel dan stasiun di atas OpenStreetMap, dengan rangkaian KRL tampak atas (8 sampai 12 kereta menurut lin, diatur di `src/js/core/rangkaian.js`) yang bergerak menurut jadwal (bukan GPS) dan saringan per lin.
 - **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, LM, LW, M, S, BK, CB.
-- **Mode Perjalanan**: tombol **Mulai Perjalanan** di dalam kartu (hanya untuk jadwal hari ini). Menuntun naik, sisa stasiun, bersiap turun, pindah, dan KA pengganti; keterlambatan dapat diisi sendiri. Logikanya di `core/perjalanan.js`, tampilannya di `ui/perjalanan.js` dan `css/perjalanan.css`, dibangun bersama `ui/hidup.js` menjadi `assets/jalan.*` yang diunduh `ui/jalan.js` sesudah aplikasi tersusun. Nama fungsi aplikasi yang dipakainya didaftar di `TRIP_NAMES` (`scripts/build.js`). Perjalanan disimpan di perangkat (`jkrl_jalan`) sampai diakhiri atau 60 menit sesudah tiba. Aplikasi web tidak bisa memberi peringatan saat ditutup.
+- **Mode Perjalanan**: tombol **Mulai Perjalanan** di dalam kartu (hanya untuk jadwal hari ini). Menuntun naik, sisa stasiun, bersiap turun, pindah, dan KA pengganti; keterlambatan dapat diisi sendiri, juga sesudah waktu tibanya lewat. Selama perjalanan, penandanya (`#jb`) tampil di semua menu. Logikanya di `core/perjalanan.js`, tampilannya di `ui/perjalanan.js` dan `css/perjalanan.css`, dibangun bersama `ui/hidup.js` menjadi `assets/jalan.*` yang diunduh `ui/jalan.js` sesudah aplikasi tersusun. Nama fungsi aplikasi yang dipakainya didaftar di `TRIP_NAMES` (`scripts/build.js`). Perjalanan disimpan di perangkat (`jkrl_jalan`) sampai diakhiri atau 60 menit sesudah tiba. Aplikasi web tidak bisa memberi peringatan saat ditutup.
 - **Halaman pertama yang hidup** (`ui/hidup.js`; semuanya hanya tersimpan di perangkat):
   - **Arah pagi dan sore**: arah yang dicari dicatat per paruh hari (`jkrl_arah`, paling banyak sekali per paruh hari). Sesudah dua kali, rute terakhir dan favorit berbalik sendiri pada paruh hari lainnya (`arah` di `ui/cari.js`).
   - **Posisi KA** pada kartu KA terdekat yang belum berangkat, di KA Berikutnya dan di hasil pencarian: perkiraan menurut jadwal, bukan GPS.
@@ -53,7 +55,8 @@ src/
     geo.json            koordinat stasiun dan jalur rel dari OpenStreetMap (dibuat oleh tools/geo.py)
     kode.json           kode dan nomor stasiun peta resmi
     peta.json           peta skematik lama, tidak dipakai lagi (dibuat oleh tools/layout.py)
-  vendor/               Leaflet 1.9.4 (BSD-2), dimuat hanya di menu Peta
+  vendor/               Leaflet 1.9.4 (BSD-2), dimuat saat peta tampil
+  sw.js                 service worker (salinan untuk dibuka tanpa sinyal)
   js/core/              logika murni tanpa DOM, diuji otomatis
     data.js  time.js  trips.js  route.js  board.js  position.js  validate.js  escape.js
   js/ui/                lapisan tampilan: util, picker, cari, stasiun, peta, lintas, nav
@@ -61,7 +64,7 @@ src/
 tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
 docs/                   panduan-merek.md
 promosi/                video dan gambar promosi beserta skripnya (hanya di komputer, tidak masuk Git)
-public/                 manifest, ikon, og.jpg (pratinjau tautan), 404.html, robots.txt, sw.js (kill-switch)
+public/                 manifest, ikon, og.jpg (pratinjau tautan), 404.html, robots.txt
 scripts/                build.js, headers.js, serve.js
 tests/                  uji unit (node:test) dan e2e (Playwright)
 ```
@@ -186,14 +189,15 @@ Aplikasi ini sepenuhnya statis: tidak ada server aplikasi, basis data, atau API 
 Semua berkas dilayani CDN Vercel dari lokasi terdekat pengguna, jadi lonjakan pengguna (jam sibuk,
 gangguan besar) ditangani CDN, bukan oleh satu server.
 
-- Kunjungan pertama sekitar 65 KB terkompresi (data jadwal ~32 KB).
+- Kunjungan pertama sekitar 105 KB terkompresi (data jadwal ~35 KB, Mode Perjalanan ~15 KB); batasnya dijaga `tests/build.test.js`.
 - Aset dan data jadwal berhash di-cache satu tahun (`immutable`): dari browser yang sama tidak
   diminta lagi sampai Gapeka/aplikasi berubah.
 - `index.html`, `version.json` (~100 byte), dan `pemberitahuan.json` divalidasi ulang dengan ETag
   (`no-cache`); bila tidak berubah, jawabannya 304 tanpa isi.
-- Menu Peta mengunduh Leaflet dan jalur rel (~52 KB, sekali saja) serta gambar peta OpenStreetMap sesuai area yang dilihat. Di ponsel, halaman awal tidak memuatnya; di layar lebar peta langsung dimuat.
+- Peta mengunduh Leaflet dan jalur rel (~52 KB, sekali saja) serta gambar peta OpenStreetMap sesuai area yang dilihat. Di ponsel, kunjungan pertama tidak memuatnya; sesudah pernah mencari rute, peta di atas formulir memuatnya setengah detik setelah jadwal siap. Di layar lebar peta langsung dimuat.
 - Server gambar OSM gratis tanpa jaminan layanan ([aturan pemakaian](https://operations.osmfoundation.org/policies/tiles/)). Bila pengguna sudah banyak, ganti `OSM` di `src/js/ui/peta.js` dan `img-src` di `scripts/headers.js` ke penyedia berbayar.
 - Pencarian rute, papan, peta, dan headway dihitung di perangkat pengguna, tidak ada beban di server.
+- Service worker (`dist/sw.js`, ±0,8 KB) menyimpan halaman, kode, dan jadwal dari cache browser, jadi hampir tidak menambah unduhan. Tiap build memakai nama salinan baru dan menghapus yang lama. Untuk mematikannya, ganti isi `src/sw.js` dengan kode yang memanggil `self.registration.unregister()`; jangan sekadar menghapus berkasnya.
 - Tab yang lama terbuka hanya mengecek `version.json` paling sering tiap 30 menit.
 
 Header cache dan keamanan dibuat dari `scripts/headers.js` menjadi `dist/vercel.json` dan `dist/_headers`.
@@ -213,7 +217,7 @@ Ringkasnya (rincian di `SECURITY.md`):
   `Permissions-Policy` mematikan kamera, mikrofon, dll. Lokasi hanya untuk situs ini, diminta saat tombol Stasiun Terdekat ditekan, dihitung di perangkat, dan tidak disimpan atau dikirim.
 - **Rantai pasok**: satu pustaka runtime, Leaflet, disimpan di repo (`src/vendor/`) dan disajikan dari situs sendiri; npm hanya untuk alat build dan uji.
 - **Kunjungan**: Vercel Web Analytics menghitung jumlah kunjungan. Rute di belakang `#` dibuang sebelum dikirim (`privateVisits` di `boot.js`).
-- **Pihak luar lain**: gambar peta dari `tile.openstreetmap.org`, saat peta tampil (menu Peta di ponsel; langsung di layar lebar). Server OSM menerima alamat IP pengguna, area peta yang dilihat, dan nama situs (tanpa rute).
+- **Pihak luar lain**: gambar peta dari `tile.openstreetmap.org`, saat peta tampil (menu Peta dan di atas formulir di ponsel; langsung di layar lebar). Server OSM menerima alamat IP pengguna, area peta yang dilihat (di atas formulir: sekitar stasiun asal), dan nama situs (tanpa rute).
 - **Pelaporan celah**: `/.well-known/security.txt`.
 
 ## Batasan

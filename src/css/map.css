@@ -4,19 +4,28 @@
   overflow: hidden;
   border: 1px solid var(--bd);
 }
+/* Layar 351–385 px: melebar sedikit supaya kedelapan tombol lin tetap 44 px */
+@media (min-width: 351px) and (max-width: 385px) {
+  .mpw {
+    margin: 0 -14px;
+  }
+  #vp {
+    --arah: 0 !important; /* sudah selebar layar: masuk tanpa bergeser */
+  }
+}
 .mpbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 8px 8px 14px;
-  border-bottom: 0.5px solid var(--bd);
+  border-bottom: 1px solid var(--bd);
 }
 .mpc {
   font-size: var(--f-xs);
   color: var(--mu);
   font-variant-numeric: tabular-nums;
   display: grid;
-  line-height: 1.25;
+  line-height: var(--l-rapat);
 }
 .zm {
   display: flex;
@@ -27,13 +36,13 @@
   border: 0;
   background: none;
   font-size: var(--f-2xl);
-  line-height: 1;
+  line-height: var(--l-rapat);
   color: var(--tx);
   width: 44px;
   height: 44px;
 }
 .zm button + button {
-  box-shadow: -0.5px 0 0 var(--bd);
+  box-shadow: -1px 0 0 var(--bd);
 }
 
 .mic {
@@ -103,7 +112,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--r-m);
+  border-radius: var(--r-l);
   background: var(--pri);
   color: var(--on);
   font-weight: 700;
@@ -143,6 +152,94 @@
 .k-tr .gl {
   fill: var(--tx);
 }
-.zm button:disabled {
-  opacity: var(--o-mati);
+
+/* ===== Peta di atas formulir (ponsel tegak, lihat petaAtas di ui/peta.js) =====
+   Peta diam di tempatnya, formulir naik menutupinya. Tingginya sisa layar sesudah kepala, formulir, dan kartu utama. */
+.pta {
+  --atas: 566px;
+  position: sticky;
+  top: 0;
+  height: clamp(132px, calc(100svh - var(--atas)), 380px);
+  margin: -20px -16px 0;
+  background: var(--soft);
+}
+/* Tablet: peta dan lembar formulirnya selebar layar, isinya tetap selebar 640 px */
+main:has(#vc:not([hidden]) .lbr) {
+  max-width: none;
+}
+#vc:has(#nban > *) .pta {
+  --atas: 622px; /* ada bilah pemberitahuan */
+}
+#ptx,
+#ptx #mpbox {
+  height: 100%;
+}
+#ptx {
+  isolation: isolate;
+}
+#ptx .leaflet-control-attribution {
+  display: none; /* diganti tautan di bawah: isi #ptx tidak dapat diketuk */
+}
+#ptb {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  font-size: var(--f-xs);
+}
+#ptb > * {
+  padding: 4px 10px;
+  border-radius: var(--r-p);
+  background: var(--card);
+  box-shadow: var(--lift);
+  font-weight: 600;
+}
+#ptb span {
+  color: var(--hl);
+}
+.pta a {
+  position: absolute;
+  right: 8px;
+  bottom: 20px;
+  z-index: 2;
+  padding: 0 4px;
+  background: var(--card);
+  font-size: var(--f-2xs);
+}
+#ptn {
+  display: none;
+}
+.lbr {
+  position: relative;
+  z-index: 3;
+  min-height: calc(100svh - var(--mnh)); /* cukup untuk menutupi peta seluruhnya */
+  margin: -16px -16px 0;
+  padding: 28px max(16px, calc(50% - 288px)) 0;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: var(--bg);
+  box-shadow: var(--lift-2);
+}
+.lbr #ptn {
+  position: absolute;
+  top: -16px;
+  left: calc(50% - 40px);
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 44px;
+  border: 0;
+  background: none;
+}
+#ptn::before {
+  content: '';
+  width: 40px;
+  height: 4px;
+  border-radius: var(--r-p);
+  background: var(--bdk);
 }

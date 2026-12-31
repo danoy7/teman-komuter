@@ -25,15 +25,16 @@ $('vh').insertAdjacentHTML(
 <div id="jx">
 <div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p></div>
 <div id="jw"></div>
-<div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span>KA terlambat?</span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button></div>
+<div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span id="jq"></span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button></div>
+<div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button></div>
 <div class="r jr" id="jd"></div>
 <p class="n">Perkiraan menurut jadwal, bukan GPS. Biarkan aplikasi terbuka dan tetap perhatikan pengumuman di kereta dan stasiun.</p>
-<div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Tetap Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button></div>
 </div>
 <button class="lnk" id="jc" type="button">‹ Cari Jadwal</button>
 </section>`,
 );
-$('nban').insertAdjacentHTML('beforebegin', '<button id="jb" type="button" hidden></button>');
+// Terlihat di semua menu, kecuali saat halamannya sendiri terbuka (css/perjalanan.css)
+$('mn').insertAdjacentHTML('afterend', '<button id="jb" type="button" hidden></button>');
 VW.push('vj');
 viewEnd('vj');
 // Digambar lagi sesudah tampil: penanda posisi KA butuh letak daftar stasiunnya.
@@ -159,7 +160,7 @@ function draw() {
   const at = (c) => esc(N[c]);
   const wait = (m) => {
     const w = Math.ceil(m - n);
-    return w > 0 ? `${dm(w)} lagi` : 'sekarang';
+    return `<b class="jsw">${w > 0 ? dm(w) + ' lagi' : 'Sekarang'}</b>`;
   };
   const off = at(code(l, l.j));
   const kaOf = (x) =>
@@ -167,7 +168,7 @@ function draw() {
   let t, d;
   if (s.f == 'naik') {
     t = `${s.k ? 'Pindah' : 'Naik'} ke KA ${esc(l.t.no)} di ${at(code(l, l.i))}`;
-    d = `${kaOf(l)}<span>Berangkat pukul <b>${fm(s.dep)}</b> (${wait(s.dep)})</span>`;
+    d = `${wait(s.dep)}<span class="br">Berangkat pukul <b>${fm(s.dep)}</b></span>${kaOf(l)}`;
   } else if (s.f == 'tiba') {
     t = `Anda sudah tiba di ${off}`;
     d = '<span>Periksa kembali barang bawaan Anda sebelum turun.</span>';
@@ -181,9 +182,10 @@ function draw() {
         ? `Bersiap turun di ${off}`
         : `Turun di ${off}, ${s.left > 1 ? s.left + ' stasiun lagi' : 'stasiun berikutnya'}`;
     d =
+      `${wait(s.arr)}<span class="br">Tiba di ${off} pukul <b>${fm(s.arr)}</b>.${go}</span>` +
       (s.left > 1
-        ? `<span>Berikutnya <b>${at(s.next[0])}</b> pukul ${fm(s.next[1] + (late[s.k] || 0))}</span>`
-        : '') + `<span>Tiba di ${off} pukul <b>${fm(s.arr)}</b> (${wait(s.arr)}).${go}</span>`;
+        ? `<span class="br">Berikutnya <b>${at(s.next[0])}</b> pukul ${fm(s.next[1] + (late[s.k] || 0))}</span>`
+        : '');
   }
   $('jp').className = 'jp ' + s.f;
   put('jt', t);
@@ -218,8 +220,10 @@ function draw() {
   }
   put('jw', w);
 
-  // Keterlambatan berlaku untuk KA yang ditunggu atau dinaiki; terlihat juga pada penanda posisi.
-  $('jl').hidden = s.f == 'tiba' || s.f == 'lepas';
+  // Keterlambatan berlaku untuk KA yang ditunggu atau dinaiki; terlihat juga pada penanda posisi. Sesudah waktu
+  // tiba pun masih bisa diisi, karena KA yang terlambat belum tentu sudah sampai.
+  $('jl').hidden = s.f == 'lepas';
+  $('jq').textContent = s.f == 'tiba' ? 'Belum sampai? KA terlambat' : 'KA terlambat?';
   const dl = late[s.k] || 0;
   $('jn').textContent = dl ? `${dl} menit` : 'Tepat waktu';
   $('jl').querySelector('button').disabled = !dl;
@@ -250,8 +254,11 @@ $('jw').onclick = (e) => {
 $('jl').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const { k } = tripState(trip.legs, trip.late, tpNow());
-  trip.late[k] = Math.min(90, Math.max(0, (trip.late[k] || 0) + +b.dataset.n));
+  const n = tpNow();
+  const { k, f, arr } = tripState(trip.legs, trip.late, n);
+  // Sudah lewat waktu tiba: satu ketukan + langsung menyusul waktu sekarang, dan panduannya berlanjut.
+  const susul = f == 'tiba' && b.dataset.n > 0 ? Math.floor(n - arr) : 0;
+  trip.late[k] = Math.min(90, Math.max(0, (trip.late[k] || 0) + susul + +b.dataset.n));
   save();
   draw();
 };

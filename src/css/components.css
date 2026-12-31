@@ -80,7 +80,7 @@
 }
 .kb.ol {
   background: var(--soft);
-  color: var(--hl);
+  color: var(--tx);
   white-space: normal;
   text-align: left;
 }
@@ -103,7 +103,7 @@
   font-size: var(--f-xs);
   padding: 4px 10px;
   background: var(--soft);
-  color: var(--hl);
+  color: var(--mu);
   font-weight: 600;
 }
 
@@ -122,22 +122,10 @@
   display: none;
 }
 
-.r.first {
-  border-color: var(--pri);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--pri) 35%, transparent),
-    var(--lift);
-}
-.r.last {
-  border-color: var(--warn);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--warn) 40%, transparent),
-    var(--lift);
-}
-
 .dh {
-  font-size: var(--f-md);
-  padding: 4px 2px 0;
+  color: var(--mu);
+  font-size: var(--f-xs);
+  padding: 4px 0 0;
   margin-top: 8px;
 }
 details.pre {
@@ -157,18 +145,6 @@ details.pre > summary::-webkit-details-marker {
 details.pre .d {
   margin-top: 4px;
 }
-.est {
-  display: inline-flex;
-  align-items: center;
-  background: var(--yel);
-  color: var(--tx);
-  border-radius: var(--r-p);
-  padding: 2px 6px;
-}
-.est .si {
-  width: 13px;
-  height: 13px;
-}
 
 /* Daftar stasiun (garis waktu) */
 .d {
@@ -177,10 +153,13 @@ details.pre .d {
   padding: 0;
   position: relative;
 }
+/* Jam, titik, dan label sejajar dengan nama stasiun, juga bila di bawah nama ada daftar lin terhubung.
+   --tk: tengah baris pertama. */
 .d li {
+  --tk: calc(8px + var(--f-md) * 0.7);
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
   padding: 8px 0 8px 28px;
   color: var(--mu);
@@ -202,16 +181,16 @@ details.pre .d {
   background: var(--bd);
 }
 .d li:first-child::before {
-  top: 50%;
+  top: var(--tk);
 }
 .d li:last-child::before {
-  bottom: 50%;
+  bottom: calc(100% - var(--tk));
 }
 .d li::after {
   content: '';
   position: absolute;
   left: 0;
-  top: 50%;
+  top: var(--tk);
   width: 16px;
   height: 16px;
   margin-top: -8px;
@@ -232,13 +211,13 @@ details.pre .d {
   border-color: var(--lc, var(--ac));
 }
 .d li.o::before {
-  top: 50%;
+  top: var(--tk);
 }
 .d li.x::before {
-  bottom: 50%;
+  bottom: calc(100% - var(--tk));
 }
 .d li.e {
-  font-weight: 600;
+  font-weight: 700;
 }
 .d li.e::after {
   left: -2px;
@@ -259,8 +238,12 @@ details.pre .d {
 .d li.post {
   opacity: var(--o-samar);
 }
-.d li.lw {
+/* Tombol pembuka daftar ikut di dalam baris itu, tetapi tidak ikut redup */
+.d li.lw,
+.d li.more {
   opacity: 1;
+}
+.d li.lw {
   color: var(--mu);
 }
 .d li.lw::before {
@@ -281,7 +264,7 @@ details.pre .d {
 .d em {
   font-style: normal;
   font-size: var(--f-xs);
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 10px;
   border-radius: var(--r-p);
   white-space: nowrap;
@@ -429,6 +412,9 @@ details.pre .d {
   gap: 6px;
   font-size: var(--f-md);
 }
+.lgh b {
+  font-weight: 600;
+}
 .lgh span {
   color: var(--mu);
 }
@@ -470,7 +456,7 @@ details.pre .d {
   display: flex;
   flex-direction: column;
   padding: 14px 14px 0;
-  animation: up 0.2s ease-out;
+  animation: up var(--g-pindah) ease-out;
 }
 @keyframes up {
   from {
@@ -493,7 +479,6 @@ details.pre .d {
   justify-content: space-between;
   margin-bottom: 10px;
   font-size: var(--f-xl);
-  color: var(--hl);
 }
 .pkx {
   border-radius: 50%;
@@ -567,7 +552,7 @@ details.pre .d {
   color: var(--mu);
 }
 #pkl li[aria-selected='true'] .nm b {
-  color: var(--pri);
+  color: var(--hl);
   font-weight: 700;
 }
 #pkl .pk0 {
@@ -613,7 +598,9 @@ details.pre[open] > summary::after,
 .ard[open] > summary::after {
   transform: rotate(-135deg) translateY(-2px);
 }
+/* Yang biru hanya panahnya */
 details.pre > summary .pt {
+  color: var(--tx);
   flex: 1;
   min-width: 0;
 }

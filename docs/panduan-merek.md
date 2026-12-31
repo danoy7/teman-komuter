@@ -44,6 +44,9 @@ langsung, token mati, dan pasangan warna yang kontrasnya kurang.
 | `--yel`           | `#ffb800`             | Posisi KA, bintang, angka baru; teks di atasnya selalu `--tx`      |
 | `--yel-m`         | `#ffe38f`             | Awal gradasi baris pengumuman (ke `--yel`); teks di atasnya `--tx` |
 | `--ungu`          | `#6a4cc7`             | Lencana "Paling dekat" dengan jam tiba                             |
+| `--ac`            | `#14b4c8`             | Campuran tipis untuk latar Hal Baru dan saran; bukan untuk teks    |
+| `--okbg`          | campuran `--ok` 10%   | Latar KA berikutnya                                                |
+| `--warnbg`        | campuran `--warn` 12% | Latar KA terakhir, "Segera", dan peringatan; teksnya `--warn`      |
 
 Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di daftarnya; baris pengumuman di Cari Jadwal selalu kuning.
 
@@ -52,8 +55,13 @@ Pengumuman bertema: isi `"theme": "bts"` di `pemberitahuan.json` untuk warna ung
 memakai atau berada di atas `--bts-4` dan `--bts-5`; tiga warna yang lebih muda untuk hiasan.
 Tema `tahunbaru` (merah, `--thb-1` sampai `--thb-5`) mengikuti aturan yang sama.
 
+Kepala aplikasi mengikuti waktu Jakarta: fajar 04.30, siang 06.30, senja 17.00, malam 18.30. Tiap waktu punya tiga
+token (`--fajar-1` sampai `-3`, `--senja-…`, `--malam-…`; siang `--hd1` sampai `--hd3`): kiri, kanan, dan cahaya. Teks
+putih di atas dua yang pertama harus berkontras minimal 4,5:1. Isi halaman selalu terang.
+
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
-Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`. Sebagian terlalu terang untuk
+Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`, Bandara `#262262`, Merak `#00A651`,
+Walahar `#7A3E9D`. Sebagian terlalu terang untuk
 teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang; huruf di dalam ikon memakai `--tx`. Kontras teks minimal 4,5:1. Tema selalu terang.
 
 ## Huruf dan sudut
@@ -62,34 +70,76 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
 
 - Huruf: 13 (keterangan pendek), 15 (teks isi), 16, 18, 20, 24 px, ditulis dalam rem agar mengikuti setelan huruf
   browser. Ukuran 12 px hanya di dalam grafik, lencana kecil, dan atribusi peta.
-- Tebal (700) hanya untuk jam, nama stasiun, judul, dan tombol utama.
-- Sudut: 4 (elemen kecil), 12 (tombol dan kolom), 16 (kartu), 999 (pil).
+- Tebal (700) hanya untuk jam, nama stasiun, judul, dan tombol utama. Nomor KA, tombol lain, lencana, label, dan menu aktif 600.
+- Jarak antarbaris: `--l-rapat` 1,2 (judul, jam, tombol), `--l-sedang` 1,4 (teks umum), `--l-isi` 1,5 (paragraf).
+- Sudut: 4 (elemen kecil), 12 (tombol sekunder dan kolom), 16 (kartu dan tombol biru penuh bertulisan), 999 (pil).
+- Garis pemisah 1 px; panah buka/tutup 2 px.
 
 - Jarak: 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28 px.
-- Bayangan: `--lift` untuk kartu, `--lift-btn` untuk tombol utama.
+- Bayangan: `--lift` untuk kartu, `--lift-2` untuk kartu yang terbuka, `--lift-btn` untuk tombol utama, `--lift-nav`
+  untuk menu bawah.
 - Garis batas kolom isian: `--bdk` (`#6f8aa1`), kontras minimal 3:1. Garis batas lain: `--bd`.
 - Fokus keyboard: garis 3 px `--fokus`, biru tua di latar terang dan putih di kepala.
-- Respons: semua tombol menggelap tipis saat disorot mouse dan lebih gelap saat ditekan. Aturannya satu, di
-  `base.css`; jangan membuat gaya tekan sendiri per tombol.
+- Respons: semua tombol dan baris lipat menggelap tipis (`--sorot`) saat disorot mouse dan lebih gelap (`--tekan`)
+  saat ditekan. Pada kartu rute dan kartu lin, seluruh kartunya; yang terbuka tidak menggelap saat disorot. Nonaktif: `--o-mati` tanpa respons. Penunjuk mouse
+  menjadi tangan pada semua yang dapat diketuk. Aturannya satu, di `base.css`; jangan membuat gaya sendiri per tombol.
 
 - Ketebalan huruf: 400, 500, 600, 700.
-- Transparansi: `--o-mati` (tidak tersedia, sudah lewat), `--o-redup` (diredupkan), `--o-samar` (teks pendamping).
+- Jam KA: 20 px di kartu dan papan, 16 px di baris ringkas dan tabel. Sisa waktu KA terdekat 16 px tebal di atasnya.
+- Isi kartu mulai 14 px dari tepi kartu. Jarak antarkartu 12 px; di daftar KA yang panjang 8 px.
+- Lama gerak: `--g-cepat` 0,15 detik (panah, warna, isi kartu) dan `--g-pindah` 0,28 detik (menu dan jendela). Ikon yang
+  baru ditekan (tukar arah, bintang) bergerak 0,2 detik. Yang boleh berbeda hanya kereta di kepala, penanda posisi KA, dan
+  gerak berulang.
+- Transparansi: `--o-mati` (tombol dan ikon nonaktif), `--o-redup` (titik peta), `--o-samar` (stasiun di
+  luar perjalanan). Yang sudah lewat tetapi perlu dibaca memakai teks `--mu`, bukan transparansi.
 - Lapisan: `--z-…`. Angka 1 sampai 5 hanya untuk urutan di dalam satu komponen.
 
 ## Komponen
 
-| Komponen        | Kelas                  | Kapan dipakai                                                                            |
-| --------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
-| Tombol utama    | `.go`                  | Satu per layar, untuk aksi terpenting. Biru penuh, sudut 16                              |
-| Tombol sekunder | `.ghost`               | Aksi pendamping. Latar putih, teks `--hl`, bergaris                                      |
-| Tombol teks     | `.lnk`                 | Pindah halaman atau bantuan; tinggi sentuh tetap 44 px                                   |
-| Pilihan         | `.seg` + `.on`         | Memilih satu dari beberapa. Yang aktif `--pilih` dan teks `--hl` tebal                   |
-| Kolom isian     | `input`, `select`      | Huruf 16 px (lebih kecil membuat iPhone memperbesar halaman), garis `--bdk`, sudut 12    |
-| Kartu           | `.f`, `.r`, `.fb`      | Latar `--card`, sudut 16, bayangan `--lift`, tanpa garis tepi; lin dikenali dari ikonnya |
-| Lencana penuh   | `.kb.fast` `.lo` `.am` | Hal yang membedakan satu KA dari yang lain; paling banyak satu atau dua per kartu        |
-| Lencana tenang  | `.kb.ol` `.wd`, `.stt` | Keterangan dan hitung mundur                                                             |
+| Komponen         | Kelas                        | Kapan dipakai                                                                                                                                  |
+| ---------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tombol utama     | `.go`                        | Satu per layar, untuk aksi terpenting. Biru penuh, sudut 16; di Cari Jadwal hanya Lihat Jadwal                                                 |
+| Tombol sekunder  | `.ghost`                     | Aksi pendamping. Latar putih, teks `--hl`, bergaris                                                                                            |
+| Tombol teks      | `.lnk`                       | Pindah halaman atau bantuan; tinggi sentuh tetap 44 px                                                                                         |
+| Pilihan          | `.seg` + `.on`               | Memilih satu dari beberapa. Yang aktif `--pilih` dan teks `--hl` tebal                                                                         |
+| Kolom isian      | `input`, `select`            | Huruf 16 px (lebih kecil membuat iPhone memperbesar halaman), garis `--bdk`, sudut 12                                                          |
+| Kartu            | `.f`, `.r`, `.fb`            | Latar `--card`, sudut 16, bayangan `--lift`, tanpa garis tepi; lin dikenali dari ikonnya. Yang istimewa ditandai lencana, bukan garis berwarna |
+| Kartu redup      | `.r.gone` `.r.hid`           | Sudah berangkat atau kalah cepat: latar lebih redup, jam dan nomor KA `--mu`                                                                   |
+| Lencana penuh    | `.kb` `.kb.fast` `.lo` `.am` | Hal yang membedakan satu KA dari yang lain; paling banyak satu atau dua per kartu                                                              |
+| Label keterangan | `.lsw`, `.tg span`           | "Tidak berhenti di …" dan sifat KA. Latar `--soft`, sudut 12 karena dapat lebih dari satu baris                                                |
+| Lencana tenang   | `.kb.ol` `.wd`, `.stt`       | Keterangan dan hitung mundur                                                                                                                   |
+
+Warna lencana: "KA Pertama" dan acara `--pri`, "KA Terakhir" `--warn`, "Berangkat … lagi" `--ok`, "Paling dekat"
+`--ungu`, "Hanya Hari Kerja" dan "Segera" `--warnbg` dengan teks `--warn`, "Tetap di kereta" `--soft` dengan teks `--tx`.
+Semuanya 13 px, tebal 600, dan bukan tombol.
 
 Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau ikon.
+
+### Hierarki visual
+
+Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
+
+- Jadwal mendahului pengaturan: keterangan dan pilihan di atas papan secukupnya, masing-masing satu baris.
+- Di layar awal dan di hasil, KA terdekat adalah kartu utama: sisa waktu 16 px tebal di baris pertama, lalu jam 20 px, di atas latar biru muda (`--pilih` ke
+  `--soft`), bukan warna lin, karena merah muda terkesan peringatan. Hitung mundur KA lain `--mu` biasa.
+- Biru `--hl` berarti dapat diketuk atau sedang dipilih. Judul, kepala tabel, jam, dan hitung mundur tidak memakainya.
+- Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya.
+- Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Jumlah stasiun singgah `--mu`,
+  posisi KA `--tx`, dan pembuka daftar stasiun tulisan biru tanpa latar, agar "Mulai Perjalanan" paling menonjol.
+- Jam, titik, dan label di daftar stasiun sejajar dengan nama stasiunnya, bukan di tengah baris.
+- Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
+  Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
+- Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk
+  satu tombol utama per layar, jadi tombol tukar (`.sw`) juga memakai `--pilih`.
+- Peta di atas formulir (ponsel tegak) hanya untuk dilihat; ketukannya membuka menu Peta. Tingginya sisa layar, sehingga
+  tombol "Lihat Jadwal" dan jam KA terdekat tetap terlihat. Kartu sambutan dan Rute Favorit didahulukan: bila ada, petanya
+  tidak tampil. Sesudah jadwal dicari, petanya hilang; membuka formulir
+  lagi (Ubah atau menu Cari Jadwal) menampilkannya kembali.
+- Layar awal: KA sesudah kartu utama cukup baris ringkas. Rute yang sama tidak ditampilkan dua kali.
+- Satu baris kabar, dan hanya bila perlu: KA terakhir sejak pukul 20.00, atau jadwal besok yang berbeda sejak pukul 12.00.
+- Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Paling banyak dua hal bergerak dalam satu layar.
+- Penanda Mode Perjalanan (`#jb`) di semua menu memakai latar `--pilih`, bukan biru penuh.
+- Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).
 
 ## Logo dan ikon
 

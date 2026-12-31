@@ -2,24 +2,17 @@
 .sti {
   display: flex;
   flex-wrap: wrap;
-  margin: -2px 2px 12px;
-  font-size: var(--f-md);
-  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: -6px 2px 6px;
 }
-.sti small {
-  display: block;
-  font-size: var(--f-xs);
-  color: var(--mu);
-}
-/* Tanpa layanan lain, tautan ini sebaris dengan kode stasiun */
 .sti .lnk {
-  margin: -6px 0;
+  margin: 0;
 }
-.sti .kd + .lnk {
-  flex-basis: 100%;
-}
-.sti b {
-  font-weight: 600;
+/* Nama stasiun adalah judul layar ini */
+#ps b {
+  font-weight: 700;
 }
 .fb {
   background: var(--card);
@@ -51,7 +44,7 @@
 .fbg,
 .fr1 {
   display: grid;
-  grid-template-columns: 3.625rem minmax(0, 1fr) 6.75rem;
+  grid-template-columns: 3.625rem minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
 }
@@ -92,8 +85,8 @@ summary .uj::after {
   width: 7px;
   height: 7px;
   margin: 0 2px 2px 8px;
-  border-right: 1.6px solid var(--mu);
-  border-bottom: 1.6px solid var(--mu);
+  border-right: 2px solid var(--mu);
+  border-bottom: 2px solid var(--mu);
   transform: rotate(45deg);
 }
 details[open] > summary .uj::after {
@@ -108,6 +101,13 @@ details[open] > summary .uj::after {
 }
 .fbr:last-child {
   border-bottom: 0;
+}
+
+/* Lencana di baris sendiri selebar sisa baris, supaya tidak pecah di kolom tujuan yang sempit */
+.fr1 > .tbt,
+.tr > summary > .tbt {
+  grid-column: 2 / -1;
+  margin-top: 0;
 }
 
 /* Jam sama gayanya dengan kartu hasil (.kjt) */
@@ -125,7 +125,7 @@ details[open] > summary .uj::after {
 .dn small {
   font-size: var(--f-xs);
   color: var(--mu);
-  line-height: 1.35;
+  line-height: var(--l-sedang);
   display: block;
   margin-top: 1px;
 }
@@ -133,9 +133,9 @@ details[open] > summary .uj::after {
   justify-self: end;
   font-size: var(--f-xs);
   font-weight: 600;
-  padding: 4px 8px;
+  padding: 4px 6px;
   background: var(--soft);
-  color: var(--hl);
+  color: var(--tx);
   border-radius: var(--r-p);
   white-space: nowrap;
   text-align: center;
@@ -147,7 +147,7 @@ details[open] > summary .uj::after {
 .stt.now {
   background: var(--ok);
   color: var(--on);
-  animation: go 1.2s infinite;
+  animation: go 1.2s 3;
   /* denyut di tepi, tulisannya tetap terbaca */
 }
 @keyframes go {
@@ -175,7 +175,6 @@ details[open] > summary .uj::after {
   display: grid;
   gap: 6px;
   padding: 10px 12px;
-  font-size: var(--f-lg);
   align-items: start;
   grid-template-columns: 3.5rem minmax(0, 1fr) auto;
 }
@@ -185,13 +184,15 @@ details[open] > summary .uj::after {
 }
 .tb > div {
   background: var(--soft);
-  color: var(--hl);
-  font-weight: 700;
+  color: var(--mu);
+  font-weight: 600;
   font-size: var(--f-xs);
 }
 
+.tr > summary {
+  font-size: var(--f-lg);
+}
 .tr > summary > b {
-  color: var(--hl);
   font-variant-numeric: tabular-nums;
 }
 .tb small {
@@ -204,8 +205,13 @@ details[open] > summary .uj::after {
   display: table;
   margin-top: 4px;
 }
+/* Sudah lewat: diredupkan lewat warna, bukan opacity, agar tetap terbaca (sama dengan .r.gone) */
 .tr.gone {
-  opacity: var(--o-redup);
+  background: color-mix(in srgb, var(--card) 70%, var(--bg));
+}
+.tr.gone > summary,
+.tr.gone > summary :is(b, .thx) {
+  color: var(--mu);
 }
 .tr.nxt {
   background: var(--okbg);

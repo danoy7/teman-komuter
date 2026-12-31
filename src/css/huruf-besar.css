@@ -32,6 +32,10 @@
   .fr1 .stt {
     grid-area: 1 / 2;
   }
+  .fr1 > .tbt,
+  .tr > summary > .tbt {
+    grid-column: 1 / -1;
+  }
   .tb > div > *:nth-child(3),
   .tr > summary > *:nth-child(3) {
     grid-area: 1 / 2;

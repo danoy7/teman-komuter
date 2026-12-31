@@ -7,6 +7,7 @@
 //   data/version.json          penunjuk versi data, ~100 byte, tidak di-cache
 //   data/jadwal.<hash>.json    Gapeka (dimini-fikasi), di-cache lama, diunduh ulang hanya jika berubah
 //   data/pemberitahuan.json    pemberitahuan, nama tetap, tidak di-cache lama (bisa diganti tanpa build)
+//   sw.js                      service worker: salinan berkas di atas untuk dibuka tanpa sinyal
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -24,10 +25,10 @@ const hash = (buf) => createHash('sha1').update(buf).digest('hex').slice(0, 8);
 // Urutan modul = urutan dependensi (boot dan inti dulu, lalu UI sesuai urutan eksekusi semula).
 export const MODULES = [
   'js/core/validate.js',
+  'js/core/time.js',
   'js/boot.js',
   'js/core/escape.js',
   'js/core/data.js',
-  'js/core/time.js',
   'js/core/trips.js',
   'js/core/route.js',
   'js/core/board.js',
@@ -58,7 +59,7 @@ export const TRIP_MODULES = [
 ];
 // Nama dari aplikasi yang dipakai berkas itu (dijaga tests/perjalanan.test.js).
 export const TRIP_NAMES =
-  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections'.split(
+  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections HOK salinan cekVersi'.split(
     ' ',
   );
 export const STYLES = [
@@ -98,7 +99,7 @@ export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
   const prelude = `/* pemuat */\n`;
   const loader =
-    'installErrorBanner();\nprivateVisits();\nrequestNotices();\nlet jadwal;\nconst slow = bootSlow();\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n} finally {\n  clearTimeout(slow);\n}\n';
+    'installErrorBanner();\nkepala();\nprivateVisits();\nrequestNotices();\nlet jadwal;\nconst slow = bootSlow();\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n} finally {\n  clearTimeout(slow);\n}\n';
   const first = body.indexOf('/* js/core/data.js */');
   return (
     '(async () => {\n' +
@@ -190,7 +191,7 @@ export function build() {
   }
   // Nomor versi di footer berasal dari package.json.
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  const js = minify(app.replace('{{VERSI}}', version), 'js');
+  const js = minify(app.replace('{{VERSI}}', version.replace(/\.0$/, '')), 'js');
   const isi = JSON.parse(read('data/jadwal.json'));
   // Tidak dipakai aplikasi: hanya untuk memeriksa data sumber.
   delete isi.distance;
@@ -228,6 +229,22 @@ export function build() {
     .replaceAll('{{SITE}}', siteUrl())
     .replace('{{CSP}}', cspMeta());
   writeFileSync(join(out, 'index.html'), html);
+
+  // Berkas peta tidak ikut disimpan di muka; tersimpan sendiri saat petanya dibuka.
+  const simpan = [
+    './',
+    name.css,
+    name.js,
+    ...['JALAN_JS', 'JALAN_CSS'].map((k) => `assets/${map[k][0]}.${hash(map[k][2])}.${map[k][1]}`),
+    'data/' + name.data,
+    'data/version.json',
+    'data/pemberitahuan.json',
+    'favicon.svg',
+  ];
+  const sw = read('sw.js')
+    .replace('{{BERKAS}}', simpan.join(' '))
+    .replace('{{VERSI}}', hash(html + simpan));
+  writeFileSync(join(out, 'sw.js'), minify(sw, 'js'));
 
   writeFileSync(join(out, 'vercel.json'), vercelJson());
   writeFileSync(join(root, 'vercel.json'), rootVercelJson());
