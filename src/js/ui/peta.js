@@ -195,8 +195,8 @@ function drawMap() {
   tiles.on('tileload', () => ($('mpe').hidden = true));
   tiles.on('tileerror', () => ($('mpe').hidden = false));
 
+  // Garisnya tipis dan lembut supaya KA menonjol; kepekatannya diatur lineUi.
   // Petak yang dipakai dua lin digambar berlapis: lin pertama lebih tebal, berikutnya di atasnya.
-  // Garis Lin Bandara dibuat tipis di sana agar warna lin KRL tetap dominan.
   const seg = {};
   for (const p of Object.values(PAT))
     p.st.slice(1).forEach((b, i) => {
@@ -208,8 +208,7 @@ function drawMap() {
     [...ls].forEach((line, i) => {
       const el = L.polyline(pts, {
         color: lc(line),
-        weight: ls.size < 2 ? 5 : i ? (line == 'A' ? 2 : 4) : 9,
-        opacity: 0.9,
+        weight: ls.size < 2 ? 3 : i ? 2 : 5,
         interactive: false,
       }).addTo(MAP);
       MLN.push({ line, seg: k, el });
@@ -318,10 +317,10 @@ function lineUi() {
       x.classList.toggle('on', on);
       x.setAttribute('aria-pressed', on);
     });
-  for (const { line, seg, el } of MLN)
-    el.setStyle({
-      opacity: MRT ? (MRT.segs.has(seg + line) ? 1 : 0.25) : MPF.has(line) ? 0.9 : 0.15,
-    });
+  for (const { line, seg, el } of MLN) {
+    const on = MRT ? MRT.segs.has(seg + line) : MPF.has(line);
+    el.setStyle({ opacity: on ? (MRT ? 1 : all ? 0.55 : 0.7) : MRT ? 0.25 : 0.15 });
+  }
   for (const c in MNM) MNM[c].classList.toggle('rt', !!MRT?.ends.has(c));
 }
 // Layar lebar: peta di samping hasil mengikuti perjalanan pada kartu (legs). Tombol "Semua" mengembalikan semua lin.

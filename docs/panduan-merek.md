@@ -160,6 +160,9 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Isi yang diganti pengguna (tab, stasiun, arah, jenis hari) muncul 0,15 detik di tempatnya (`timbul`), sekali.
 - Daftar Lin menyebut keadaan saat ini: jarak antar-KA satu jam ke depan, atau KA berikutnya bila jarang. Masa yang sedang
   berlaku di tabel berlatar `--pilih`, dan grafik menunjuk jam ini. Jenis hari lain memakai ringkasan seharian.
+- Peta: hanya KA yang berwarna penuh. Gambar OpenStreetMap menjadi abu-abu muda, jalur lin tipis dengan kepekatan 0,55 (0,7
+  bila linnya dipilih, 1 pada rute yang ditonjolkan), dan badan KA sewarna linnya, bukan perak. KA selalu bertepi putih lalu
+  gelap tipis (`--tx`), supaya lin berwarna muda tetap berkontras 3:1; KA yang dipilih bertepi kuning.
 - Kartu KA di peta menyebut sisa waktu ke stasiun naik pengguna, lalu stasiun turunnya; di luar rutenya, stasiun berikutnya.
 - Memuat yang lebih dari 0,4 detik diberi keterangan ("Memuat jadwal…"), bukan layar kosong.
 - Sisa waktu berganti tepat pada menitnya. Tiga menit terakhir "Segera berangkat, …" memakai `--warn`, sama dengan
