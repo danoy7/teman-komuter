@@ -28,6 +28,10 @@ export function departures(o, trips) {
   return a.sort((x, y) => x.m - y.m || x.t.no.localeCompare(y.t.no));
 }
 
+// Ada KA di kelompok ini yang sesudahnya singgah di stasiun yang memenuhi f.
+export const menuju = (g, f) =>
+  g.list.some((d) => d.t.st.some(([c, m], k) => k > d.i && m != null && f(c)));
+
 // Kelompok per lintas dan arah, urut sesuai urutan lintas.
 export function groups(o, trips) {
   const g = new Map();
@@ -46,18 +50,22 @@ export function groups(o, trips) {
     );
     if (duaJalur(v)) list.forEach((d, k) => (d.via = v[k]));
   }
-  // Label arah dari tujuan KA yang benar-benar ada di kelompok ini (paling sering lebih dulu),
-  // agar judul seperti "ke Kampung Bandan/Angke" sesuai isi papannya.
   for (const x of g.values()) {
-    const c = new Map();
-    x.list.forEach((d) => c.set(d.e, (c.get(d.e) || 0) + 1));
-    const ds = [...c].sort((p, q) => q[1] - p[1]).map((p) => p[0]);
-    x.main = ds[0];
+    // Nama arah sama dengan di Daftar Lin; bagian yang tidak dituju satu KA pun dari sini dilepas, mis. dari
+    // Bekasi arahnya hanya "Cikarang".
     x.lab =
-      ds
-        .slice(0, 3)
-        .map((e) => N[e])
-        .join('/') + (ds.length > 3 ? ' dll.' : '');
+      x.dir
+        .split('/')
+        .filter((n) => menuju(x, (c) => N[c] == n))
+        .join('/') || x.dir;
+    // KA terakhir (la), dan KA yang lebih awal tetapi terakhir ke tujuannya sendiri (lk): sesudahnya tidak ada
+    // lagi KA yang singgah di sana, mis. ke Jakarta Kota sebelum KA terakhir yang hanya sampai Depok.
+    const nanti = new Set();
+    for (const d of [...x.list].reverse()) {
+      if (!nanti.size) d.la = true;
+      else if (!nanti.has(d.e)) d.lk = true;
+      d.t.st.slice(d.i + 1).forEach(([c, m]) => m != null && nanti.add(c));
+    }
   }
   return [...g.values()].sort(
     (x, y) => LK.indexOf(x.line) - LK.indexOf(y.line) || x.dir.localeCompare(y.dir),
@@ -72,30 +80,29 @@ export function rowStatus(depMin, nf) {
   return ['', dm(dd) + ' lagi'];
 }
 
-// Beberapa KA berikutnya per kelompok. n = menit hari operasi (lihat opMin), nf = n + detik.
-export function boardRows(o, n, nf, trips, max = 4) {
-  return groups(o, trips).map(({ line, dir, lab, list }) => {
-    const up = list.filter((x) => x.m > nf - 1).slice(0, max);
-    const la = list[list.length - 1];
-    return {
-      line,
-      dir,
-      lab,
-      first: list[0].m,
-      rows: up.map((x) => ({
-        k: fm(x.m),
-        m: x.m,
-        no: x.t.no,
-        dst: N[x.e],
-        thr: x.thr,
-        via: x.via,
-        ev: x.t.ev,
-        la: x === la,
-        st: rowStatus(x.m, nf),
-        ar: fm(x.ar),
-        du: dm(x.ar - x.m),
-        ls: x.ls,
-      })),
-    };
-  });
+// Satu baris papan dari satu keberangkatan. nf = menit sekarang (dengan detik) pada hari operasi.
+export const boardRow = (x, nf) => ({
+  k: fm(x.m),
+  m: x.m,
+  no: x.t.no,
+  dst: N[x.e],
+  thr: x.thr,
+  via: x.via,
+  ev: x.t.ev,
+  la: x.la,
+  lk: x.lk,
+  st: rowStatus(x.m, nf),
+  ar: fm(x.ar),
+  ls: x.ls,
+});
+
+// Beberapa KA berikutnya per kelompok.
+export function boardRows(o, nf, trips, max = 4) {
+  return groups(o, trips).map((g) => ({
+    ...g,
+    rows: g.list
+      .filter((x) => x.m > nf - 1)
+      .slice(0, max)
+      .map((x) => boardRow(x, nf)),
+  }));
 }

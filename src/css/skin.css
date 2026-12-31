@@ -443,12 +443,9 @@ li.more .si {
   gap: 4px;
   margin-top: 6px;
 }
-.tb .tbt .kb,
-.tb .tbt .lsw {
+.fbr .tbt .kb,
+.fbr .tbt .lsw {
   margin: 0;
-}
-.tb .tbt .lsw {
-  display: inline-block;
 }
 
 /* Catatan kaki: tiga paragraf pendek berlabel */
@@ -465,115 +462,6 @@ li.more .si {
 }
 
 /* ===== Per Stasiun ===== */
-/* Satu jam untuk semua papan */
-.pclk {
-  margin: 0 2px 10px;
-  font-size: var(--f-md);
-  color: var(--mu);
-}
-.pclk b {
-  color: var(--tx);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-/* Baris papan: nomor KA dan jam tiba satu baris; keterangan menempel di bawahnya */
-.thx {
-  font-style: normal;
-  font-weight: 700;
-}
-
-/* Pilihan lin dan arah di Jadwal Seharian: satu baris */
-.arh {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding: 0 12px;
-  border: 1px solid var(--bdk);
-  border-radius: var(--r-m);
-  background: var(--card);
-}
-.arh select {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: var(--tx);
-  font-size: var(--f-lg);
-  font-weight: 600;
-  text-overflow: ellipsis;
-}
-#pg .seg {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  margin-bottom: 8px;
-}
-#pg button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: normal;
-  line-height: var(--l-rapat);
-}
-
-/* Jumlah KA dan tautan KA terlewat sebaris */
-#pn {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 12px;
-  margin: 0 2px 4px;
-}
-#pn .lnk {
-  margin: 0;
-}
-
-/* Lompat ke jam */
-.hj {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 0 -16px 10px;
-  padding: 2px 16px;
-  scrollbar-width: none;
-}
-.hj::-webkit-scrollbar {
-  display: none;
-}
-.hj button {
-  flex: none;
-  padding: 6px 10px;
-  border: 1px solid var(--bd);
-  border-radius: var(--r-p);
-  background: var(--card);
-  color: var(--tx);
-  font: inherit;
-  font-size: var(--f-md);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  min-width: 44px;
-}
-
-/* Tujuan biasa tampil normal; tujuan yang berbeda dari biasanya ditekankan */
-.tb .dn b {
-  color: var(--tx);
-  font-weight: 500;
-}
-.tr.odd:not(.gone) .dn b {
-  font-weight: 700;
-}
-.tb > div > *:nth-child(3),
-.tr > summary > *:nth-child(3) {
-  text-align: right;
-  white-space: nowrap;
-}
-
 /* Judul kecil dan label tingkat: huruf kapital di awal kata (PUEBI), bukan huruf kapital semua */
 .vt,
 .nlv,
@@ -767,7 +655,4 @@ li.more .si {
 }
 .dyj {
   margin-top: 4px;
-}
-#pn .lnk {
-  margin: 0;
 }

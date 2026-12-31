@@ -110,7 +110,7 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
 | Lencana tenang   | `.kb.ol` `.wd`, `.stt`       | Keterangan dan hitung mundur                                                                                                                   |
 
 Warna lencana: "KA Pertama" dan acara `--pri`, "KA Terakhir" `--warn`, "Berangkat … lagi" `--ok`, "Paling dekat"
-`--ungu`, "Hanya Hari Kerja" dan "Segera" `--warnbg` dengan teks `--warn`, "Tetap di kereta" `--soft` dengan teks `--tx`.
+`--ungu`, "Hanya Hari Kerja" dan "Segera" `--warnbg` dengan teks `--warn`, "Tetap di kereta sampai …" `--soft` dengan teks `--tx`.
 Semuanya 13 px, tebal 600, dan bukan tombol.
 
 Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau ikon.
@@ -129,6 +129,10 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Jam, titik, dan label di daftar stasiun sejajar dengan nama stasiunnya, bukan di tengah baris.
 - Di kartu lin, kepalanya menjawab seberapa sering KA datang dan di stasiun mana. Isinya berurutan: arah, stasiun, KA pertama
   dan terakhir, jarak waktu, lalu yang dilipat (grafik, rute, daftar stasiun).
+- Di Per Stasiun, baris KA sama di kedua tab (`kaRow`): jam 20 px, tujuan 16 px, lalu nomor KA dan waktu tiba 13 px, tanpa
+  judul kolom. Sisa waktu yang tidak muat turun ke bawah tujuannya, tidak menutupinya. Di Jadwal Seharian hanya KA berikutnya
+  yang memakai sisa waktu dan latar `--pilih`.
+- Nama arah paling banyak dua tujuan dan sama di semua menu. Arah yang tidak bisa dipilih tidak dibuatkan tombol.
 - Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
   Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
 - Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk

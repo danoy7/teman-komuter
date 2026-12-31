@@ -486,10 +486,6 @@ details.pre > summary {
   min-height: 44px;
   margin-top: 0;
 }
-.hj button {
-  min-height: 44px;
-}
-
 /* Ponsel: nama asal dan tujuan sebisanya satu baris agar sejajar */
 @media (max-width: 400px) {
   .route .sel b {

@@ -49,17 +49,18 @@ export const MODULES = [
   'js/ui/notice.js',
   'js/ui/nav.js',
 ];
-// Mode Perjalanan dan Daftar Lin: satu berkas sendiri, dimuat oleh ui/jalan.js.
+// Mode Perjalanan, Daftar Lin, dan Jadwal Seharian: satu berkas sendiri, dimuat oleh ui/jalan.js.
 export const TRIP_MODULES = [
   'js/core/perjalanan.js',
   'js/ui/hidup.js',
   'js/ui/perjalanan.js',
   'js/core/headway.js',
   'js/ui/lintas.js',
+  'js/ui/seharian.js',
 ];
 // Nama dari aplikasi yang dipakai berkas itu (dijaga tests/perjalanan.test.js).
 export const TRIP_NAMES =
-  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections HOK salinan cekVersi'.split(
+  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections HOK salinan cekVersi PS groups boardRow kaRow kepalaArah habis searah redraw opMin nowF nowTrips setDate scroller CALM'.split(
     ' ',
   );
 export const STYLES = [
@@ -93,7 +94,7 @@ function transform(m) {
 }
 
 export const bundleTrip = () =>
-  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn Object.assign(lengkapi, { lintas });\n};\n`;
+  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn Object.assign(lengkapi, { lintas, seharian });\n};\n`;
 
 export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
@@ -179,7 +180,10 @@ export function build() {
     JALAN_CSS: [
       'jalan',
       'css',
-      minify(read('css', 'daftar-lin.css') + read('css', 'perjalanan.css'), 'css'),
+      minify(
+        ['daftar-lin.css', 'seharian.css', 'perjalanan.css'].map((f) => read('css', f)).join('\n'),
+        'css',
+      ),
     ],
     GEO_URL: ['geo', 'json', JSON.stringify(JSON.parse(read('data/geo.json')))],
   };

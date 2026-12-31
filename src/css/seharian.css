@@ -1,0 +1,133 @@
+/* Jadwal Seharian (Per Stasiun). Ikut berkas kedua; baris KA-nya memakai gaya papan di board.css. */
+#pg .arh,
+#pg .seg {
+  margin: 0 0 8px;
+}
+.arh {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--bdk);
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.arh select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--tx);
+  font-size: var(--f-lg);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+#pg .seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+#pg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 4px;
+  white-space: normal;
+  line-height: var(--l-rapat);
+}
+
+/* KA pertama dan terakhir: waktunya sebaris dengan namanya */
+#pp .hfl {
+  margin: 0 2px;
+}
+#pp .hfl small:first-child {
+  display: inline;
+}
+
+/* Lompat ke jam: tetap di tepi atas saat daftarnya digulir */
+.hj {
+  position: sticky;
+  z-index: 2;
+  top: env(safe-area-inset-top, 0px);
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  background: var(--bg);
+  scrollbar-width: none;
+}
+.hj::-webkit-scrollbar {
+  display: none;
+}
+.hj button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--bd);
+  border-radius: var(--r-p);
+  background: var(--card);
+  color: var(--tx);
+  font: inherit;
+  font-size: var(--f-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.hj [aria-current] {
+  background: var(--pilih);
+  border-color: var(--pilih);
+  color: var(--hl);
+}
+
+.tr.nxt {
+  background: var(--pilih);
+}
+.tr.nxt .stt:not(.now) {
+  background: var(--card);
+}
+/* Sudah lewat: diredupkan lewat warna, bukan opacity, agar tetap terbaca (sama dengan .r.gone) */
+.tr.gone {
+  background: color-mix(in srgb, var(--card) 70%, var(--bg));
+}
+.tr.gone > summary b {
+  color: var(--mu);
+}
+#pxb {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  border-bottom: 1px solid var(--bd);
+  text-align: center;
+}
+.hrb {
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--soft);
+  color: var(--mu);
+  font-size: var(--f-xs);
+  font-weight: 600;
+}
+
+/* Laptop: panelnya punya jarak dalam 16 px, deretan jam menempel di tepi atasnya */
+@media (min-width: 1000px) {
+  .hj {
+    top: -16px;
+  }
+}
+
+/* Huruf browser yang besar: lihat huruf-besar.css */
+@media (max-width: 19rem), (min-width: 1000px) and (max-width: 55rem) {
+  #pg .seg {
+    grid-auto-flow: row;
+  }
+  #pp .hfl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

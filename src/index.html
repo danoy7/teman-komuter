@@ -195,15 +195,18 @@
             <small>Stasiun</small><b></b><span class="ics"></span>
           </button>
         </div>
-        <div class="sti" id="shi"></div>
+        <div id="shi"></div>
         <div class="seg" id="pm" role="group" aria-label="Tampilan per stasiun">
           <button class="on" data-pm="B" type="button">Berangkat Terdekat</button
           ><button data-pm="L" type="button">Jadwal Seharian</button>
         </div>
+        <div class="sti">
+          <span id="pn"></span>
+          <button type="button" class="lnk" id="dari">Cari Jadwal dari Sini ›</button>
+        </div>
         <div id="pbd" role="region" aria-label="Papan keberangkatan"></div>
         <div id="pls" hidden>
-          <div id="pg" role="group" aria-label="Pilih lin dan arah"></div>
-          <div class="n" id="pn"></div>
+          <div id="pg"></div>
           <div id="pp"></div>
         </div>
         <button class="lnk" data-go="vh" type="button">Arti Istilah dan Bantuan ›</button>
@@ -284,8 +287,8 @@
                 sore.
               </li>
               <li>
-                <b>Per Stasiun</b>: semua KA yang berangkat dari satu stasiun. Ketuk satu KA untuk
-                melihat stasiun berikutnya.
+                <b>Per Stasiun</b>: semua KA yang berangkat dari satu stasiun, mulai dari arah rute
+                terakhir Anda. Ketuk satu KA untuk melihat stasiun berikutnya.
               </li>
               <li>
                 <b>Peta</b>: perkiraan posisi KA saat ini. Ketuk kereta atau stasiun untuk melihat
@@ -321,8 +324,8 @@
                 <dt>Tetap di Kereta</dt>
                 <dd>
                   Tidak perlu pindah: rangkaian yang sama berangkat lagi dengan nomor KA baru.
-                  Umumnya di Kampung Bandan (<i>Full Racket</i>), ditulis “Kampung Bandan → Bekasi”.
-                  Di Duri, hanya KA yang bertanda ini.
+                  Umumnya di Kampung Bandan (<i>Full Racket</i>). Tujuan akhirnya ikut ditulis. Di
+                  Duri, hanya KA yang bertanda ini.
                 </dd>
                 <dt>Tidak Berhenti</dt>
                 <dd>KA melintas tanpa berhenti di stasiun itu. Waktunya ditulis “–”.</dd>

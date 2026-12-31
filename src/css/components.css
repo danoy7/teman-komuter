@@ -69,11 +69,12 @@
   color: var(--tx);
   font-weight: 600;
 }
-/* Papan stasiun: kolomnya sempit, cukup tulisan tebal */
+/* Papan stasiun: kedua jalur sama-sama tulisan biasa */
 .dn .via {
   padding: 0;
+  color: inherit;
+  font-weight: 400;
   background: none;
-  white-space: normal;
 }
 .kb.am {
   background: var(--ungu);
