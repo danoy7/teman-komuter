@@ -168,23 +168,25 @@ const otherLines = (c, own) =>
 // Layanan lain di stasiun c, dengan nama yang terbaca (bukan hanya ikon huruf):
 // "Terhubung (C) Lin Cikarang (M) MRT Jakarta". Ini info stasiun, bukan perintah pindah; perintahnya
 // hanya dari goChip, untuk KA berikutnya pada rute. Nama moda dipendekkan, mis. "MRT Jakarta".
-const modeChips = (c) => {
+const modeChips = (c, ringkas) => {
   const seen = new Set();
   return (TRN[c] || [])
     .map((m) => {
       const nm = LNM[m][1].replace(/ Lin .*$/, '');
       if (seen.has(nm)) return '';
       seen.add(nm);
-      return `<span class="xc">${modeIco(m, 'xs')}${esc(nm)}</span>`;
+      const i = modeIco(m, 'xs');
+      return ringkas ? i : `<span class="xc">${i}${esc(nm)}</span>`;
     })
     .join('');
 };
-const xferChips = (c, own) => {
-  const out =
-    stl(c)
-      .filter((k) => k != own)
-      .map((k) => `<span class="xc">${ico(k, 'xs')}Lin ${esc(LINES[k].short)}</span>`)
-      .join('') + modeChips(c);
+// ringkas: ikonnya saja (namanya ada di ikon itu), untuk stasiun yang hanya dilewati.
+const xferChips = (c, own, ringkas) => {
+  const lin = stl(c).filter((k) => k != own);
+  const out = ringkas
+    ? lin.map((k) => ico(k, 'xs')).join('') + modeChips(c, true)
+    : lin.map((k) => `<span class="xc">${ico(k, 'xs')}Lin ${esc(LINES[k].short)}</span>`).join('') +
+      modeChips(c);
   return out ? `<span class="xl">Terhubung</span>${out}` : '';
 };
 // Kode stasiun peta resmi, mis. "B9 · C13".

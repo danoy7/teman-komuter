@@ -112,9 +112,9 @@
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--r-l);
-  background: var(--pri);
-  color: var(--on);
+  border-radius: var(--r-m);
+  background: var(--pilih);
+  color: var(--hl);
   font-weight: 700;
 }
 .mpe {

@@ -286,6 +286,12 @@ window.addEventListener('popstate', (e) => {
   if (!h) LZ && tutupHasil();
   else if (LZ) saveRoute();
   else pulihkan(h);
+  // Fokus papan ketik tidak ikut hilang bersama layar yang ditinggalkan
+  const f = document.activeElement;
+  if (h && v == 'vc' && (f == document.body || !f.getClientRects().length))
+    [ASAL, $('fsm'), $('a')]
+      .find((e) => e?.getClientRects().length)
+      ?.focus({ preventScroll: true });
 });
 
 if (V0 != 'vc') showV(V0, true, true);

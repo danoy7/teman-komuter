@@ -11,8 +11,7 @@ function tpClear(ol) {
   ol.querySelectorAll(':scope > .trn, :scope > .sgm, :scope > .fill, :scope > .fm').forEach((x) =>
     x.remove(),
   );
-  const st = ol.nextElementSibling;
-  if (st && st.classList.contains('trs')) st.remove();
+  if (!ol.closest('#o')) tpNote(ol, '');
   delete ol.dataset.k;
 }
 function unfold(ol) {
@@ -33,17 +32,25 @@ function tpEl(ol, cls, tag = 'div') {
 }
 const tpName = (li) => (li ? li.querySelector(':scope > span').firstChild.textContent : '');
 
-// Pesan status KA. Untuk daftar "sebelum stasiun naik" (details.pre) status ditulis di judulnya
-// oleh tpTitle, jadi di sini tidak dibuat pesan. Untuk daftar lain: di bawah daftar.
+// Satu kalimat dan satu aturan untuk posisi KA di kartu tertutup, kartu terbuka, dan Mode Perjalanan. Peta memakai
+// perhitungan yang sama (positions). Kosong bila KA belum berangkat atau sudah sampai di stasiun akhirnya.
+const kataKa = (henti, nama) => `KA ${henti ? 'berhenti di' : 'menuju'} ${nama}`;
+function posisiKa(t, n) {
+  const p = positions([t], n, DWELL)[0];
+  return p ? kataKa(p.at || p.a == p.b, N[p.at || p.b]) : '';
+}
+const tandaKa = (teks) =>
+  `<i class="tmk" aria-hidden="true"></i>${esc(teks)} <small>· perkiraan</small>`;
+// Baris posisi KA tepat di atas daftar stasiunnya; html kosong menghapusnya.
 function tpNote(ol, html) {
-  if (ol.parentElement.matches('details.pre')) return;
-  let st = ol.nextElementSibling;
-  if (!st || !st.classList.contains('trs')) {
-    st = document.createElement('p');
-    st.className = 'trs';
-    ol.after(st);
+  let st = ol.previousElementSibling;
+  if (!st?.matches('.trs')) {
+    if (!html) return;
+    ol.insertAdjacentHTML('beforebegin', '<p class="trs"></p>');
+    st = ol.previousElementSibling;
   }
-  st.innerHTML = html;
+  if (!html) st.remove();
+  else if (st.dataset.h != html) st.innerHTML = st.dataset.h = html;
 }
 
 function tpOne(ol, t) {
@@ -61,9 +68,8 @@ function tpOne(ol, t) {
     : M;
   const running = t < Math.max(...ends, ...M);
   let passed = false;
-  // KA baru berangkat (kurang dari 1 menit): stasiunnya masih posisi KA sekarang, belum terlewati.
   for (const li of ol.querySelectorAll(':scope > li')) {
-    if (li.dataset.m !== '') passed = running && +li.dataset.m <= t - 1;
+    if (li.dataset.m !== '') passed = running && +li.dataset.m < Math.floor(t);
     li.classList.toggle('lw', passed);
   }
   // KA belum berangkat dari stasiun awalnya: tanpa penanda. Jamnya sudah ada di stasiun naik.
@@ -93,9 +99,11 @@ function tpOne(ol, t) {
   if (pts.length < 2 || t < pts[0][0] || t >= pts[pts.length - 1][0]) return tpClear(ol);
   let k = 0;
   while (k < pts.length - 2 && t >= pts[k + 1][0]) k++;
-  const [m0, y0, l0] = pts[k];
+  const [m0, y0] = pts[k];
   const [m1, y1, l1] = pts[k + 1];
-  const f = Math.min(1, Math.max(0, (t - m0) / (m1 - m0 || 1)));
+  // Penanda berhenti di stasiun selama kalimat posisinya berkata "berhenti" (aturan yang sama dengan positions)
+  const henti = l1 == L.at(-1) ? 0 : Math.min(DWELL, (m1 - m0) / 4);
+  const f = Math.min(1, Math.max(0, (t - m0) / (m1 - m0 - henti || 1)));
   const y = y0 + (y1 - y0) * f;
 
   const sg = tpEl(ol, 'sgm');
@@ -120,42 +128,35 @@ function tpOne(ol, t) {
     [fl, fmv, tr].forEach((x) => (x.style.transition = ''));
   }
 
-  if (pre && pre.matches('details.pre') && t < M[0]) return; // judul rincian sudah memuat status
-  tpNote(
-    ol,
-    (l0 && t - m0 < 1 ? `▼ Berangkat dari ${esc(tpName(l0))}` : `▼ Menuju ${esc(tpName(l1))}`) +
-      ' <small>· perkiraan</small>',
-  );
+  if (!ol.closest('#o')) tpNote(ol, tandaKa(kataKa(f == 1, tpName(l1)))); // kartu hasil: tpKartu
 }
 
-// Judul rincian "sebelum stasiun naik" = status KA saat ini menurut jadwal:
-// belum berangkat / ▼ Berangkat dari X / ▼ Menuju X. Setelah KA melewati stasiun naik, kembali ke
-// judul netral "Stasiun sebelum …". Tetap diperbarui walau rinciannya tertutup.
-function tpTitle(pre, t) {
-  const pt = pre.querySelector(':scope > summary > .pt');
-  const ol = pre.querySelector(':scope > ol.d');
-  const main = pre.nextElementSibling;
-  if (!pt || !ol || !main) return;
-  const L = [...ol.querySelectorAll(':scope > li')].filter((l) => l.dataset.m !== '');
-  const board = main.querySelector(':scope > li[data-m]:not([data-m=""])');
-  if (!L.length || !board) return;
-  const pts = L.concat(board).map((l) => [+l.dataset.m, l]);
-  if (!pt.dataset.base) pt.dataset.base = pt.innerHTML;
-  const est = ' <small>· perkiraan</small>';
-  let html;
-  if (t < pts[0][0]) {
-    html = `KA belum berangkat dari ${esc(tpName(L[0]))} <small>· berangkat pukul ${fm(pts[0][0])}, ${dm(Math.ceil(pts[0][0] - t))} lagi</small>`;
-  } else if (t >= pts[pts.length - 1][0]) {
-    html = pt.dataset.base;
-  } else {
-    let k = 0;
-    while (k < pts.length - 2 && t >= pts[k + 1][0]) k++;
-    html =
-      (t - pts[k][0] < 1
-        ? `<i class="tmk" aria-hidden="true">▼</i> Berangkat dari ${esc(tpName(pts[k][1]))}`
-        : `<i class="tmk" aria-hidden="true">▼</i> Menuju ${esc(tpName(pts[k + 1][1]))}`) + est;
-  }
-  if (pt.innerHTML != html) pt.innerHTML = html;
+// Posisi KA di kartu hasil: satu kalimat di atas daftar stasiunnya. Bila ada rincian "Stasiun sebelum …" (KA langsung),
+// kalimat itu menjadi judulnya; pada rute dengan pindah KA, satu baris sendiri di atas daftar KA itu.
+// KA lanjutan baru disebut setelah meninggalkan stasiun sebelum tempat Anda naik.
+function tpKartu(card, t) {
+  const legs = SHOWN[card.dataset.k];
+  if (!legs) return;
+  const lists = card.querySelectorAll('ol.d:not(details.pre ol)');
+  legs.forEach(({ t: ka, i, j }, n) => {
+    const ol = lists[n];
+    if (!ol) return;
+    const atas = ol.previousElementSibling;
+    const pt = atas?.matches('details.pre') && atas.querySelector('.pt');
+    const [c0, m0] = ka.st.find((z) => z[1] != null);
+    let h = posisiKa(ka, t);
+    if ((n && t < +(ol.dataset.p || m0)) || (legs.length > 1 && t >= ka.st[j][1])) h = '';
+    // Selama hitung mundurnya "Berangkat sekarang", KA belum disebut menuju stasiun berikutnya
+    if (h && Math.floor(t) == ka.st[i][1]) h = `KA berangkat dari ${N[ka.st[i][0]]}`;
+    if (h) h = tandaKa(h);
+    else if (!n && i && t < m0)
+      h = `KA belum berangkat dari ${esc(N[c0])} <small>· berangkat pukul ${fm(m0)}, ${dm(Math.ceil(m0 - t))} lagi</small>`;
+    if (pt) {
+      pt.dataset.base ??= pt.innerHTML;
+      h = h ? `${h}<span class="sr">. ${esc(pt.dataset.sr)}</span>` : pt.dataset.base;
+      if (pt.dataset.h != h) pt.innerHTML = pt.dataset.h = h;
+    } else tpNote(ol, h);
+  });
 }
 
 function trainPos() {
@@ -167,13 +168,14 @@ function trainPos() {
       tpClear(ol);
       ol.querySelectorAll(':scope > li.lw').forEach((li) => li.classList.remove('lw'));
     });
+    document.querySelectorAll('#o .trs').forEach((e) => e.remove());
     document.querySelectorAll('#o details.pre .pt[data-base]').forEach((pt) => {
-      pt.innerHTML = pt.dataset.base;
+      pt.innerHTML = pt.dataset.h = pt.dataset.base;
     });
     return;
   }
   document.querySelectorAll('#o details.r ol.d').forEach((ol) => tpOne(ol, t));
-  document.querySelectorAll('#o details.r[open] details.pre').forEach((p) => tpTitle(p, t));
+  document.querySelectorAll('#o details.r[open]').forEach((r) => tpKartu(r, t));
 }
 document.addEventListener(
   'toggle',

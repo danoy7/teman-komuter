@@ -185,17 +185,12 @@ function hidup() {
   document.querySelectorAll('.posk, .posg').forEach((e) => e.parentNode != box && e.remove());
   if (!box || !legs) return;
   const { t, i } = legs[0];
-  // Perhentian dari awal sampai stasiun naik
-  const st = t.st.slice(0, i + 1).filter((s) => s[1] != null);
-  const [naik, awal] = [N[t.st[i][0]], N[st[0][0]]];
-  const p = st.length > 1 && positions([{ ...t, st }], n, DWELL)[0];
-  const henti = p && p.at == p.a;
+  const awal = t.st.find((s) => s[1] != null);
+  const p = awal != t.st[i] && posisiKa(t, n);
   const teks =
-    st.length < 2
-      ? `KA ini berawal dari ${naik}`
-      : p
-        ? `${henti ? 'Berhenti di' : 'Menuju'} ${N[henti ? p.a : p.b]}`
-        : `Berangkat dari ${awal} pukul ${fm(st[0][1])}`;
+    awal == t.st[i]
+      ? `KA ini berawal dari ${N[awal[0]]}`
+      : p || `KA berangkat dari ${N[awal[0]]} pukul ${fm(awal[1])}`;
   let e = box.querySelector('.posk');
   if (!e) {
     box.insertAdjacentHTML(
@@ -216,7 +211,7 @@ function hidup() {
     );
     g = e.previousElementSibling;
   }
-  g.classList.toggle('laju', !henti);
+  g.classList.toggle('laju', p.startsWith(kataKa(0, '')));
 }
 for (const id of ['aw', 'o']) new MutationObserver(hidup).observe($(id), { childList: true });
 setInterval(hidup, 5000);

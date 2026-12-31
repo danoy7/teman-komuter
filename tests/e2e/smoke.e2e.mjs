@@ -122,6 +122,7 @@ await check('hari kerja dipilih otomatis pada hari Senin', async () => {
 await check('KA langsung Bogor - Jakarta Kota: kartu, detail perhentian', async () => {
   await pick('#a', 'bogor', 'BOO');
   await pick('#b', 'jakarta kota', 'JAKK');
+  await openForm();
   await jam(page);
   await page.fill('#t1', '07:00');
   await page.fill('#t2', '08:00');
@@ -137,7 +138,8 @@ await check('KA langsung Bogor - Jakarta Kota: kartu, detail perhentian', async 
 await check('rute antarlintas Tangerang - Nambo disusun dengan pindah KA', async () => {
   await pick('#a', 'tangerang', 'TNG');
   await pick('#b', 'nambo', 'NMO');
-  await page.click('#go');
+  // Bila hasil sudah tampil, rute baru langsung dicari dan formulirnya menciut
+  if (await page.isVisible('#go')) await page.click('#go');
   assert.match(await page.textContent('#s'), /pindah KA/);
   const j = page.locator('#o details.r.j').first();
   await j.locator(':scope > summary').click();
@@ -153,6 +155,7 @@ await check('tukar asal dan tujuan', async () => {
 });
 
 await check('pemilih stasiun bisa disaring per lintas dan ditutup dengan Escape', async () => {
+  await openForm();
   await page.click('#a');
   await page.click('#pkf [data-f="P"]');
   const codes = await page.$$eval('#pkl li[data-c]', (l) => l.map((x) => x.dataset.c));
@@ -171,6 +174,7 @@ await check('pemilih stasiun bisa disaring per lintas dan ditutup dengan Escape'
 await check('Sabtu/Minggu/libur: KA berakhiran F hilang', async () => {
   await pick('#a', 'bogor', 'BOO');
   await pick('#b', 'jakarta kota', 'JAKK');
+  await openForm();
   await jam(page);
   await page.fill('#t1', '06:00');
   await page.fill('#t2', '06:30');
@@ -473,7 +477,7 @@ await check('KA yang sedang berjalan dianimasikan di daftar perhentian', async (
   assert.equal(await p3.locator('#o details[open] .sgm').count(), 1);
   assert.match(
     await p3.textContent('#o details.r[open] details.pre > summary'),
-    /^▼ Menuju Citayam · perkiraan$/,
+    /^KA menuju Citayam · perkiraan\. Stasiun sebelum Depok$/,
   );
   assert.equal(await p3.locator('#o details.r[open] .trs').count(), 0);
   assert.ok(
@@ -549,13 +553,14 @@ await check(
     assert.equal(await p5.locator('#o details[open] li.lw').count(), 0, 'tidak ada stasiun pudar');
     assert.equal(await p5.locator('#o details[open] .trn').count(), 0);
     const more = p5.locator('#o details[open] li.more button').first();
-    assert.match(await more.textContent(), /Lihat Stasiun Singgah/);
+    assert.match(await more.textContent(), /Lihat \d+ Stasiun Singgah/);
     const before = await p5.locator('#o details[open] ol.d > li:visible').count();
     await more.click();
     assert.ok((await p5.locator('#o details[open] ol.d > li:visible').count()) > before);
     assert.match(await p5.textContent('#o details[open]'), /Terhubung/);
     assert.match(await p5.textContent('#fsm.warn'), /Bukan jadwal hari ini: Hari Kerja/);
     await openForm(p5);
+    await waktu(p5);
     await p5.click('#dayr');
     assert.doesNotMatch(await p5.textContent('#dayn'), /Bukan jadwal hari ini/);
     await p5.close();
@@ -683,7 +688,7 @@ await check('KA yang belum berangkat dari stasiun awal tidak ditandai sudah lewa
   assert.equal(await card.locator('.trn').count(), 0);
   assert.match(
     await card.locator('details.pre > summary').textContent(),
-    /^KA belum berangkat dari Jakarta Kota · berangkat pukul 16\.12, 7 menit lagi$/,
+    /^KA belum berangkat dari Jakarta Kota · berangkat pukul 16\.12, 7 menit lagi\. Stasiun sebelum Cikini$/,
   );
   assert.equal(await card.locator('.trs').count(), 0);
   await p5.close();
@@ -751,6 +756,7 @@ await check('KA langsung yang kalah ditandai; arah KA beda dari tujuan penumpang
     .height;
   assert.ok(tinggi <= 100, `tinggi kartu ${tinggi}`);
   await p8.click('#fsm');
+  await waktu(p8);
   await p8.click('#dyd > summary');
   await p8.click('#dts [data-t="b"]');
   await p8.locator('#o .oh').filter({ visible: true }).waitFor();
@@ -1585,6 +1591,7 @@ await check('tanggal lain: KLB besok bisa dicari; papan dan peta tetap hari ini'
   assert.match(await p.textContent('#fsmt'), /Besok, 29 Desember · 23\.20–00\.20/);
   // Libur nasional dari kolom tanggal
   await openForm(p);
+  await waktu(p);
   await p.click('#dts [data-t="l"]');
   await p.fill('#dt', '2027-01-01');
   assert.match(await p.textContent('#dyl'), /Jumat, 1 Januari · Akhir Pekan\/Libur/);
@@ -1859,6 +1866,7 @@ await check('dini hari: waktu pagi berarti hari ini, bukan hari operasi semalam'
   assert.match(await p.textContent('#o'), /06\.11/);
   // Waktu diubah kembali ke sesudah tengah malam: hari operasi semalam
   await p.click('#fsm');
+  await waktu(p);
   assert.match(await p.textContent('#dyl'), /Senin, 28 Desember · Hari Kerja/);
   await p.fill('#t1', '00:40');
   assert.match(await p.textContent('#dyl'), /Minggu, 27 Desember · Akhir Pekan/);
@@ -2630,10 +2638,7 @@ await check('jalur: kartu dan papan membedakan via Manggarai dan via Pasar Senen
   assert.ok((await k.boundingBox()).height <= ((await k.locator('.posk').count()) ? 150 : 115));
   assert.match(await k.locator('.kix').textContent(), /^C? ?KA \S+ via Manggarai$/);
   await k.locator('summary').first().click();
-  assert.match(
-    await k.locator('.dh').first().textContent(),
-    /^Tujuan KA: (Kampung Bandan|Angke) · /,
-  );
+  assert.match(await k.locator('.dh').first().textContent(), /^Tujuan KA: (Kampung Bandan|Angke)$/);
   // Papan stasiun di layar tersempit: tidak menabrak kolom sebelahnya
   await p.setViewportSize({ width: 320, height: 700 });
   await p.click('#mn [data-m="vs"]');
@@ -2730,7 +2735,7 @@ await check('kartu hidup: keterangan posisi KA berganti, hanya di kartu teratas'
   const p = await buka('07:07:30', '2026-12-08', { last: { a: 'BKS', b: 'SUD' }, baru: 'x' });
   await p.waitForSelector('.posg svg');
   assert.equal(await p.locator('#aw .r').first().locator('.posk').count(), 1);
-  assert.equal(await p.textContent('.posk'), 'Menuju BekasiPerkiraan');
+  assert.equal(await p.textContent('.posk'), 'KA menuju BekasiPerkiraan');
   const gerak = () => p.$eval('.posg i', (e) => getComputedStyle(e).animationName);
   assert.equal(await gerak(), 'laju');
   await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -2739,8 +2744,8 @@ await check('kartu hidup: keterangan posisi KA berganti, hanya di kartu teratas'
   assert.equal(await p.locator('.posk').count(), 1);
   // "Perkiraan" hanya untuk posisi KA; stasiun awal dan waktu berangkat adalah jadwal.
   const teks = await p.innerText('.posk');
-  assert.match(teks, /^(Menuju|Berhenti di|Berangkat dari|KA ini berawal dari) /);
-  assert.equal(/Perkiraan/.test(teks), /^(Menuju|Berhenti)/.test(teks));
+  assert.match(teks, /^KA (menuju|berhenti di|berangkat dari|ini berawal dari) /);
+  assert.equal(/Perkiraan/.test(teks), /^KA (menuju|berhenti)/.test(teks));
   await p.context().close();
 });
 
@@ -3060,6 +3065,7 @@ await check('muat ulang mempertahankan waktu, tanggal, dan jenis hari yang dicar
   assert.deepEqual(await p.locator('#o .kjt').allTextContents(), kartu);
   // Tiba Sebelum, dengan jenis hari pilihan sendiri
   await p.click('#fsm');
+  await waktu(p);
   await p.click('#tmk [data-k="a"]');
   await p.fill('#t3', '09:30');
   await p.click('#day [data-d="L"]');
@@ -3418,6 +3424,157 @@ await check('Per Stasiun: KA terakhir yang masih sampai tujuan utama ikut ditand
     await p.locator('#pp .kb.lo', { hasText: /^KA Terakhir ke Jakarta Kota$/ }).count(),
     1,
   );
+  await p.context().close();
+});
+
+// ===== Cari Jadwal di laptop: hasil sudah tampil dan satu kartu terbuka =====
+const klender = async (hash = '#r=KLD-SUD', t = '16:34:05') => {
+  const p = await fresh(t, '2026-12-08', { hash, viewport: { width: 1280, height: 720 } });
+  await p.waitForSelector('#o .r');
+  return p;
+};
+const bukaKartu = async (p) => {
+  await p.locator('#o .r > summary').first().click();
+  await p.waitForSelector('#o .r[open] .jm');
+  // Petunjuk yang hanya muncul sekali
+  if (await p.locator('.tip [data-tutup]').count()) await p.click('.tip [data-tutup]');
+};
+const kalimat = async (p, sel) =>
+  (await p.locator(sel).first().textContent()).split(/ · |\. |Per/)[0];
+
+await check('Cari Jadwal: mengganti rute langsung mencari dan menciutkan formulir', async () => {
+  const p = await klender();
+  const atas = async () => (await p.locator('#o .r').first().boundingBox()).y;
+  const ciut = await atas();
+  for (const ganti of [
+    () => p.click('#sw'),
+    async () => {
+      await p.click('#b');
+      await p.fill('#pkq', 'bogor');
+      await p.keyboard.press('Enter');
+    },
+  ]) {
+    await p.click('#fsm');
+    assert.equal(await p.locator('#tmf').evaluate((d) => d.open), false, 'Waktu tetap dilipat');
+    await ganti();
+    await p.locator('#form').waitFor({ state: 'hidden' });
+    assert.ok(Math.abs((await atas()) - ciut) <= 24, `${await atas()} dari ${ciut}`);
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'fsm');
+  }
+  assert.match(await p.textContent('#fsmt'), /^Sudirman → Bogor/);
+  await p.context().close();
+});
+
+await check('Cari Jadwal: peta kembali ke rute sesudah mengikuti KA', async () => {
+  const p = await klender();
+  await p.waitForSelector('.mt');
+  await bukaKartu(p);
+  // Kedua ujung rute berada di dalam peta
+  const utuh = () =>
+    p.waitForFunction(() => {
+      const m = document.querySelector('#mpbox').getBoundingClientRect();
+      const e = [...document.querySelectorAll('#mpbox .rt')].map((x) => x.getBoundingClientRect());
+      return e.length == 2 && e.every((r) => r.left > m.left - 60 && r.right < m.right + 60);
+    });
+  const hilang = () =>
+    p.waitForFunction(() => {
+      const m = document.querySelector('#mpbox').getBoundingClientRect();
+      return [...document.querySelectorAll('#mpbox .rt')].some(
+        (x) => x.getBoundingClientRect().right < m.left - 60,
+      );
+    });
+  await utuh();
+  await p.click('.jpt');
+  await p.waitForSelector('#mif');
+  await hilang();
+  // Tombol peta bukan biru penuh: itu hanya milik Lihat Jadwal
+  const latar = (s) => p.$eval(s, (e) => getComputedStyle(e).backgroundColor);
+  assert.equal(await latar('#mif'), await latar('.jm'));
+  assert.equal(await p.textContent('#mif'), 'Berhenti Mengikuti');
+  await p.click('#mif');
+  await utuh();
+  // Kartu yang sama ditutup lalu dibuka lagi
+  await p.click('#mif');
+  await hilang();
+  await p.locator('#o .r > summary').first().click();
+  await p.locator('#o .r > summary').first().click();
+  await utuh();
+  await p.context().close();
+});
+
+await check('Cari Jadwal: satu kalimat posisi KA, di atas daftar, sampai KA tiba', async () => {
+  const p = await klender();
+  await p.waitForSelector('#o .posk');
+  assert.equal(await kalimat(p, '#o .posk'), 'KA menuju Klender');
+  await bukaKartu(p);
+  assert.equal(await kalimat(p, '#o .r[open] .pre .pt'), 'KA menuju Klender');
+  assert.equal(await p.locator('#o .posk').filter({ visible: true }).count(), 0);
+  assert.equal(await p.locator('#vc').getByText('▼').filter({ visible: true }).count(), 0);
+  await maju(p, 3); // hitung mundurnya "Berangkat sekarang"
+  assert.equal(await kalimat(p, '#o .r[open] .pre .pt'), 'KA berangkat dari Klender');
+  await maju(p, 2);
+  assert.equal(await kalimat(p, '#o .r[open] .pre .pt'), 'KA menuju Jatinegara');
+  assert.equal(await p.locator('#o .trs').count(), 0);
+  await maju(p, 60);
+  assert.match(await p.locator('#o .r[open] .pre .pt').textContent(), /^Stasiun sebelum Klender/);
+  await p.context().close();
+  // Rute dengan pindah KA: sekali saja, di atas daftar KA yang pertama
+  const q = await klender('#r=KLD-BOO');
+  await bukaKartu(q);
+  assert.equal(await q.locator('#o .r[open] .trs').count(), 1);
+  assert.equal(await kalimat(q, '#o .r[open] .trs'), 'KA menuju Klender');
+  assert.equal(await q.locator('#o .posk').filter({ visible: true }).count(), 0);
+  const [k, d] = [q.locator('#o .r[open] .trs'), q.locator('#o .r[open] ol.d').first()];
+  assert.ok((await k.boundingBox()).y < (await d.boundingBox()).y);
+  // Sesudah pindah, kalimatnya tentang KA kedua
+  await maju(q, 24);
+  assert.equal(await q.locator('#o .r[open] .trs').count(), 1);
+  assert.match(await kalimat(q, '#o .r[open] .leg:last-of-type .trs'), /^KA (menuju|berhenti di) /);
+  await q.context().close();
+});
+
+await check('Cari Jadwal: stasiun naik dan turun terlihat bersama di laptop kecil', async () => {
+  const p = await klender();
+  await bukaKartu(p);
+  const [naik, turun] = [p.locator('#o .r[open] li.o'), p.locator('#o .r[open] li.x')];
+  const [a, b] = [await naik.first().boundingBox(), await turun.first().boundingBox()];
+  assert.ok(a.y > 0 && b.y + 40 <= 720, `Naik ${a.y}, Turun ${b.y}`);
+  // Stasiun yang hanya dilewati: ikon saja, tetap bernama; stasiun turun: nama lengkap, semuanya sejajar
+  const lewat = p.locator('#o .r[open] li.in:not(.e) .hub').first();
+  assert.equal(await lewat.locator('.xc').count(), 0);
+  assert.equal(await lewat.locator('.ic[aria-label="Lin Bogor"]').count(), 1);
+  assert.match(await turun.first().locator('.hub').textContent(), /MRT Jakarta.*LRT Jabodebek/);
+  const kiri = await p.$$eval('#o .r[open] li.x', ([e]) => {
+    const r = document.createRange();
+    r.selectNodeContents(e.querySelector('span').firstChild);
+    return [r, e.querySelector('.xl'), e.querySelector('.xc')].map(
+      (x) => x.getBoundingClientRect().left,
+    );
+  });
+  assert.ok(Math.max(...kiri) - Math.min(...kiri) <= 1, kiri.join());
+  await p.context().close();
+  // Jumlah stasiun singgah ada di tombol pembukanya
+  const q = await klender('#r=KLD-SUD', '16:40:00');
+  await bukaKartu(q);
+  assert.equal(await q.locator('#o .r[open] .dh').count(), 0);
+  assert.equal(await q.locator('#o .r[open] li.in.more').textContent(), 'Lihat 3 Stasiun Singgah');
+  await q.context().close();
+});
+
+await check('Cari Jadwal: fokus papan ketik kembali sesudah Kembali dan Maju', async () => {
+  const p = await buka('16:34:05', '2026-12-08', { last: { a: 'KLD', b: 'SUD' }, baru: 'x' });
+  await p.click('#go');
+  await p.waitForSelector('#o .r');
+  await p.goBack();
+  await p.goForward();
+  await p.waitForFunction(() => document.activeElement.id == 'fsm');
+  // Kembali dari peta: ke tombol yang membukanya
+  await bukaKartu(p);
+  await p.focus('.jpt');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('#mif');
+  await p.goBack();
+  await p.waitForFunction(() => document.activeElement.matches('.jpt'));
   await p.context().close();
 });
 

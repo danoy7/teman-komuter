@@ -123,9 +123,13 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Di layar awal dan di hasil, KA terdekat adalah kartu utama: sisa waktu 16 px tebal di baris pertama, lalu jam 20 px, di atas latar biru muda (`--pilih` ke
   `--soft`), bukan warna lin, karena merah muda terkesan peringatan. Hitung mundur KA lain `--mu` biasa.
 - Biru `--hl` berarti dapat diketuk atau sedang dipilih. Judul, kepala tabel, jam, dan hitung mundur tidak memakainya.
-- Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya.
-- Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Jumlah stasiun singgah `--mu`,
-  posisi KA `--tx`, dan pembuka daftar stasiun tulisan biru tanpa latar, agar "Mulai Perjalanan" paling menonjol.
+- Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya, dari sebelum berangkat
+  sampai tiba, juga pada rute dengan pindah KA. Kalimatnya sama di kartu tertutup, kartu terbuka, dan Mode Perjalanan:
+  "KA menuju …" atau "KA berhenti di …" (`posisiKa` di `trainpos.js`). Segitiga kuningnya digambar, bukan huruf ▼.
+- Stasiun yang hanya dilewati cukup ikon lin terhubungnya; nama lengkap hanya di stasiun turun, supaya stasiun naik dan
+  turun terlihat bersama. Jumlah stasiun singgah ada di tombol pembukanya, tidak di baris sendiri.
+- Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Posisi KA `--tx`,
+  dan pembuka daftar stasiun tulisan biru tanpa latar, agar "Mulai Perjalanan" paling menonjol.
 - Jam, titik, dan label di daftar stasiun sejajar dengan nama stasiunnya, bukan di tengah baris.
 - Di kartu lin, kepalanya menjawab seberapa sering KA datang dan di stasiun mana. Isinya berurutan: arah, stasiun, KA pertama
   dan terakhir, jarak waktu, lalu yang dilipat (grafik, rute, daftar stasiun).
@@ -136,7 +140,9 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
   Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
 - Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk
-  satu tombol utama per layar, jadi tombol tukar (`.sw`) juga memakai `--pilih`.
+  satu tombol utama per layar, jadi tombol tukar (`.sw`) dan tombol di kartu peta (`#mif`) juga memakai `--pilih`.
+- Hasil mendahului formulir: mengganti rute saat hasil tampil langsung mencari dan menciutkan formulirnya lagi, dan Waktu
+  tetap dilipat saat formulir dibuka.
 - Peta di atas formulir (ponsel tegak) hanya untuk dilihat; ketukannya membuka menu Peta. Tingginya sisa layar, sehingga
   tombol "Lihat Jadwal" dan jam KA terdekat tetap terlihat. Kartu sambutan dan Rute Favorit didahulukan: bila ada, petanya
   tidak tampil. Sesudah jadwal dicari, petanya hilang; membuka formulir

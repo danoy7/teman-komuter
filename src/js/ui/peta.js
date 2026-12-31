@@ -2,6 +2,8 @@
 // Leaflet dan geo.json (koordinat stasiun, jalur rel) baru diunduh saat menu Peta pertama dibuka.
 let MPF = new Set(LK); // lintas yang ditampilkan
 let MSEL = null; // nomor KA yang dipilih
+let MJAUH = false; // peta pernah pergi mengikuti KA sejak terakhir memuat rute
+let ASAL = null; // tombol yang membuka peta: fokus kembali ke sana
 let MFOL = null; // nomor KA yang diikuti; berlaku selama KA itu juga yang dipilih
 let MZ = false; // sedang diperbesar atau diperkecil
 let MAP = null; // peta Leaflet setelah siap
@@ -340,17 +342,25 @@ function mapRoute(legs) {
     }
   }
   const key = [...segs].join();
-  if (MRT?.key == key) return; // rute yang sama: letak peta pilihan pengguna tidak diubah
+  // Rute yang sama: letak peta pilihan pengguna tidak diubah, kecuali petanya pergi mengikuti KA.
+  if (MRT?.key == key) return MJAUH && keRute();
   MRT = { key, codes, segs, ends };
   MPF = new Set(LK);
   lineUi();
   if (!MAP) return; // drawMap menyusul
-  follow(null);
-  fitRoute(!CALM.matches);
+  keRute();
   mapUpd();
+}
+// Berhenti mengikuti KA, lalu peta kembali memuat seluruh rute yang ditonjolkan.
+function keRute() {
+  follow(null);
+  MJAUH = false;
+  fitRoute(!CALM.matches);
 }
 function fitRoute(animate) {
   if (!MRT) return;
+  // Leaflet mengabaikan perintah selama peta masih memperbesar diri
+  if (MZ) return MAP.once('zoomend', () => fitRoute(animate));
   const pts = MRT.codes.slice(1).flatMap((c, n) => railPts(MRT.codes[n], c));
   if (pts.length) MAP.fitBounds(pts, { padding: [56, 56], maxZoom: 14, animate });
 }
@@ -373,6 +383,7 @@ $('mpn').onclick = () => showNames($('mpn'), $('mpf'));
 function follow(no) {
   if (MFOL == no) return;
   MFOL = no;
+  if (no) MJAUH = true;
   if (no && MAP.getZoom() < 15) {
     MZ = true; // sampai zoomend
     MAP.setView(MTRN.get(no).getLatLng(), 15, { animate: !CALM.matches });
@@ -382,6 +393,7 @@ function follow(no) {
 
 // Dari kartu jadwal: buka peta dan langsung ikuti KA itu.
 async function trackKa(no) {
+  ASAL = document.activeElement;
   if (!WIDE.matches) showV('vp');
   pickLine('', true);
   await mapUpd();
@@ -531,9 +543,10 @@ function mapInfo(no, P) {
   const id = document.activeElement.id;
   e.innerHTML = MINF = h;
   if (/^mi/.test(id)) $(id)?.focus({ preventScroll: true });
-  if (p) $('mif').onclick = () => follow(MFOL == no ? null : no);
+  if (p) $('mif').onclick = () => (MFOL == no ? keRute() : follow(no));
   $('mix').onclick = () => {
-    MSEL = MFOL = null;
+    if (MFOL) keRute();
+    MSEL = null;
     e.innerHTML = MINF = '';
     mapUpd();
   };

@@ -18,23 +18,25 @@ A.onclick = () =>
   openPicker('Stasiun Asal', ca(), null, (c) => {
     if (c == cb()) setStp(B, ca());
     setStp(A, c);
-    refresh();
+    gantiRute();
   });
 B.onclick = () =>
   openPicker('Stasiun Tujuan', cb(), null, (c) => {
     if (c == ca()) setStp(A, cb());
     setStp(B, c);
-    refresh();
+    gantiRute();
   });
 // Hasil yang sedang tampil, atau KA berikutnya di layar awal, mengikuti pilihan baru.
 const refresh = () => (LZ ? go() : awUi());
+// Rute diganti saat hasil tampil: hasilnya langsung diperbarui dan formulirnya menciut lagi.
+const gantiRute = () => (LZ ? keHasil() : awUi());
 // Umpan balik singkat pada ikon yang baru ditekan
 const goyang = (e, ...transform) =>
   CALM.matches || e.animate({ transform }, { duration: 200, easing: 'ease-out' });
 $('sw').onclick = () => {
   goyang($('sw').firstElementChild, 'none', 'rotate(180deg)');
   setRoute(cb(), ca());
-  if (LZ) go();
+  if (LZ) keHasil();
 };
 function setGv(v) {
   GV = v;
@@ -152,6 +154,7 @@ function foldForm(on) {
   PTA.ubah = false;
   $('vc').classList.toggle('fold', on);
   $('fsr').hidden = !on;
+  if (on) $('tmf').open = false; // saat dibuka lagi, hasilnya tetap dekat; waktunya terbaca di satu baris
 }
 function formLine() {
   timeLine();
@@ -183,13 +186,15 @@ $('fsm').onclick = () => {
   foldForm(false);
   PTA.ubah = true;
   petaAtas();
-  $('tmf').open = true; // yang diubah sesudah mencari sering kali waktunya
   A.focus();
 };
 // Cari, ciutkan formulir bila ada hasil, lalu gulir ke hasilnya.
 function submit() {
-  PTA.ubah = false;
   if (!LZ && ca() != cb()) histPush(); // Kembali membuka formulirnya lagi
+  keHasil();
+}
+function keHasil() {
+  PTA.ubah = false;
   go();
   if ($('o').querySelector('.r')) {
     foldForm(true);
@@ -399,13 +404,13 @@ function stopList(t, from, to, i, j, next) {
               ? `<em class="el">+${z[1] - s[i][1]} menit</em>`
               : '';
     // Di stasiun naik tidak perlu keterangan: penumpang sudah memilih KA ini.
-    const ic = ls || n == i ? '' : n == j && next ? '' : xferChips(z[0], lineHere);
+    const ic = ls || n == i ? '' : n == j && next ? '' : xferChips(z[0], lineHere, n != j);
     const sub =
       jn && inn ? `<small class="sb">Berganti nomor menjadi KA ${esc(t.legs[1].no)}</small>` : '';
-    h += `<li class="${cls}" data-m="${ls ? '' : z[1]}"><b>${ls ? '–' : fm(z[1])}</b><span>${esc(N[z[0]])}${ic ? `<span class="sb tx">${ic}</span>` : ''}${sub}</span>${em}</li>`;
+    h += `<li class="${cls}" data-m="${ls ? '' : z[1]}"><b>${ls ? '–' : fm(z[1])}</b><span>${esc(N[z[0]])}${sub}</span>${em}${ic ? `<span class="sb tx hub">${ic}</span>` : ''}</li>`;
     // Setelah stasiun naik: tombol untuk membuka stasiun singgah yang dilipat.
     if (n == i && fold)
-      h += `<li class="in more" data-m=""><button type="button">${IC.more}Lihat Stasiun Singgah</button></li>`;
+      h += `<li class="in more" data-m=""><button type="button">${IC.more}Lihat ${ns} Stasiun Singgah</button></li>`;
     if (n == j && tail)
       h += `<li class="post more" data-m=""><button type="button">${IC.more}${rest} Stasiun Sesudah ${esc(N[z[0]])}</button></li>`;
   }
@@ -431,11 +436,16 @@ const signDst = (t) => (t.legs ? `${dst(t.legs[0])} → ${trainDst(t)}` : trainD
 function legBody(t, i, j, withPre, next) {
   // Nama stasiun naik dan turun sudah ada di daftar; lama perjalanan KA langsung sudah ada di kartu.
   const ns = nStops(t, i, j);
-  let h = `<div class="dh">${withPre && viaOf(t, i, j) ? `Tujuan KA: ${esc(signDst(t))} · ` : ''}${ns ? ns + ' stasiun singgah' : 'Tanpa singgah'}${withPre ? '' : ' · ' + durTxt(t.st[i][1], t.st[j][1])}</div>`;
+  // Jumlah stasiun singgah KA langsung ada di tombol pembukanya.
+  const ket = !withPre
+    ? `${ns ? ns + ' stasiun singgah' : 'Tanpa singgah'} · ${durTxt(t.st[i][1], t.st[j][1])}`
+    : viaOf(t, i, j) && `Tujuan KA: ${esc(signDst(t))}`;
+  let h = ket ? `<div class="dh">${ket}</div>` : '';
   if (withPre && i > 0) {
     // Selalu dilipat supaya stasiun naik langsung terlihat. Judul netral; selama KA belum melewati stasiun naik, ui/trainpos.js menggantinya dengan status KA.
     const from = N[t.st.find((z) => z[1] != null)[0]];
-    h += `<details class="pre"><summary><span class="pt">Stasiun sebelum ${esc(N[t.st[i][0]])}<small> · dari ${esc(from)}</small></span></summary>${stopList(t, 0, i - 1, i, j)}</details>`;
+    const naik = esc(N[t.st[i][0]]);
+    h += `<details class="pre"><summary><span class="pt" data-sr="Stasiun sebelum ${naik}">Stasiun sebelum ${naik}<small> · dari ${esc(from)}</small></span></summary>${stopList(t, 0, i - 1, i, j)}</details>`;
   }
   h += stopList(t, i, withPre ? t.st.length - 1 : j, i, j, next);
   return h;
