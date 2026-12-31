@@ -10,6 +10,44 @@ await check('Mode Perjalanan: posisi KA langsung tampil saat halamannya dibuka',
 });
 
 await check(
+  'Mode Perjalanan: garis perjalanan di kartu utama, terlihat tanpa menggulir, dan hemat',
+  async () => {
+    const p = await jalan({ viewport: { width: 360, height: 640 } });
+    await p.click('.jm');
+    await p.waitForSelector('#vj:not([hidden])');
+    const letak = () =>
+      p.evaluate(() => +document.querySelector('#jg i').style.getPropertyValue('--v'));
+    const titik = () => p.locator('#jg b').count();
+    assert.equal(await titik(), 4, 'menunggu: tiga stasiun terakhir dan stasiun naik');
+    await maju(p, 9);
+    const g = await p.locator('#jg').boundingBox();
+    const menu = await p.locator('#mn').boundingBox();
+    assert.ok(g.y > 0 && g.y + g.height < menu.y, `garis di ${g.y}`);
+    assert.ok((await titik()) > 4, 'di dalam KA: dari stasiun naik sampai stasiun turun');
+    const a = await letak();
+    await maju(p, 6);
+    const b = await letak();
+    assert.ok(a > 0 && b > a && b < 1, `${a} ${b}`);
+    // Paling banyak satu gerak berulang, dan tidak ada yang menggerakkan tata letak
+    const ulang = () =>
+      p.evaluate(() => {
+        const l = document
+          .getAnimations()
+          .filter((x) => x.effect.getComputedTiming().iterations == Infinity)
+          .filter((x) => x.effect.target.closest('#vj'));
+        return l.map((x) => x.animationName);
+      });
+    assert.ok((await ulang()).length <= 1, (await ulang()).join());
+    // Sisa waktu bergulir sekali saat menitnya berganti
+    await maju(p, 1);
+    assert.match(await p.getAttribute('#js .gl', 'data-l'), /^\d+ menit$/);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    assert.deepEqual(await ulang(), []);
+    await p.context().close();
+  },
+);
+
+await check(
   'Mode Perjalanan: naik, bersiap turun, pindah, tiba, dan bertahan saat dimuat ulang',
   async () => {
     const p = await jalan();

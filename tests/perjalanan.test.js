@@ -5,6 +5,7 @@ import { T, TC, forDay } from '../src/js/core/trips.js';
 import { network, journeys, bestJourney, direct, MIN_TRANSFER } from '../src/js/core/route.js';
 import { ahead, tripState, backup, PINDAH } from '../src/js/core/perjalanan.js';
 import { MODULES, TRIP_NAMES, bundleTrip } from '../scripts/build.js';
+import { Linter } from 'eslint';
 
 const K = [...forDay(T, 'K'), ...forDay(TC, 'K')];
 const net = network(K);
@@ -19,6 +20,20 @@ test('berkas kedua: setiap nama yang dipinjam memang ada di aplikasi', () => {
   assert.equal(new Set(TRIP_NAMES).size, TRIP_NAMES.length);
   assert.ok(bundleTrip().startsWith(`window.modePerjalanan = (${TRIP_NAMES}) =>`));
   assert.equal(PINDAH, MIN_TRANSFER);
+});
+
+test('berkas kedua: setiap nama aplikasi yang dipakai ikut didaftarkan', () => {
+  const app = MODULES.map((m) => readFileSync(new URL('../src/' + m, import.meta.url), 'utf8'));
+  const milik = new Set(
+    app.flatMap((s) =>
+      [...s.matchAll(/^(?:const|let|(?:async )?function)\s+(\w+)/gm)].map((x) => x[1]),
+    ),
+  );
+  const lupa = new Linter()
+    .verify(bundleTrip(), { languageOptions: { sourceType: 'script' }, rules: { 'no-undef': 2 } })
+    .map((x) => x.message.match(/^'(\w+)' is not defined/)?.[1] ?? x.message)
+    .filter((x) => milik.has(x) || !/^\w+$/.test(x));
+  assert.deepEqual([...new Set(lupa)], []);
 });
 
 const URUT = ['naik', 'ikut', 'siap', 'tiba'];

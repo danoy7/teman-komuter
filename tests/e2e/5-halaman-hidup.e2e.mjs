@@ -9,6 +9,7 @@ import {
   fresh,
   jalan,
   jam,
+  lama,
   maju,
   rute,
   server,
@@ -81,11 +82,25 @@ await check('kartu hidup: keterangan posisi KA berganti, hanya di kartu teratas'
   const p = await buka('07:07:30', '2026-12-08', { last: { a: 'BKS', b: 'SUD' }, baru: 'x' });
   await p.waitForSelector('.posg svg');
   assert.equal(await p.locator('#aw .r').first().locator('.posk').count(), 1);
-  assert.equal(await p.textContent('.posk'), 'KA menuju BekasiPerkiraan');
-  const gerak = () => p.$eval('.posg i', (e) => getComputedStyle(e).animationName);
-  assert.equal(await gerak(), 'laju');
+  assert.equal(await p.textContent('.posk'), 'KA menuju BekasiPerkiraan menurut jadwal');
+  // Garis kedatangan: tiga stasiun terakhir dan stasiun naik; kereta maju menurut jadwal, tanpa melintas berulang
+  assert.equal(await p.locator('.posg b').count(), 4);
+  assert.equal(await p.locator('.posg b.tuju').count(), 1);
+  const letak = () => p.$eval('.posg i', (e) => +e.style.getPropertyValue('--v'));
+  const berulang = () =>
+    p.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.effect.getTiming().iterations == Infinity && a.playState == 'running')
+        .map((a) => a.animationName),
+    );
+  assert.deepEqual(await berulang(), ['denyut']);
+  const v = await letak();
+  assert.ok(v > 0.3 && v <= 1, v);
+  await maju(p, 0.25);
+  assert.ok((await letak()) > v || (await letak()) == 1);
   await p.emulateMedia({ reducedMotion: 'reduce' });
-  assert.equal(await gerak(), 'none');
+  assert.deepEqual(await berulang(), []);
   await maju(p, 11); // KA itu sudah berangkat: kartu teratas berganti
   assert.equal(await p.locator('.posk').count(), 1);
   // "Perkiraan" hanya untuk posisi KA; stasiun awal dan waktu berangkat adalah jadwal.
@@ -385,6 +400,118 @@ await check(
     assert.equal(await semua(), 'true');
     assert.equal((await redup()) + (await p.locator('.ml.rt').count()), 0);
     await c.close();
+  },
+);
+
+await check(
+  'hitung mundur berganti tepat pada menitnya, lalu KA berikutnya menggantikan',
+  async () => {
+    const p = await lama('17:43:20', '2027-01-06');
+    const sisa = () => p.textContent('#aw .uta .cd');
+    const warna = () => p.$eval('#aw .uta .cd', (e) => getComputedStyle(e).color);
+    assert.match(await sisa(), /Berangkat 4 menit lagi$/);
+    const biasa = await warna();
+    await p.clock.runFor(45_000); // 17.44.05
+    assert.match(await sisa(), /Segera berangkat, 3 menit lagi$/);
+    assert.equal(await p.getAttribute('.gl', 'data-l'), '4 menit');
+    await p.waitForFunction(
+      (w) => getComputedStyle(document.querySelector('#aw .uta .cd')).color != w,
+      biasa,
+    );
+    const y = (await p.locator('#aw .uta').boundingBox()).y;
+    await maju(p, 4); // 17.48.10: KA 17.47 sudah berangkat
+    await p.waitForFunction(() => document.querySelectorAll('#aw .uta').length == 1);
+    assert.match(await p.textContent('#aw .uta'), /17\.53/);
+    assert.ok(
+      Math.abs((await p.locator('#aw .uta').boundingBox()).y - y) < 1,
+      'kartu tidak bergeser',
+    );
+    assert.equal(await p.textContent('.posk span'), 'KA ini berawal dari Bekasi');
+    assert.equal(await p.locator('.posg b').count(), 1);
+    await p.context().close();
+  },
+);
+
+await check('KA Berikutnya menyebut jam sibuk, akhir pekan, dan jarak antar-KA', async () => {
+  for (const [t, d, teks] of [
+    ['07:20:00', '2027-01-06', /^KA tiap ±\d+ menit · jam sibuk$/],
+    ['12:10:00', '2027-01-06', /^KA tiap ±\d+ menit$/],
+    ['17:20:00', '2027-01-09', /^KA tiap ±\d+ menit · akhir pekan$/],
+    ['17:20:00', '2027-01-01', /^KA tiap ±\d+ menit · libur nasional$/],
+    ['01:30:00', '2027-01-06', /^$/],
+  ]) {
+    const p = await buka(
+      t,
+      d,
+      { last: { a: 'BKS', b: 'SUD' }, baru: 'x' },
+      { viewport: { width: 360, height: 640 } },
+    );
+    await p.waitForSelector('#aw h2');
+    assert.match(await p.textContent('.irm'), teks, t + d);
+    // Tetap sebaris dengan judulnya; bila hurufnya lebar, jenis waktunya yang tidak tampil, bukan jarak antar-KA
+    const h2 = await p.locator('#aw h2').boundingBox();
+    assert.ok(h2.height < 30, `tinggi judul ${h2.height}`);
+    if (await p.locator('.irm span').count()) {
+      const jeda = await p.locator('.irm span').first().boundingBox();
+      assert.ok(
+        jeda.y >= h2.y - 1 && jeda.y + jeda.height <= h2.y + h2.height + 1,
+        'jeda terlihat',
+      );
+      assert.ok(jeda.x + jeda.width <= 345, 'jeda tidak terpotong');
+    }
+    await p.context().close();
+  }
+});
+
+await check(
+  'ketukan: Tukar dan Lihat Jadwal bergerak sekali, dan tidak bila animasi dimatikan',
+  async () => {
+    const jumlah = (p, sel, wadah) =>
+      p.evaluate(
+        ([s, w]) => {
+          document.querySelector(s).click();
+          return document
+            .getAnimations()
+            .filter((a) => !a.animationName && !a.transitionProperty && a.effect.target.closest(w))
+            .length;
+        },
+        [sel, wadah],
+      );
+    const p = await lama('17:40:00', '2027-01-06');
+    assert.equal(await jumlah(p, '#sw', '#a, #b'), 2);
+    assert.deepEqual(await rute(p), ['Sudirman', 'Bekasi']);
+    assert.ok((await jumlah(p, '#go', '#o')) > 1);
+    await p.context().close();
+    const q = await lama('17:40:00', '2027-01-06');
+    await q.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await jumlah(q, '#sw', '#a, #b'), 0);
+    assert.equal(await jumlah(q, '#go', '#o'), 0);
+    assert.ok(await q.locator('#o .r').count());
+    await q.context().close();
+  },
+);
+
+await check(
+  'langit: warnanya memudar saat waktunya berganti, bukan saat aplikasi dibuka',
+  async () => {
+    const p = await lama('18:29:10', '2027-01-06');
+    const pudar = () =>
+      p.evaluate(
+        () => document.getAnimations().filter((a) => /^--hd/.test(a.transitionProperty)).length,
+      );
+    assert.equal(await pudar(), 0);
+    await p.clock.runFor(70_000);
+    assert.equal(await p.getAttribute('html', 'data-langit'), 'malam');
+    assert.equal(
+      await p.getAttribute('meta[name="theme-color"]', 'content'),
+      await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--hd1')),
+    );
+    await p.waitForFunction(
+      () =>
+        getComputedStyle(document.querySelector('.hd')).getPropertyValue('--hd1') ==
+        getComputedStyle(document.documentElement).getPropertyValue('--hd1'),
+    );
+    await p.context().close();
   },
 );
 

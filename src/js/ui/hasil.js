@@ -242,7 +242,8 @@ function nextFirst(a, b) {
   return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'pada jenis hari ini' } : null;
 }
 // Tidak ada KA sampai menit hi: kalimat dan tombol menuju KA berikutnya, atau KA pertama hari berikutnya
-// bila sudah habis. Tombol KA terakhir hanya ada selama KA itu belum berangkat.
+// bila sudah habis. Tombol KA terakhir hanya ada selama KA itu belum berangkat. Untuk layar awal: x, k, dan ket
+// adalah menit berangkat, sebutan, dan keterangan KA itu (hitung mundurnya di tick).
 function nextInfo(a, b, late, hi) {
   const deps = [...departuresOf(a, b, netOf(a, b)), ...late];
   if (!deps.length) return { text: '', act: '' };
@@ -251,6 +252,9 @@ function nextInfo(a, b, late, hi) {
     return {
       text: ` Perjalanan berikutnya berangkat pukul ${fm(nx.dep)} (tiba pukul ${fm(nx.arr)}).`,
       act: atBtn('Lihat KA Berikutnya', nx.dep),
+      x: nx.dep,
+      k: 'KA berikutnya',
+      ket: `Berangkat pukul ${fm(nx.dep)}, tiba pukul ${fm(nx.arr)}.`,
     };
   const last = deps[deps.length - 1].dep;
   const gone = isToday() && last < opMin(nowMin());
@@ -262,6 +266,12 @@ function nextInfo(a, b, late, hi) {
     act:
       (ed ? atBtn('Lihat KA Pertama', ed.dep, ed.date) : '') +
       (gone ? '' : atBtn('KA Terakhir', last)),
+    ...(gone &&
+      ed?.date && {
+        x: ed.dep + 1440,
+        k: 'KA pertama',
+        ket: `${ed.day} pukul ${fm(ed.dep)}. KA terakhir sudah berangkat pukul ${fm(last)}.`,
+      }),
   };
 }
 
@@ -301,17 +311,29 @@ function tick() {
     const w = +e.dataset.x - n,
       r = e.closest('details');
     const gone = today && w < 0;
-    let t = '';
-    if (!today) t = '';
-    else if (w > 0 && w <= SPAN) t = `Berangkat ${dm(w)} lagi`;
-    else if (w == 0) t = 'Berangkat sekarang';
-    else if (gone) t = 'Sudah berangkat';
-    e.innerHTML = t ? `<span class="sr">. </span>${t}` : '';
+    const { k } = e.dataset; // sebutan KA yang masih lama (lihat nextInfo)
     // Hanya KA teratas yang masih bisa dinaiki yang ditonjolkan, supaya mata langsung ke sana
     const list = e.closest('#o, #aw');
-    const on = !!t && !gone && !dekat.has(list) && !e.closest('.r.hid');
+    const on = today && w >= 0 && (w <= SPAN || !!k) && !dekat.has(list) && !e.closest('.r.hid');
+    const segera = on && w <= 3; // sama dengan "Segera" di Per Stasiun
+    let t = '';
+    if (!today) t = '';
+    else if (w > 0 && (w <= SPAN || k))
+      t = `${k || (segera ? 'Segera berangkat,' : 'Berangkat')} ${dm(w)} lagi`;
+    else if (w == 0) t = 'Berangkat sekarang';
+    else if (gone) t = 'Sudah berangkat';
+    if (e._t != t) {
+      // Angka yang berganti bergulir; yang pertama kali tampil tidak.
+      const lama = e._t?.match(/\d.*(?= lagi)/);
+      e.innerHTML = t
+        ? '<span class="sr">. </span>' +
+          (lama ? t.replace(/\d.*(?= lagi)/, `<span class="gl" data-l="${lama}">$&</span>`) : t)
+        : '';
+      e._t = t;
+    }
     if (on) dekat.add(list);
     e.classList.toggle('on', on);
+    e.classList.toggle('sgr', segera);
     if (r) r.classList.toggle('gone', gone);
     if (gone) left++;
   });
@@ -324,7 +346,17 @@ function tick() {
       ? 'Semua KA di daftar ini sudah berangkat.'
       : `Ada ${left} KA di daftar ini yang sudah berangkat.`;
 }
-setInterval(tick, 20000);
+// Tepat saat menit berganti, supaya sisa waktunya sama dengan jam di ponsel
+const menit = () =>
+  setTimeout(
+    () => {
+      menit();
+      if (LZ) tick();
+      else awUi();
+    },
+    60050 - (Date.now() % 60000),
+  );
+menit();
 // Aplikasi dilihat lagi setelah ditinggal: hasil "mulai sekarang" dicari ulang, kecuali ada kartu yang
 // sedang dibuka (mungkin dipakai memantau perjalanan).
 function refreshStale() {

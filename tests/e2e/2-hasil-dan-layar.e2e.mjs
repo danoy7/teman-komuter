@@ -97,6 +97,7 @@ await check('formulir menciut setelah mencari; mengubah jam memperbarui hasil', 
   assert.equal(await p9.locator('#fsm').isVisible(), false);
   await p9.click('#go');
   assert.equal(await p9.locator('#form').isVisible(), false);
+  await tenang(p9); // kartu utama berpindah dari layar awal ke tempatnya di hasil
   const box = await p9.locator('#o details.r').first().boundingBox();
   assert.ok(box.y < 450, 'kartu pertama langsung terlihat: ' + box.y);
   await p9.click('#fsm');

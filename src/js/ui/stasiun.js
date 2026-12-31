@@ -10,6 +10,7 @@ function showStation(c) {
   $('pbd')._sig = null;
   stInfo();
   ppr();
+  timbul($('pbd'), $('pls'));
 }
 
 function stInfo() {
@@ -32,6 +33,8 @@ async function ppr() {
   if ($('vs').hidden) return;
   if (PM == 'B') return brd();
   if (!SIAP) {
+    $('pn').textContent = '';
+    $('pp').innerHTML ||= tunggu('Memuat jadwal…');
     await jalan();
     if (PM == 'B' || $('vs').hidden) return; // sudah pindah selagi menunggu
   }
@@ -99,7 +102,9 @@ function habis(g) {
   const x = groups(PS.dataset.c, forDay(T, typeOf(iso), iso)).find(
     (y) => y.line == g.line && y.dir == g.dir,
   );
-  return `<div class="fbs">Tidak ada KA lagi ${dayNames()[0].toLowerCase()}.${x ? ` KA pertama ${esc(dateShort(iso))}, pukul <b>${fm(x.list[0].m)}</b>.` : ''}</div>`;
+  if (!x) return `<div class="fbs">Tidak ada KA lagi ${dayNames()[0].toLowerCase()}.</div>`;
+  const m = x.list[0].m;
+  return `<div class="fbs"><b>KA pertama ${dm(m + 1440 - opMin(nowMin()))} lagi</b><br>${esc(dateShort(iso))} pukul ${fm(m)}</div>`;
 }
 
 // Arah yang searah dengan rute terakhir pengguna: ke tujuannya, atau pulang bila papannya di stasiun tujuan.
@@ -156,17 +161,22 @@ function brd() {
   }
   const no = (g) => URUT.indexOf(g.line + g.dir);
   G.sort((x, y) => no(x) - no(y));
-  const sig = DAY + dayNames()[0] + JSON.stringify(G.map((g) => g.rows.map((r) => [r.no, r.st])));
+  const sig =
+    DAY +
+    dayNames()[0] +
+    JSON.stringify(G.map((g) => (g.rows.length ? g.rows.map((r) => [r.no, r.st]) : n0)));
   if (bx._sig !== sig) {
+    const sesudah = bx._sig && SIAP?.geser(bx);
     bx._sig = sig;
     redraw(
       bx,
       G.map(
         (g) =>
-          `<div class="fb" style="--lc:${lc(g.line)}">${kepalaArah(g)}${g.rows.map((r) => kaRow(r)).join('') || habis(g)}</div>`,
+          `<div class="fb" data-g="${esc(g.line + g.dir)}" style="--lc:${lc(g.line)}">${kepalaArah(g)}${g.rows.map((r) => kaRow(r)).join('') || habis(g)}</div>`,
       ).join('') ||
         `<div class="n">Tidak ada KA yang berangkat dari ${esc(N[PS.dataset.c])}.</div>`,
     );
+    sesudah?.();
   }
   $('pn').querySelector('.fbc').textContent =
     fm(n0) + '.' + String(Math.floor(nowF() * 60) % 60).padStart(2, '0');
@@ -180,6 +190,7 @@ document.querySelectorAll('#pm button').forEach(
       $('pls').hidden = PM != 'L';
       $('pbd')._sig = null;
       ppr();
+      timbul($('pbd'), $('pls'));
     }),
 );
 setInterval(brd, 1000);

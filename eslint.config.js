@@ -100,6 +100,7 @@ const core = [
   'addDays',
   'weekday',
   'reasonOf',
+  'sibuk',
   'typeOf',
   'opMin',
 

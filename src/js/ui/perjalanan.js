@@ -23,7 +23,7 @@ $('vh').insertAdjacentHTML(
   `<section id="vj" hidden aria-label="Mode Perjalanan">
 <h2 class="vt" id="jh" tabindex="-1"></h2>
 <div id="jx">
-<div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p></div>
+<div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p><span class="posg" id="jg" aria-hidden="true"></span></div>
 <div id="jw"></div>
 <div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span id="jq"></span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button></div>
 <div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button></div>
@@ -160,7 +160,11 @@ function draw() {
   const at = (c) => esc(N[c]);
   const wait = (m) => {
     const w = Math.ceil(m - n);
-    return `<b class="jsw">${w > 0 ? dm(w) + ' lagi' : 'Sekarang'}</b>`;
+    // Sisa waktu yang berganti pada tahap yang sama bergulir, seperti di kartu KA Berikutnya
+    const kini = w > 0 ? dm(w) : '';
+    if (draw.f != s.f + s.k) [draw.f, draw.w, draw.l] = [s.f + s.k, kini, ''];
+    else if (draw.w != kini) [draw.l, draw.w] = [draw.w, kini];
+    return `<b class="jsw">${kini ? `${draw.l ? `<span class="gl" data-l="${draw.l}">${kini}</span>` : kini} lagi` : 'Sekarang'}</b>`;
   };
   const off = at(code(l, l.j));
   const kaOf = (x) =>
@@ -190,7 +194,21 @@ function draw() {
   $('jp').className = 'jp ' + s.f;
   put('jt', t);
   put('js', d);
-  put('jb', `<b>Perjalanan ke ${at(goal())}</b><span>${t}</span>`);
+  $('jg').hidden = s.f == 'tiba' || s.f == 'lepas';
+  if (!$('jg').hidden) {
+    const ka = shift(l.t, late[s.k]);
+    if (s.f == 'naik') garis($('jg'), ka, sebelum(ka, l.i), l.i, n);
+    else garis($('jg'), ka, l.i, l.j, n);
+  }
+  // Di menu lain: sisa waktu sampai langkah berikutnya, dan garis kemajuan seluruh perjalanan
+  const sisa =
+    s.f == 'tiba' || s.f == 'lepas' ? '' : Math.ceil((s.f == 'naik' ? s.dep : s.arr) - n);
+  const [mulai, sampai] = [tripState(legs, late, 0).dep, tripState(legs, late, 1e9).arr];
+  $('jb').style.setProperty('--v', Math.min(1, Math.max(0, (n - mulai) / (sampai - mulai))));
+  put(
+    'jb',
+    `<b>Perjalanan ke ${at(goal())}</b>${sisa === '' ? '' : `<b class="jbs">${sisa > 0 ? dm(sisa) + ' lagi' : 'Sekarang'}</b>`}<span>${t}</span>`,
+  );
   if (was && was != s.f + s.k && (s.f == 'siap' || (s.f == 'naik' && s.k)))
     navigator.vibrate?.([200, 100, 200]);
   was = s.f + s.k;

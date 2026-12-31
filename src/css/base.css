@@ -180,6 +180,28 @@ select {
   position: relative;
   z-index: 1; /* menutupi isi menu lama yang sedang memudar */
 }
+/* Sesudah aplikasi siap, pergantian langit memudar 1 detik; saat dibuka warnanya langsung benar */
+@property --hd1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --hd2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --hd3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+body:has(main:not(.booting)) .hd {
+  transition:
+    --hd1 1s linear,
+    --hd2 1s linear,
+    --hd3 1s linear;
+}
 /* Langit mengikuti waktu. Halamannya sendiri selalu terang. */
 [data-langit='fajar'] {
   --hd1: var(--fajar-1);

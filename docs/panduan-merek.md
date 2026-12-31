@@ -148,7 +148,24 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
   lagi (Ubah atau menu Cari Jadwal) menampilkannya kembali.
 - Layar awal: KA sesudah kartu utama cukup baris ringkas. Rute yang sama tidak ditampilkan dua kali.
 - Satu baris kabar, dan hanya bila perlu: KA terakhir sejak pukul 20.00, atau jadwal besok yang berbeda sejak pukul 12.00.
-- Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Paling banyak dua hal bergerak dalam satu layar.
+- Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Setiap gerak menyampaikan informasi atau menanggapi
+  ketukan. Paling banyak satu gerak berulang dalam satu layar, di luar kereta di peta: titik stasiun yang dituju di kartu
+  utama atau di Mode Perjalanan. Kereta di daftar stasiun berpindah 0,28 detik lalu diam; tidak ada gerak yang terus
+  mengubah tata letak. Kartu utama dan "Lihat Jadwal" tidak bergeser karenanya.
+- Garis kedatangan di kartu utama: tiga stasiun terakhir dan stasiun naik, dengan kereta di letaknya menurut jadwal.
+  Garis yang sama (`garis` di `hidup.js`) dipakai pada baris Per Stasiun yang dibuka, dan di Mode Perjalanan dari stasiun
+  naik sampai stasiun turun.
+- Di Per Stasiun, KA yang berangkat melaju ke kanan 0,45 detik, lalu KA sesudahnya naik 0,28 detik (`geser`). Arah yang
+  sudah habis menampilkan hitung mundur ke KA pertama.
+- Isi yang diganti pengguna (tab, stasiun, arah, jenis hari) muncul 0,15 detik di tempatnya (`timbul`), sekali.
+- Daftar Lin menyebut keadaan saat ini: jarak antar-KA satu jam ke depan, atau KA berikutnya bila jarang. Masa yang sedang
+  berlaku di tabel berlatar `--pilih`, dan grafik menunjuk jam ini. Jenis hari lain memakai ringkasan seharian.
+- Kartu KA di peta menyebut sisa waktu ke stasiun naik pengguna, lalu stasiun turunnya; di luar rutenya, stasiun berikutnya.
+- Memuat yang lebih dari 0,4 detik diberi keterangan ("Memuat jadwal…"), bukan layar kosong.
+- Sisa waktu berganti tepat pada menitnya. Tiga menit terakhir "Segera berangkat, …" memakai `--warn`, sama dengan
+  "Segera, … menit" di Per Stasiun. Bila tidak ada KA dalam 1 jam, yang tampil hitung mundur ke KA berikutnya atau KA pertama.
+- Di samping judul KA Berikutnya: jarak antar-KA satu jam ke depan, lalu jenis waktunya (jam sibuk, akhir pekan,
+  libur nasional) bila muat sebaris.
 - Penanda Mode Perjalanan (`#jb`) di semua menu memakai latar `--pilih`, bukan biru penuh.
 - Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).
 

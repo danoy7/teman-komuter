@@ -90,7 +90,7 @@ test('KA terakhir: juga ke tujuan yang KA terakhirnya lebih awal', () => {
 
 test('rowStatus', () => {
   assert.deepEqual(rowStatus(100, 100), ['now', 'Sekarang']);
-  assert.deepEqual(rowStatus(103, 100), ['sg', 'Segera']);
+  assert.deepEqual(rowStatus(103, 100), ['sg', 'Segera, 3 menit']);
   assert.deepEqual(rowStatus(130, 100), ['', '30 menit lagi']);
 });
 
