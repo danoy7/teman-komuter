@@ -1,0 +1,148 @@
+/* ===== Peta rute ===== */
+.mpw {
+  background: var(--card);
+  overflow: hidden;
+  border: 1px solid var(--bd);
+}
+.mpbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 0.5px solid var(--bd);
+}
+.mpc {
+  font-size: var(--f-xs);
+  color: var(--mu);
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  line-height: 1.25;
+}
+.zm {
+  display: flex;
+  background: var(--soft);
+  border-radius: var(--r-m);
+}
+.zm button {
+  border: 0;
+  background: none;
+  font-size: var(--f-2xl);
+  line-height: 1;
+  color: var(--tx);
+  width: 44px;
+  height: 44px;
+}
+.zm button + button {
+  box-shadow: -0.5px 0 0 var(--bd);
+}
+
+.mic {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--r-m);
+  padding: 10px 12px;
+  margin-top: 10px;
+  font-size: var(--f-md);
+}
+.mih {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mih > span:not(.ic) {
+  flex: 1;
+  min-width: 0;
+  color: var(--mu);
+}
+.mib {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.mib span {
+  flex: 1 1 200px;
+}
+
+/* ===== Peta OpenStreetMap (Leaflet) ===== */
+.mpx {
+  position: relative;
+  isolation: isolate;
+  /* lapisan Leaflet tidak menutupi menu bawah dan pemilih stasiun */
+}
+#mpbox {
+  /* seluruh bingkai beserta keterangannya muat di antara kepala halaman dan menu bawah */
+  height: clamp(260px, calc(100vh - 308px - var(--mnh)), 640px);
+  height: clamp(260px, calc(100dvh - 308px - var(--mnh)), 640px);
+  background: var(--soft);
+  font: inherit;
+}
+#mpbox:focus-visible {
+  outline: 3px solid var(--fokus);
+  outline-offset: -3px;
+}
+.mpm,
+.mpe {
+  position: absolute;
+  z-index: var(--z-info);
+  border-radius: var(--r-m);
+  background: var(--card);
+  color: var(--tx);
+  box-shadow: var(--lift);
+}
+.mpm {
+  top: 50%;
+  left: 50%;
+  padding: 10px 16px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.mpm button,
+.mib button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--pri);
+  color: var(--on);
+  font-weight: 700;
+}
+.mpe {
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  padding: 8px 12px;
+  font-size: var(--f-md);
+}
+
+/* Rincian KA melayang di atas peta, tanpa menutupi atribusi */
+.mpi {
+  position: absolute;
+  z-index: var(--z-info);
+  bottom: 26px;
+  left: 8px;
+  right: 8px;
+  max-width: 460px;
+}
+.mpi .mic {
+  margin: 0;
+  box-shadow: var(--lift);
+}
+.mkey .k-tr svg {
+  flex: none;
+  width: 46px;
+  height: 12px;
+}
+.k-tr .bd {
+  fill: var(--pri);
+}
+.k-tr .at {
+  fill: var(--bd);
+}
+.k-tr .gl {
+  fill: var(--tx);
+}
+.zm button:disabled {
+  opacity: var(--o-mati);
+}

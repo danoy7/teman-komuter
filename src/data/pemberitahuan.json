@@ -1,0 +1,17 @@
+{
+  "updated": "2026-12-30",
+  "items": [
+    {
+      "id": "tarif-rp1-tahun-baru-2027",
+      "level": "penting",
+      "title": "Tarif Rp1 Sambut Tahun Baru 2027",
+      "short": "Tarif Rp1",
+      "body": "Naik Commuter Line pada libur Tahun Baru cukup membayar Rp1.\n- Saldo kartu minimal Rp5.000.\n- Hanya berlaku di Commuter Line Jabodetabek.\nSumber: Instagram @commuterline.",
+      "dates": ["2026-12-31", "2027-01-01"],
+      "theme": "tahunbaru",
+      "lines": ["B", "K", "R", "T", "P"],
+      "from": "2026-12-28",
+      "until": "2027-01-02T00:00"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Kebijakan Keamanan
+
+## Melaporkan celah keamanan
+
+Laporkan secara pribadi lewat GitHub Security Advisories:
+https://github.com/danoy7/teman-komuter/security/advisories/new
+
+Mohon jangan membuka issue publik untuk celah yang belum diperbaiki. Laporan akan ditanggapi dalam
+7 hari. Alamat yang sama tercantum di `/.well-known/security.txt` situs.
+
+Versi yang didukung: hanya versi yang sedang di-deploy (cabang `main`).
+
+## Model ancaman
+
+Aplikasi adalah situs **statis** (HTML, CSS, JavaScript, JSON) di Vercel. Tidak ada server aplikasi,
+basis data, akun pengguna, atau sandi. Vercel Web Analytics menghitung kunjungan; rute yang dicari
+(`#r=`) dibuang sebelum alamat halaman dikirim.
+
+| Ancaman                           | Status        | Perlindungan                                                                                                                                                                                                                                                                                    |
+| --------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SQL / NoSQL injection             | Tidak berlaku | Tidak ada basis data atau kueri. Data = berkas JSON statis yang hanya dibaca. Diuji di `tests/security.test.js`.                                                                                                                                                                                |
+| Command injection, RCE di server  | Tidak berlaku | Tidak ada kode server; semua berkas statis.                                                                                                                                                                                                                                                     |
+| XSS (skrip disisipkan)            | Dimitigasi    | CSP `script-src 'self'`, `script-src-attr 'none'`, tanpa `eval`; semua teks data lewat `esc()`; pemberitahuan divalidasi per kolom dan ditampilkan sebagai teks; masukan `#r=` dan `localStorage` dicek terhadap kode stasiun sah (termasuk menolak `__proto__`). Diuji di e2e.                 |
+| Clickjacking                      | Dimitigasi    | `frame-ancestors 'none'`, `X-Frame-Options: DENY`.                                                                                                                                                                                                                                              |
+| Data jadwal diubah/rusak di jalan | Dimitigasi    | HTTPS + HSTS; SHA-256 di `version.json` dicek sebelum data dipakai; validasi fail-closed (`validate.js`).                                                                                                                                                                                       |
+| Pemberitahuan palsu               | Dimitigasi    | Hanya berkas `data/pemberitahuan.json` di hosting sendiri yang dibaca. Mengubah isi untuk semua orang butuh akses deploy (Vercel/GitHub). Lindungi akun itu dengan 2FA.                                                                                                                         |
+| Kebocoran data pengguna           | Diminimalkan  | Rute favorit dan riwayat hanya di `localStorage` perangkat. `Referrer-Policy: no-referrer`. Pengecualian: gambar peta diambil langsung dari `tile.openstreetmap.org` saat peta tampil, sehingga server OSM menerima alamat IP, area peta yang dilihat, dan nama situs (tanpa jalur atau `#r=`). |
+| DDoS / lonjakan pengguna          | Ditangani CDN | Semua berkas statis dan di-cache di CDN Vercel; tidak ada titik tunggal yang bisa kewalahan.                                                                                                                                                                                                    |
+| Rantai pasok (paket npm)          | Diminimalkan  | Satu pustaka runtime (Leaflet 1.9.4) disimpan di `src/vendor/` dan disajikan dari situs sendiri; paket dev hanya untuk build/uji.                                                                                                                                                               |
+
+## Header HTTP
+
+Dibuat dari satu sumber, `scripts/headers.js`, ke `vercel.json` dan `_headers`:
+CSP ketat, HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+`Referrer-Policy: no-referrer`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`,
+`Cross-Origin-Resource-Policy`, `Origin-Agent-Cluster`, `X-Permitted-Cross-Domain-Policies`.
+
+Periksa setelah deploy, misalnya di https://securityheaders.com atau
+https://developer.mozilla.org/en-US/observatory.
+
+## Hal yang tetap perlu dijaga pemilik
+
+- Aktifkan 2FA di akun GitHub dan Vercel (siapa pun yang bisa deploy bisa mengubah isi situs).
+- Jangan menambah skrip pihak ketiga tanpa memperbarui CSP dan meninjau risikonya.
+- Jalankan `npm test` dan `npm run test:e2e` sebelum deploy.

@@ -1,0 +1,215 @@
+/* Per stasiun: info stasiun, papan keberangkatan, tabel seharian; daftar lintas */
+.sti {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -2px 2px 12px;
+  font-size: var(--f-md);
+  gap: 10px 16px;
+}
+.sti small {
+  display: block;
+  font-size: var(--f-xs);
+  color: var(--mu);
+}
+/* Tanpa layanan lain, tautan ini sebaris dengan kode stasiun */
+.sti .lnk {
+  margin: -6px 0;
+}
+.sti .kd + .lnk {
+  flex-basis: 100%;
+}
+.sti b {
+  font-weight: 600;
+}
+.fb {
+  background: var(--card);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.fbh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--lc) 12%, var(--card));
+  box-shadow: none;
+  padding-left: 14px;
+}
+.fbh b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--f-md);
+}
+.fbc {
+  font-size: var(--f-md);
+  font-weight: 700;
+  flex: none;
+}
+.fbg,
+.fr1 {
+  display: grid;
+  grid-template-columns: 3.625rem minmax(0, 1fr) 6.75rem;
+  gap: 8px;
+  align-items: center;
+}
+.fbg {
+  padding: 8px 14px;
+  font-weight: 500;
+  color: var(--mu);
+  border-bottom: 1px solid var(--bd);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--f-xs);
+}
+.fbg span:last-child {
+  text-align: right;
+}
+.fbr > summary,
+.tr > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.fbr > summary::-webkit-details-marker,
+.tr > summary::-webkit-details-marker {
+  display: none;
+}
+.fbr > .d {
+  margin: 0 14px 12px;
+}
+.tr > .d {
+  margin: 0 12px 12px;
+}
+/* Panah kecil sesudah nama tujuan: barisnya bisa dibuka */
+.uj {
+  white-space: nowrap;
+}
+summary .uj::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 2px 8px;
+  border-right: 1.6px solid var(--mu);
+  border-bottom: 1.6px solid var(--mu);
+  transform: rotate(45deg);
+}
+details[open] > summary .uj::after {
+  margin-bottom: 0;
+  transform: rotate(-135deg);
+}
+.fbr > summary {
+  padding: 10px 14px;
+}
+.fbr {
+  border-bottom: 1px solid var(--bd);
+}
+.fbr:last-child {
+  border-bottom: 0;
+}
+
+/* Jam sama gayanya dengan kartu hasil (.kjt) */
+.fbr .ti {
+  font-size: var(--f-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dn b {
+  font-size: var(--f-lg);
+  display: inline;
+}
+.dn small {
+  font-size: var(--f-xs);
+  color: var(--mu);
+  line-height: 1.35;
+  display: block;
+  margin-top: 1px;
+}
+.stt {
+  justify-self: end;
+  font-size: var(--f-xs);
+  font-weight: 600;
+  padding: 4px 8px;
+  background: var(--soft);
+  color: var(--hl);
+  border-radius: var(--r-p);
+  white-space: nowrap;
+  text-align: center;
+}
+.stt.sg {
+  background: var(--warnbg);
+  color: var(--warn);
+}
+.stt.now {
+  background: var(--ok);
+  color: var(--on);
+  animation: go 1.2s infinite;
+  /* denyut di tepi, tulisannya tetap terbaca */
+}
+@keyframes go {
+  50% {
+    box-shadow: 0 0 0 4px var(--okbg);
+  }
+}
+
+.fbs {
+  padding: 12px 14px;
+  font-size: var(--f-md);
+  color: var(--mu);
+}
+.fbs b {
+  color: var(--tx);
+}
+.tb {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+.tb > div,
+.tr > summary {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: var(--f-lg);
+  align-items: start;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+}
+.tr {
+  border-top: 1px solid var(--bd);
+  scroll-margin-top: 12px;
+}
+.tb > div {
+  background: var(--soft);
+  color: var(--hl);
+  font-weight: 700;
+  font-size: var(--f-xs);
+}
+
+.tr > summary > b {
+  color: var(--hl);
+  font-variant-numeric: tabular-nums;
+}
+.tb small {
+  color: var(--mu);
+}
+.tb .kb {
+  margin: 4px 4px 0 0;
+}
+.tb .lsw {
+  display: table;
+  margin-top: 4px;
+}
+.tr.gone {
+  opacity: var(--o-redup);
+}
+.tr.nxt {
+  background: var(--okbg);
+}
+.tr.lst {
+  background: var(--warnbg);
+}

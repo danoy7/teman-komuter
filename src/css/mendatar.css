@@ -1,0 +1,89 @@
+/* Ponsel mendatar: tinggi layar kecil, jadi menu pindah ke sisi kiri, kepala halaman dipendekkan, dan tidak
+   ada yang menutupi isi. min-width mencegah aturan ini aktif saat papan ketik terbuka di ponsel tegak. */
+@media (max-height: 30rem) and (min-width: 30rem) and (max-width: 999px) {
+  :root {
+    --mnh: env(safe-area-inset-bottom, 0px);
+    --rel: calc(max(8px, env(safe-area-inset-left)) + 98px); /* tepi kanan menu */
+  }
+  #mn {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: max(8px, env(safe-area-inset-left));
+    width: 98px;
+    height: fit-content;
+    margin: auto 0;
+    flex-direction: column;
+    border-radius: var(--r-l);
+  }
+  #mn::before {
+    right: 4px;
+    bottom: auto;
+    width: auto;
+    height: calc((100% - 8px) / 4);
+    border-radius: var(--r-m);
+    transform: translateY(calc(var(--i) * 100%));
+  }
+  #mn button {
+    flex: none;
+    width: 100%;
+    border-radius: var(--r-m);
+    font-size: min(var(--f-xs), 13px);
+  }
+  .hd {
+    padding: calc(6px + env(safe-area-inset-top)) 0 6px;
+  }
+  .hw,
+  main {
+    margin-left: max(var(--rel), calc(50vw - 320px));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: 16px;
+  }
+  .hw {
+    min-height: 34px;
+  }
+  .hi small {
+    display: none;
+  }
+  .ha {
+    width: 450px;
+    height: 42px;
+  }
+  main {
+    padding-top: 14px;
+    padding-bottom: calc(var(--mnh) + 14px);
+  }
+  #go {
+    position: static;
+  }
+  /* Peta memakai seluruh lebar dan sisa tinggi layar; jam dan tombol perbesar melayang di atasnya */
+  main:has(#vp:not([hidden])) {
+    max-width: none;
+    margin-left: var(--rel);
+  }
+  .mpw {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mpbar,
+  .mpx {
+    grid-area: 2 / 1;
+  }
+  .mpbar {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    justify-self: end;
+    margin: 8px;
+    gap: 12px;
+    padding: 4px 4px 4px 12px;
+    border: 0;
+    border-radius: var(--r-m);
+    background: var(--card);
+    box-shadow: var(--lift);
+  }
+  #mpbox {
+    height: clamp(180px, calc(100vh - 134px), 640px);
+    height: clamp(180px, calc(100dvh - 134px), 640px);
+  }
+}
