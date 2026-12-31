@@ -120,33 +120,37 @@
             </button>
           </div>
           <div class="f tm" id="tm">
-            <span class="lbl" id="tml">Waktu</span>
-            <div class="seg" id="tmk" role="group" aria-labelledby="tml">
-              <button class="on" data-k="n" type="button">Sekarang</button
-              ><button data-k="d" type="button">Pilih Waktu</button
-              ><button data-k="a" type="button">Tiba Sebelum</button>
-            </div>
-            <div class="tmd" id="tmd" hidden>
-              <label>Mulai Pukul<input id="t1" type="time" value="06:00" /></label>
-              <label>Sampai Pukul<input id="t2" type="time" value="07:00" /></label>
-            </div>
-            <label id="tma" hidden
-              >Harus Tiba Paling Lambat Pukul<input id="t3" type="time"
-            /></label>
-            <details class="arr ard" id="dyd">
-              <summary>Tanggal <small id="dyl"></small></summary>
-              <div class="seg sm" id="dts" role="group" aria-label="Tanggal perjalanan">
-                <button class="on" data-t="h" type="button">Hari Ini</button
-                ><button data-t="b" type="button">Besok</button
-                ><button data-t="l" type="button">Tanggal Lain</button>
+            <details class="ard" id="tmf">
+              <summary><span id="tml">Waktu</span> <small id="tmr"></small></summary>
+              <div class="tmi">
+                <div class="seg" id="tmk" role="group" aria-labelledby="tml">
+                  <button class="on" data-k="n" type="button">Sekarang</button
+                  ><button data-k="d" type="button">Pilih Waktu</button
+                  ><button data-k="a" type="button">Tiba Sebelum</button>
+                </div>
+                <div class="tmd" id="tmd" hidden>
+                  <label>Mulai Pukul<input id="t1" type="time" value="06:00" /></label>
+                  <label>Sampai Pukul<input id="t2" type="time" value="07:00" /></label>
+                </div>
+                <label id="tma" hidden
+                  >Harus Tiba Paling Lambat Pukul<input id="t3" type="time"
+                /></label>
+                <details class="arr ard" id="dyd">
+                  <summary>Tanggal <small id="dyl"></small></summary>
+                  <div class="seg sm" id="dts" role="group" aria-label="Tanggal perjalanan">
+                    <button class="on" data-t="h" type="button">Hari Ini</button
+                    ><button data-t="b" type="button">Besok</button
+                    ><button data-t="l" type="button">Tanggal Lain</button>
+                  </div>
+                  <label id="dtl" hidden>Tanggal Berangkat<input id="dt" type="date" /></label>
+                  <span class="lbl dyj">Jenis Jadwal</span>
+                  <div class="seg sm" id="day" role="group" aria-label="Jenis hari">
+                    <button data-d="K" type="button">Hari Kerja</button
+                    ><button data-d="L" type="button">Sabtu, Minggu, dan Libur</button>
+                  </div>
+                  <span class="dayn" id="dayn"></span>
+                </details>
               </div>
-              <label id="dtl" hidden>Tanggal Berangkat<input id="dt" type="date" /></label>
-              <span class="lbl dyj">Jenis Jadwal</span>
-              <div class="seg sm" id="day" role="group" aria-label="Jenis hari">
-                <button data-d="K" type="button">Hari Kerja</button
-                ><button data-d="L" type="button">Sabtu, Minggu, dan Libur</button>
-              </div>
-              <span class="dayn" id="dayn"></span>
             </details>
           </div>
           <button class="go" id="go" type="button">Lihat Jadwal</button>
@@ -244,8 +248,9 @@
                 jam.
               </li>
               <li>
-                Berangkat nanti? Ketuk <b>Pilih Waktu</b>. Harus tiba pada waktu tertentu? Ketuk
-                <b>Tiba Sebelum</b>. Untuk hari lain, buka <b>Tanggal</b>.
+                Berangkat nanti? Buka <b>Waktu</b>, lalu ketuk <b>Pilih Waktu</b>. Harus tiba pada
+                waktu tertentu? Ketuk <b>Tiba Sebelum</b>. Untuk hari lain, buka <b>Tanggal</b> di
+                kartu yang sama.
               </li>
               <li>Ketuk kartu jadwal untuk melihat stasiun singgah dan tempat pindah KA.</li>
               <li>
@@ -277,8 +282,8 @@
             </p>
             <p>
               Cuti bersama dihitung sebagai hari kerja karena Gapeka hanya menyebut libur nasional.
-              Jika KAI Commuter mengumumkan hal lain, buka <b>Tanggal</b>, lalu pilih
-              <i>Sabtu, Minggu, dan Libur</i>.
+              Jika KAI Commuter mengumumkan hal lain, buka <b>Waktu</b> dan <b>Tanggal</b>, lalu
+              pilih <i>Sabtu, Minggu, dan Libur</i>.
             </p>
             <p>
               Sampai pukul 03.00, KA masih mengikuti jadwal hari sebelumnya. Kereta tambahan (KLB)

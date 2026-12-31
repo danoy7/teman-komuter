@@ -7,7 +7,10 @@ let MZ = false; // sedang diperbesar atau diperkecil
 let MAP = null; // peta Leaflet setelah siap
 let MGEO = null; // { stations: { kode: [lintang, bujur] }, tracks: { 'A-B': [[lintang, bujur], ...] } }
 let MWAIT = null; // janji pemuatan peta, dipakai bersama
-const MLN = []; // garis rel: { line, el }
+const MLN = []; // garis rel: { line, seg, el }
+const MNM = {}; // kode stasiun -> nama stasiun di peta
+let MRT = null; // rute hasil pencarian yang ditonjolkan (layar lebar): { key, codes, segs, ends }
+const segKey = (a, b) => [a, b].sort().join('-');
 const MTRN = new Map(); // nomor KA -> penanda KA
 const MOWN = LK.filter((k) => LINES[k].extra); // lin di luar KRL: tempat transitnya diberi ikon
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -190,7 +193,7 @@ function drawMap() {
   const seg = {};
   for (const p of Object.values(PAT))
     p.st.slice(1).forEach((b, i) => {
-      const k = [p.st[i], b].sort().join('-');
+      const k = segKey(p.st[i], b);
       (seg[k] ||= new Set()).add(p.line);
     });
   for (const [k, ls] of Object.entries(seg)) {
@@ -202,7 +205,7 @@ function drawMap() {
         opacity: 0.9,
         interactive: false,
       }).addTo(MAP);
-      MLN.push({ line, el });
+      MLN.push({ line, seg: k, el });
     });
   }
   for (const [c, at] of Object.entries(MGEO.stations)) {
@@ -234,6 +237,7 @@ function drawMap() {
     }).addTo(MAP);
     if (open) name.on('click', open);
     name.getElement().setAttribute('aria-hidden', 'true');
+    MNM[c] = name.getElement();
     // Dari jauh hanya stasiun besar yang bernama; yang lain muncul saat ditunjuk atau difokus.
     const show = (v) => () => name.getElement().classList.toggle('show', v);
     pin.addEventListener('mouseenter', show(true));
@@ -262,6 +266,8 @@ function drawMap() {
   MAP.on('dragstart', () => follow(null));
   $('mpbox').addEventListener('keydown', (e) => ARROW[e.key] && follow(null));
   lod();
+  lineUi();
+  fitRoute(false);
 }
 $('mpbox').setAttribute(
   'aria-label',
@@ -283,12 +289,22 @@ $('mpf').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (b) pickLine(b.dataset.l);
 });
-function pickLine(k) {
+function pickLine(k, keep) {
+  if (!keep) MRT = null;
   if (!k) MPF = new Set(LK);
   else if (MPF.size == LK.length) MPF = new Set([k]);
   else if (MPF.has(k)) MPF.delete(k);
   else MPF.add(k);
   if (!MPF.size) MPF = new Set(LK);
+  lineUi();
+  // Lin yang dipilih di luar layar (mis. Lin Merak dan Lin Walahar): peta digeser agar seluruh jalurnya terlihat.
+  const el = MLN.filter((x) => MPF.has(x.line)).map((x) => x.el);
+  if (el.length && !el.some((x) => MAP.getBounds().intersects(x.getBounds())))
+    MAP.fitBounds(window.L.featureGroup(el).getBounds(), { padding: [24, 24] });
+  mapUpd();
+}
+// Tombol lin, kepekatan garis, dan nama stasiun mengikuti saringan lin atau rute yang ditonjolkan.
+function lineUi() {
   const all = MPF.size == LK.length;
   $('mpf').classList.toggle('sebagian', !all);
   $('mpa').hidden = all;
@@ -296,17 +312,58 @@ function pickLine(k) {
   $('mpf')
     .querySelectorAll('button')
     .forEach((x) => {
-      const on = x.dataset.l ? !all && MPF.has(x.dataset.l) : all;
+      const on = x.dataset.l ? !all && MPF.has(x.dataset.l) : all && !MRT;
       x.classList.toggle('on', on);
       x.setAttribute('aria-pressed', on);
     });
-  for (const { line, el } of MLN) el.setStyle({ opacity: MPF.has(line) ? 0.9 : 0.15 });
-  // Lin yang dipilih di luar layar (mis. Lin Merak dan Lin Walahar): peta digeser agar seluruh jalurnya terlihat.
-  const el = MLN.filter((x) => MPF.has(x.line)).map((x) => x.el);
-  if (el.length && !el.some((x) => MAP.getBounds().intersects(x.getBounds())))
-    MAP.fitBounds(window.L.featureGroup(el).getBounds(), { padding: [24, 24] });
+  for (const { line, seg, el } of MLN)
+    el.setStyle({
+      opacity: MRT ? (MRT.segs.has(seg + line) ? 1 : 0.25) : MPF.has(line) ? 0.9 : 0.15,
+    });
+  for (const c in MNM) MNM[c].classList.toggle('rt', !!MRT?.ends.has(c));
+}
+// Layar lebar: peta di samping hasil mengikuti perjalanan pada kartu (legs). Tombol "Semua" mengembalikan semua lin.
+function mapRoute(legs) {
+  if (!legs || !WIDE.matches) {
+    if (MRT) {
+      MRT = null;
+      lineUi();
+    }
+    return;
+  }
+  const codes = [];
+  const segs = new Set();
+  const ends = new Set();
+  for (const { t, i, j } of legs) {
+    ends.add(t.st[i][0]).add(t.st[j][0]);
+    for (let n = i; n <= j; n++) {
+      const c = t.st[n][0];
+      const p = codes.at(-1);
+      if (n > i && p != c)
+        segs.add(segKey(p, c) + (t.legs ? t.legs[n < t.cut ? 0 : 1].line : t.line));
+      codes.push(c);
+    }
+  }
+  const key = [...segs].join();
+  if (MRT?.key == key) return; // rute yang sama: letak peta pilihan pengguna tidak diubah
+  MRT = { key, codes, segs, ends };
+  MPF = new Set(LK);
+  lineUi();
+  if (!MAP) return; // drawMap menyusul
+  follow(null);
+  fitRoute(!CALM.matches);
   mapUpd();
 }
+function fitRoute(animate) {
+  if (!MRT) return;
+  const pts = MRT.codes.slice(1).flatMap((c, n) => railPts(MRT.codes[n], c));
+  if (pts.length) MAP.fitBounds(pts, { padding: [56, 56], maxZoom: 14, animate });
+}
+$('o').addEventListener(
+  'toggle',
+  (e) => e.target.open && e.target.dataset.k && mapRoute(SHOWN[e.target.dataset.k]),
+  true,
+);
 $('mlg').innerHTML =
   `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st"/></svg>Stasiun</span>` +
   `<span class="k-tr">${krlSvg}KA berjalan (ukuran ilustrasi)</span>` +
@@ -331,7 +388,7 @@ function follow(no) {
 // Dari kartu jadwal: buka peta dan langsung ikuti KA itu.
 async function trackKa(no) {
   if (!WIDE.matches) showV('vp');
-  pickLine('');
+  pickLine('', true);
   await mapUpd();
   if (!MTRN.has(no)) return;
   MSEL = no;

@@ -98,7 +98,21 @@ function setMode(k) {
     .forEach((x) => x.classList.toggle('on', x.dataset.k == k));
   $('tmd').hidden = k != 'd';
   $('tma').hidden = k != 'a';
+  timeLine();
 }
+// Isi kartu Waktu dalam satu baris, mis. "Sekarang · Rabu, 6 Januari". Kartunya dilipat selama belum perlu diubah.
+function timeLine() {
+  const jam = (x) => x.value.replace(':', '.');
+  const kapan = !$('tma').hidden
+    ? `Tiba sebelum ${jam(t3)}`
+    : $('tmd').hidden
+      ? 'Sekarang'
+      : `${jam(t1)}–${jam(t2)}`;
+  const lain =
+    DAY == autoDay() ? '' : DAY == 'L' ? ' · Jadwal Akhir Pekan/Libur' : ' · Jadwal Hari Kerja';
+  $('tmr').textContent = `${kapan} · ${dateShort(viewDate())}${lain}`;
+}
+[t1, t2, t3].forEach((x) => x.addEventListener('input', timeLine));
 $('tmk').onclick = (e) => {
   const x = e.target.closest('button');
   if (!x) return;
@@ -129,6 +143,7 @@ function foldForm(on) {
   $('fsr').hidden = !on;
 }
 function formLine() {
+  timeLine();
   const auto = DAY == autoDay();
   const day = DAY == 'L' ? 'Akhir Pekan/Libur' : 'Hari Kerja';
   const time = t3.value
@@ -155,6 +170,7 @@ function formLine() {
 }
 $('fsm').onclick = () => {
   foldForm(false);
+  $('tmf').open = true; // yang diubah sesudah mencari sering kali waktunya
   A.focus();
 };
 // Cari, ciutkan formulir bila ada hasil, lalu gulir ke hasilnya.
@@ -335,10 +351,12 @@ function trainAt(t) {
 function stopList(t, from, to, i, j, next) {
   const s = t.st;
   let h = '';
-  // Lipat stasiun di antara naik dan turun (serta setelah turun) bila ada 2 atau lebih,
+  // Lipat stasiun di antara naik dan turun, begitu pula stasiun sesudah turun, bila ada 2 atau lebih,
   // agar kartu tidak terlalu panjang. Hanya untuk daftar yang memuat stasiun naik.
   const ns = to >= j && from <= i ? nStops(t, i, j) : 0;
   const fold = ns >= 2 ? ns : 0;
+  const rest = from <= i ? s.slice(j + 1, to + 1).filter((z) => z[1] != null).length : 0;
+  const tail = rest >= 2;
   for (let n = from; n <= to; n++) {
     const z = s[n];
     if (t.legs && n == t.cut - 1 && n != i && n != j) continue; // stasiun sambungan cukup sekali
@@ -371,11 +389,13 @@ function stopList(t, from, to, i, j, next) {
     // Setelah stasiun naik: tombol untuk membuka stasiun singgah yang dilipat.
     if (n == i && fold)
       h += `<li class="in more" data-m=""><button type="button">${IC.more}Lihat Stasiun Singgah</button></li>`;
+    if (n == j && tail)
+      h += `<li class="post more" data-m=""><button type="button">${IC.more}${rest} Stasiun Sesudah ${esc(N[z[0]])}</button></li>`;
   }
   // data-p: jam di stasiun sebelum daftar ini, agar KA yang sedang menuju stasiun pertama tetap tampil.
   let p = '';
   for (let q = from - 1; q >= 0 && p === ''; q--) if (s[q][1] != null) p = s[q][1];
-  return `<ol class="d${fold ? ' fold' : ''}" style="--lc:${lc(t.line)}" data-p="${p}">${h}</ol>`;
+  return `<ol class="d${fold ? ' fold' : ''}${tail ? ' ujung' : ''}" style="--lc:${lc(t.line)}" data-p="${p}">${h}</ol>`;
 }
 
 const lsWarn = (t, i, j) => {
@@ -392,15 +412,13 @@ const signDst = (t) => (t.legs ? `${dst(t.legs[0])} → ${trainDst(t)}` : trainD
 
 // Rute satu KA (atau KA lanjutan tanpa pindah kereta) beserta daftar stasiunnya.
 function legBody(t, i, j, withPre, next) {
-  const at = trainAt(t);
   // Nama stasiun naik dan turun sudah ada di daftar; lama perjalanan KA langsung sudah ada di kartu.
   const ns = nStops(t, i, j);
   let h = `<div class="dh">${withPre && viaOf(t, i, j) ? `Tujuan KA: ${esc(signDst(t))} · ` : ''}${ns ? ns + ' stasiun singgah' : 'Tanpa singgah'}${withPre ? '' : ' · ' + durTxt(t.st[i][1], t.st[j][1])}</div>`;
   if (withPre && i > 0) {
-    const coming = at && at.k < i;
-    // Judul netral; selama KA belum melewati stasiun naik, ui/trainpos.js menggantinya dengan status KA.
+    // Selalu dilipat supaya stasiun naik langsung terlihat. Judul netral; selama KA belum melewati stasiun naik, ui/trainpos.js menggantinya dengan status KA.
     const from = N[t.st.find((z) => z[1] != null)[0]];
-    h += `<details class="pre"${coming ? ' open' : ''}><summary><span class="pt">Stasiun sebelum ${esc(N[t.st[i][0]])}<small> · dari ${esc(from)}</small></span></summary>${stopList(t, 0, i - 1, i, j)}</details>`;
+    h += `<details class="pre"><summary><span class="pt">Stasiun sebelum ${esc(N[t.st[i][0]])}<small> · dari ${esc(from)}</small></span></summary>${stopList(t, 0, i - 1, i, j)}</details>`;
   }
   h += stopList(t, i, withPre ? t.st.length - 1 : j, i, j, next);
   return h;
@@ -679,6 +697,7 @@ function go() {
     S.className = 'n nil';
     o.innerHTML = act && `<div class="nila">${act}</div>`;
   }
+  mapRoute(SHOWN[0]); // perjalanan pada kartu pertama ditonjolkan di peta
   if (clip)
     S.textContent += ` (Rentang waktu paling lama 1 jam sehingga dicari sampai pukul ${fm(hi)}.)`;
   tick();
@@ -811,5 +830,9 @@ $('o').addEventListener('click', (e) => {
   if (x) return jumpTo(x);
   const m = e.target.closest('li.more button');
   if (!m) return;
-  unfold(m.closest('ol'));
+  if (m.closest('.post')) {
+    m.closest('ol').classList.remove('ujung');
+    m.closest('li').remove();
+    trainPos();
+  } else unfold(m.closest('ol'));
 });

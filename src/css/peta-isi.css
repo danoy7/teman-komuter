@@ -77,8 +77,8 @@
 .z1 .ms.tr2 > i {
   inset: 8px;
 }
-.z1 .ml:not(.bd, .show) > span,
-.z0 .ml:not(.mj, .show) > span,
+.z1 .ml:not(.bd, .show, .rt) > span,
+.z0 .ml:not(.mj, .show, .rt) > span,
 .z0 .ml .ic {
   display: none;
 }

@@ -18,7 +18,7 @@ function tpClear(ol) {
 function unfold(ol) {
   if (!ol || !ol.classList.contains('fold')) return;
   ol.classList.remove('fold');
-  const m = ol.querySelector(':scope > li.more');
+  const m = ol.querySelector(':scope > li.in.more');
   if (m) m.remove();
 }
 function tpEl(ol, cls, tag = 'div') {
@@ -61,8 +61,9 @@ function tpOne(ol, t) {
     : M;
   const running = t < Math.max(...ends, ...M);
   let passed = false;
+  // KA baru berangkat (kurang dari 1 menit): stasiunnya masih posisi KA sekarang, belum terlewati.
   for (const li of ol.querySelectorAll(':scope > li')) {
-    if (li.dataset.m !== '') passed = running && +li.dataset.m < t;
+    if (li.dataset.m !== '') passed = running && +li.dataset.m <= t - 1;
     li.classList.toggle('lw', passed);
   }
   // KA belum berangkat dari stasiun awalnya: tanpa penanda. Jamnya sudah ada di stasiun naik.
@@ -72,7 +73,9 @@ function tpOne(ol, t) {
   // Bila rincian "Menuju …" di atasnya terbuka, titik itu = stasiun terakhirnya agar jejak menyambung.
   const P = ol.dataset.p !== '' ? +ol.dataset.p : null;
   // Penanda posisi butuh semua stasiun terlihat: buka lipatan selama KA berjalan di daftar ini.
-  if (t >= (P != null ? Math.min(P, M[0]) : M[0]) && t < M[M.length - 1]) unfold(ol);
+  const inn = L.filter((l) => l.classList.contains('in'));
+  if (t >= (P != null ? Math.min(P, M[0]) : M[0]) && inn.length && t < +inn.at(-1).dataset.m)
+    unfold(ol);
   let py = 0;
   const pre = ol.previousElementSibling;
   if (P != null && pre && pre.matches('details.pre[open]')) {
@@ -82,7 +85,10 @@ function tpOne(ol, t) {
       py = r.top + r.height / 2 - ol.getBoundingClientRect().top;
     }
   }
-  const pts = (P != null ? [[P, py, null]] : []).concat(L.map((l, n) => [M[n], c(l), l]));
+  const pts = (P != null ? [[P, py, null]] : []).concat(
+    // Stasiun sesudah turun yang masih dilipat tidak punya letak, jadi KA tidak digambar di sana.
+    L.filter((l) => l.offsetHeight).map((l) => [+l.dataset.m, c(l), l]),
+  );
   if (pts.length < 2 || t < pts[0][0] || t >= pts[pts.length - 1][0]) return tpClear(ol);
   let k = 0;
   while (k < pts.length - 2 && t >= pts[k + 1][0]) k++;
