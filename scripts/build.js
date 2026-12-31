@@ -41,15 +41,18 @@ export const MODULES = [
   'js/ui/picker.js',
   'js/ui/jalan.js',
   'js/ui/cari.js',
+  'js/ui/favorit.js',
+  'js/ui/kartu.js',
+  'js/ui/berikutnya.js',
+  'js/ui/hasil.js',
   'js/ui/trainpos.js',
   'js/ui/stasiun.js',
   'js/ui/rangkaian.js',
   'js/ui/peta.js',
-  'js/ui/noticecard.js',
   'js/ui/notice.js',
   'js/ui/nav.js',
 ];
-// Mode Perjalanan, Daftar Lin, dan Jadwal Seharian: satu berkas sendiri, dimuat oleh ui/jalan.js.
+// Mode Perjalanan, Daftar Lin, Jadwal Seharian, dan kartu pemberitahuan: satu berkas sendiri, dimuat oleh ui/jalan.js.
 export const TRIP_MODULES = [
   'js/core/perjalanan.js',
   'js/ui/hidup.js',
@@ -57,10 +60,11 @@ export const TRIP_MODULES = [
   'js/core/headway.js',
   'js/ui/lintas.js',
   'js/ui/seharian.js',
+  'js/ui/noticecard.js',
 ];
 // Nama dari aplikasi yang dipakai berkas itu (dijaga tests/perjalanan.test.js).
 export const TRIP_NAMES =
-  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa posisiKa kataKa nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections HOK salinan cekVersi PS groups boardRow kaRow kepalaArah habis searah redraw opMin nowF nowTrips setDate scroller CALM'.split(
+  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa posisiKa kataKa nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections HOK salinan cekVersi PS groups boardRow kaRow kepalaArah habis searah redraw opMin nowF nowTrips setDate scroller CALM EV LEVELS bodyParts fdates last'.split(
     ' ',
   );
 export const STYLES = [
@@ -94,7 +98,7 @@ function transform(m) {
 }
 
 export const bundleTrip = () =>
-  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn Object.assign(lengkapi, { lintas, seharian });\n};\n`;
+  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn Object.assign(lengkapi, { lintas, seharian, nCard });\n};\n`;
 
 export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
@@ -157,8 +161,7 @@ export function siteUrl(env = process.env) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(h) ? `https://${h}/` : '';
 }
 
-export function build() {
-  const out = join(root, 'dist');
+export function build({ out = join(root, 'dist') } = {}) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'assets'), { recursive: true });
   mkdirSync(join(out, 'data'), { recursive: true });
@@ -181,7 +184,9 @@ export function build() {
       'jalan',
       'css',
       minify(
-        ['daftar-lin.css', 'seharian.css', 'perjalanan.css'].map((f) => read('css', f)).join('\n'),
+        ['daftar-lin.css', 'seharian.css', 'perjalanan.css', 'kartu-pemberitahuan.css']
+          .map((f) => read('css', f))
+          .join('\n'),
         'css',
       ),
     ],
@@ -251,7 +256,8 @@ export function build() {
   writeFileSync(join(out, 'sw.js'), minify(sw, 'js'));
 
   writeFileSync(join(out, 'vercel.json'), vercelJson());
-  writeFileSync(join(root, 'vercel.json'), rootVercelJson());
+  // Uji membangun di folder sementara dan tidak menyentuh vercel.json di akar repo.
+  if (out == join(root, 'dist')) writeFileSync(join(root, 'vercel.json'), rootVercelJson());
   writeFileSync(join(out, '_headers'), headersFile());
   // security.txt (RFC 9116): saluran pelaporan celah keamanan.
   mkdirSync(join(out, '.well-known'), { recursive: true });

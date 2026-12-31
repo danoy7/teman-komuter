@@ -6,10 +6,11 @@
   "description": "Teman Komuter, teman perjalanan Anda: jadwal KRL delapan lin (Gapeka 2026), rute dengan pindah KA, Mode Perjalanan, papan per stasiun, peta posisi KA. Hemat kuota, bisa dibuka tanpa sinyal",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test --test-concurrency=1",
+    "test": "node --test \"tests/*.test.js\"",
     "lint": "eslint src scripts tests",
     "format": "prettier --write src scripts tests",
     "test:e2e": "node tests/e2e/smoke.e2e.mjs",
+    "test:webkit": "node tests/e2e/webkit.mjs",
     "check": "npm run lint && npm test && npm run build",
     "format:check": "prettier --check src scripts tests",
     "serve": "node scripts/serve.js",

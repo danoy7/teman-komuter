@@ -23,9 +23,20 @@ test('departures: KA yang berakhir di stasiun itu tidak ikut, Gambir tidak diseb
   const d = departures('JAKK', K);
   assert.ok(d.every((x) => x.e != 'JAKK'));
   assert.ok(d.every((x) => !x.ls.includes('Gambir')));
-  const d2 = departures('THB', K);
-  const x = d2.find((z) => z.t.no == '5505');
-  assert.equal(x.thr.no, '5506');
+  const x = departures('TNG', K).find((z) => z.t.no == '2115');
+  assert.deepEqual(x.thr, { no: '5776', dst: 'Manggarai' });
+});
+
+test('tetap di kereta: tidak menyebut stasiun itu sendiri atau yang sudah dilewati', () => {
+  let n = 0;
+  for (const o of Object.keys(STL))
+    for (const d of departures(o, K).filter((x) => x.thr)) {
+      n++;
+      const lewat = d.t.st.slice(0, d.i + 1).map(([c]) => N[c]);
+      assert.ok(!lewat.includes(d.thr.dst), `${o} KA ${d.t.no} sampai ${d.thr.dst}`);
+    }
+  assert.ok(n > 500, `${n} baris`);
+  assert.equal(departures('BKS', K).find((z) => z.t.no == '5507').thr, null);
 });
 
 test('boardRows: KA berikutnya, status, dan KA terakhir', () => {

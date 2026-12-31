@@ -1,4 +1,4 @@
-// Kartu pemberitahuan. Butuh esc, ico, fdate, LEVELS, dan jadwal (untuk daftar KA suatu acara).
+// Kartu di halaman Pemberitahuan (berkas kedua). Daftar KA suatu acara diambil dari jadwal.
 const NLV_IC = { info: 'i', penting: '!', gangguan: '⚠' };
 
 const nLines = (n) => n.lines.map((k) => ico(k, 'xs')).join('');

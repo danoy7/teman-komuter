@@ -35,7 +35,7 @@ test('validasi menolak isian berbahaya atau salah', () => {
   assert.throws(() => validateNotice({ ...ok, from: '10/12/2026' }, LK));
   assert.throws(() => validateNotice({ ...ok, event: 'Tidak Ada' }, LK, ['KLB']), /acara/);
   assert.throws(() => validateNotice({ ...ok, theme: 'lain' }, LK), /tema/);
-  assert.equal(validateNotice({ ...ok, theme: 'bts' }, LK).theme, 'bts');
+  assert.equal(validateNotice({ ...ok, theme: 'tahunbaru' }, LK).theme, 'tahunbaru');
   assert.throws(() => validateNotice({ ...ok, dates: ['31/12/2026'] }, LK), /tanggal acara/);
   assert.throws(() => validateNotice({ ...ok, dates: '2026-12-31' }, LK), /tanggal acara/);
   assert.deepEqual(validateNotice({ ...ok, dates: ['2026-12-31'] }, LK).dates, ['2026-12-31']);

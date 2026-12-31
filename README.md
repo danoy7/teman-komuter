@@ -15,13 +15,13 @@ Fitur:
 - **Tidak memutar lewat cabang lain Lin Cikarang**: untuk rute di dalam Manggarai–Kampung Bandan, atau antara Cikarang–Jatinegara (dan Matraman) dan Manggarai–Tanah Abang, dua arah, KA lewat Pasar Senen tidak ditawarkan (`detour` di `core/route.js`). Sebaliknya, antara Rajawali–Pondok Jati dan Jatinegara–Cikarang, dua arah, KA lewat Manggarai tidak ditawarkan. Pada keduanya, KA yang memutar tetap tampil larut malam, sesudah semua pilihan lain habis (`lastResort`). Rute pindah KA yang lebih cepat ikut tampil di Semua Rute.
 - **Dini hari**: pukul 00.00–02.59 masih hari operasi semalam, tetapi pencarian untuk pukul 03.00 ke atas memakai tanggal hari itu (`dawnDate` di `cari.js`). Bila KA sudah habis, layar awal menampilkan KA pertama.
 - Pada jam yang sama, **Jadwal Seharian** dan **Daftar Lin** menampilkan hari yang akan dimulai (`dawnDay` di `util.js`), bukan hari operasi semalam.
-- **KA terakhir** untuk rute yang dicari disebut di bawah hasil (`lastRow` di `cari.js`, dihitung oleh `lastJourney` di `route.js`). Bila KA langsung sudah habis tetapi masih bisa dengan pindah KA, keduanya dibedakan.
+- **KA terakhir** untuk rute yang dicari disebut di bawah hasil (`lastRow` di `kartu.js`, dihitung oleh `lastJourney` di `route.js`). Bila KA langsung sudah habis tetapi masih bisa dengan pindah KA, keduanya dibedakan.
 - **Sinyal lemah**: sesudah 8 detik jadwal belum juga termuat, muncul pesan dan tombol "Coba Lagi" (`bootSlow` di `boot.js`); pemuatannya tetap berjalan.
 - **Nama lin**: tombol "Nama Lin" di Peta dan pemilih stasiun menampilkan nama di samping ikon.
-- **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `cari.js`).
+- **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `hasil.js`).
 - **Pencarian stasiun** menerima singkatan ("jkt kota") dan salah ketik ringan ("mangarai"). Daftar singkatan ada di `src/js/core/cocok.js`.
-- **Tombol Kembali**: pindah menu, pemilih stasiun, dan hasil pencarian masuk riwayat browser (`histPush` di `util.js`, `popstate` di `nav.js`). Kembali dari hasil membuka formulirnya lagi (`tutupHasil` di `cari.js`); fokus papan ketik kembali ke tombol yang membuka peta atau ke ringkasan rute.
-- **Muat ulang** menampilkan hasil yang sama: rute, cara mengisi waktu, waktu, tanggal, dan jenis hari disimpan di entri riwayat (`rencana` dan `pulihkan` di `cari.js`). Rencana untuk tanggal yang sudah lewat kembali ke "Sekarang".
+- **Tombol Kembali**: pindah menu, pemilih stasiun, dan hasil pencarian masuk riwayat browser (`histPush` di `util.js`, `popstate` di `nav.js`). Kembali dari hasil membuka formulirnya lagi (`tutupHasil` di `hasil.js`); fokus papan ketik kembali ke tombol yang membuka peta atau ke ringkasan rute.
+- **Muat ulang** menampilkan hasil yang sama: rute, cara mengisi waktu, waktu, tanggal, dan jenis hari disimpan di entri riwayat (`rencana` dan `pulihkan` di `hasil.js`). Rencana untuk tanggal yang sudah lewat kembali ke "Sekarang".
 - **Tanpa sinyal**: sesudah sekali terbuka, aplikasi dan jadwalnya bisa dibuka tanpa internet (`src/sw.js`). Jaringan selalu didahulukan; salinan dipakai bila jaringan gagal atau belum menjawab dalam 4 detik, dan pengguna diberi tahu bahwa jadwalnya salinan terakhir. Gambar peta tidak disimpan.
 - **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta adalah menu tersendiri, dan dipinjam ke atas formulir sampai jadwal dicari, dan lagi saat formulirnya dibuka (`petaAtas` di `peta.js`): hanya bila pernah mencari rute, tidak punya rute favorit, layar tegak setinggi 600 px atau lebih (762 px bila ada pemberitahuan), tidak sedang dalam Mode Perjalanan, tidak luring, dan tidak di jaringan lambat atau mode hemat data.
 - **Per Stasiun**: "Berangkat Terdekat" (papan keberangkatan langsung per lin dan arah) dan "Jadwal Seharian" (KA pertama dan terakhir, lompatan per jam, dibuka dari KA berikutnya; lewat tengah malam, sisa KA malam ini mendahului jadwal hari berikutnya). Arah rute terakhir pengguna paling atas (`searah` di `ui/stasiun.js`). KA terakhir ditandai juga untuk tujuan yang KA terakhirnya lebih awal (`groups` di `core/board.js`).
@@ -29,7 +29,7 @@ Fitur:
 - **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, LM, LW, M, S, BK, CB.
 - **Mode Perjalanan**: tombol **Mulai Perjalanan** di dalam kartu (hanya untuk jadwal hari ini). Menuntun naik, sisa stasiun, bersiap turun, pindah, dan KA pengganti; keterlambatan dapat diisi sendiri, juga sesudah waktu tibanya lewat. Selama perjalanan, penandanya (`#jb`) tampil di semua menu. Logikanya di `core/perjalanan.js`, tampilannya di `ui/perjalanan.js` dan `css/perjalanan.css`, dibangun bersama `ui/hidup.js`, `ui/lintas.js`, dan `ui/seharian.js` menjadi `assets/jalan.*` yang diunduh `ui/jalan.js` sesudah aplikasi tersusun. Nama fungsi aplikasi yang dipakainya didaftar di `TRIP_NAMES` (`scripts/build.js`). Perjalanan disimpan di perangkat (`jkrl_jalan`) sampai diakhiri atau 60 menit sesudah tiba. Aplikasi web tidak bisa memberi peringatan saat ditutup.
 - **Halaman pertama yang hidup** (`ui/hidup.js`; semuanya hanya tersimpan di perangkat):
-  - **Arah pagi dan sore**: arah yang dicari dicatat per paruh hari (`jkrl_arah`, paling banyak sekali per paruh hari). Sesudah dua kali, rute terakhir dan favorit berbalik sendiri pada paruh hari lainnya (`arah` di `ui/cari.js`).
+  - **Arah pagi dan sore**: arah yang dicari dicatat per paruh hari (`jkrl_arah`, paling banyak sekali per paruh hari). Sesudah dua kali, rute terakhir dan favorit berbalik sendiri pada paruh hari lainnya (`arah` di `ui/favorit.js`).
   - **Posisi KA** pada kartu KA terdekat yang belum berangkat, di KA Berikutnya dan di hasil pencarian: perkiraan menurut jadwal, bukan GPS.
   - **Sambutan** untuk pengguna baru (`jkrl_sapa`) dan **Hal Baru pada Aplikasi** untuk pengguna lama. Untuk mengumumkan pembaruan, ganti isinya di `ui/hidup.js` dan tanggal `BARU` di `ui/jalan.js`. Nomor versi di footer diambil dari `version` di `package.json`.
   - **Petunjuk** yang masing-masing tampil sekali (`jkrl_tips`), **Lihat di Peta** di dalam kartu, dan **Catatan Perjalanan** (`jkrl_catat`), yang bertambah setiap kali Mode Perjalanan sampai di tujuan: jumlah perjalanan, lama di kereta, grafik per hari, dan rute tersering tiap bulan.
@@ -54,31 +54,39 @@ src/
     transit.json        moda lain per stasiun (MRT, LRT)
     geo.json            koordinat stasiun dan jalur rel dari OpenStreetMap (dibuat oleh tools/geo.py)
     kode.json           kode dan nomor stasiun peta resmi
-    peta.json           peta skematik lama, tidak dipakai lagi (dibuat oleh tools/layout.py)
   vendor/               Leaflet 1.9.4 (BSD-2), dimuat saat peta tampil
   sw.js                 service worker (salinan untuk dibuka tanpa sinyal)
   js/core/              logika murni tanpa DOM, diuji otomatis
-    data.js  time.js  trips.js  route.js  board.js  position.js  validate.js  escape.js
-  js/ui/                lapisan tampilan: util, picker, cari, stasiun, seharian, peta, lintas, nav
-  css/                  base (token), components, board, map, skin, pemberitahuan, daftar-lin, seharian, cards, wide, mendatar, huruf-besar
-tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
+    data, time, trips          jadwal, jenis hari, dan daftar KA
+    route, board               pencarian rute dan papan stasiun
+    position, rangkaian, jarak posisi KA, gambar rangkaian, dan stasiun terdekat
+    perjalanan, headway        Mode Perjalanan dan jarak antar-KA (berkas kedua)
+    cocok, notice              pencocokan nama stasiun dan pemberitahuan
+    validate, escape           pemeriksaan data dan teks aman
+  js/ui/                lapisan tampilan
+    cari, favorit, kartu, berikutnya, hasil   menu Cari Jadwal
+    stasiun, peta, rangkaian, trainpos, notice, nav, picker, util
+    jalan                      pemuat berkas kedua: perjalanan, hidup, lintas, seharian, noticecard
+  css/                  base (token), components, board, map, skin, pemberitahuan, kartu-pemberitahuan, daftar-lin, seharian, cards, wide, mendatar, huruf-besar
+tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), merek.mjs (ikon dan gambar pratinjau)
 docs/                   panduan-merek.md
 promosi/                video dan gambar promosi beserta skripnya (hanya di komputer, tidak masuk Git)
 public/                 manifest, ikon, og.jpg (pratinjau tautan), 404.html, robots.txt
 scripts/                build.js, headers.js, serve.js
-tests/                  uji unit (node:test) dan e2e (Playwright)
+tests/                  uji unit (node:test); e2e/ uji browser (Playwright), tujuh berkas dengan alat bersama alat.mjs
 ```
 
 ## Perintah
 
-| Perintah           | Fungsi                                                       |
-| ------------------ | ------------------------------------------------------------ |
-| `npm run build`    | membuat `dist/` (kerangka HTML, aset berhash, data terpisah) |
-| `npm run serve`    | melayani `dist/` di http://127.0.0.1:8080                    |
-| `npm test`         | uji unit logika inti dan validasi data                       |
-| `npm run test:e2e` | uji di browser sungguhan (jalankan build dulu)               |
-| `npm run lint`     | ESLint                                                       |
-| `npm run check`    | lint, tes, lalu build                                        |
+| Perintah              | Fungsi                                                                       |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `npm run build`       | membuat `dist/` (kerangka HTML, aset berhash, data terpisah)                 |
+| `npm run serve`       | melayani `dist/` di http://127.0.0.1:8080                                    |
+| `npm test`            | uji unit logika inti dan validasi data                                       |
+| `npm run test:e2e`    | uji di browser sungguhan (jalankan build dulu)                               |
+| `npm run test:webkit` | uji singkat di WebKit, mesin Safari (`npx playwright install webkit` sekali) |
+| `npm run lint`        | ESLint                                                                       |
+| `npm run check`       | lint, tes, lalu build                                                        |
 
 ## Format data
 
@@ -111,8 +119,8 @@ Lin Bandara (`A`), Lin Merak (`L`), dan Lin Walahar (`W`, PDF "Wilayah 2") punya
 
 Sesuaikan `UPDATED` dan `EFFECTIVE` di `convert.py`. Lin yang tidak ada di PDF diambil dari berkas lama.
 
-Kereta luar biasa (KLB) disimpan di `events`: `{ "name", "dates": ["2026-12-29"], "trains": ["D1/10436"] }`.
-KA itu hanya tampil pada tanggalnya (hari operasi, jadi pukul 00.20 malam itu ikut tanggal sebelumnya).
+Kereta luar biasa (KLB) disimpan di `events`: `{ "name", "dates": ["2026-12-31"], "trains": ["D1/10008"] }`.
+KA itu hanya tampil pada tanggalnya (hari operasi, jadi pukul 00.35 malam itu ikut tanggal sebelumnya).
 Setelah acaranya lewat, KLB tidak tampil lagi dan boleh dihapus.
 
 Cukup unggah dua berkas baru: `dist/data/jadwal.<hash>.json` dan `dist/data/version.json`.
@@ -137,9 +145,8 @@ Cara memperbarui (tidak ada menu pengelola; semua lewat deploy berkas):
 3. Merge; Vercel men-deploy sendiri dan penumpang melihatnya saat membuka aplikasi.
 
 Isi (`body`): tiap baris menjadi paragraf; baris berawalan `- ` menjadi daftar. Untuk acara dengan KLB, isi
-`"event"` dengan nama acara di `jadwal.json` (mis. `"KLB Konser BTS"`): tanggal dan jam KA ditampilkan
-otomatis, jadi tidak perlu diketik ulang. `"theme": "bts"` memberi warna ungu konser BTS,
-`"theme": "tahunbaru"` warna merah Tahun Baru. Bila acaranya tidak sama dengan masa tampil pengumuman, isi `"dates"`
+`"event"` dengan nama acara di `jadwal.json` (mis. `"KA Tambahan Tahun Baru"`): tanggal dan jam KA ditampilkan
+otomatis, jadi tidak perlu diketik ulang. `"theme": "tahunbaru"` memberi warna merah Tahun Baru. Bila acaranya tidak sama dengan masa tampil pengumuman, isi `"dates"`
 (mis. `["2026-12-31", "2027-01-01"]`): tanggal itu yang ditulis di kartu. Bila ada beberapa pengumuman, judulnya digabung dalam satu
 baris di Cari Jadwal; isi `"short"` (maks. 32 huruf, mis. `"Tarif Rp1"`) agar judul itu ringkas.
 

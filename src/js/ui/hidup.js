@@ -46,10 +46,10 @@ new MutationObserver(() => {
     ),
   );
 }).observe($('o'), { childList: true });
-// Peta dibuka pertama kali. Tempatnya sama dengan rincian KA, jadi hilang begitu satu KA diketuk.
+// Peta dibuka pertama kali dan sudah siap (#mpm tersembunyi). Tempatnya sama dengan rincian KA, jadi hilang begitu satu KA diketuk.
 {
   const lihat = () => {
-    if ($('vp').hidden || $('mpi').innerHTML) return;
+    if ($('vp').hidden || $('mpi').innerHTML || !$('mpm').hidden) return;
     $('mpi').insertAdjacentHTML(
       'afterend',
       petunjuk(
@@ -58,7 +58,8 @@ new MutationObserver(() => {
       ),
     );
   };
-  new MutationObserver(lihat).observe($('vp'), { attributes: true, attributeFilter: ['hidden'] });
+  for (const id of ['vp', 'mpm'])
+    new MutationObserver(lihat).observe($(id), { attributes: true, attributeFilter: ['hidden'] });
   new MutationObserver(() => document.querySelector('[data-tip=peta]')?.remove()).observe(
     $('mpi'),
     { childList: true },
@@ -66,7 +67,7 @@ new MutationObserver(() => {
   lihat();
 }
 
-// ---- Arah pagi dan sore: dicatat setiap kali pengguna mencari (dipakai arah() di ui/cari.js) ----
+// ---- Arah pagi dan sore: dicatat setiap kali pengguna mencari (dipakai arah() di ui/favorit.js) ----
 function ingatArah() {
   const [a, b, h] = [ca(), cb(), half()];
   const id = [opDate(), h, a, b].join();

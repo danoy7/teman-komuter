@@ -50,10 +50,9 @@ langsung, token mati, dan pasangan warna yang kontrasnya kurang.
 
 Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di daftarnya; baris pengumuman di Cari Jadwal selalu kuning.
 
-Pengumuman bertema: isi `"theme": "bts"` di `pemberitahuan.json` untuk warna ungu konser BTS
-(`--bts-1` `#b37eb5`, `--bts-2` `#a27eac`, `--bts-3` `#9b6c9a`, `--bts-4` `#87588e`, `--bts-5` `#5f2568`). Teks hanya
-memakai atau berada di atas `--bts-4` dan `--bts-5`; tiga warna yang lebih muda untuk hiasan.
-Tema `tahunbaru` (merah, `--thb-1` sampai `--thb-5`) mengikuti aturan yang sama.
+Pengumuman bertema: isi `"theme": "tahunbaru"` di `pemberitahuan.json` untuk warna merah Tahun Baru (`--thb-1` sampai
+`--thb-5`). Teks hanya memakai atau berada di atas `--thb-4` dan `--thb-5`; tiga warna yang lebih muda untuk hiasan. Tema
+yang acaranya sudah lewat dihapus bersama tokennya.
 
 Kepala aplikasi mengikuti waktu Jakarta: fajar 04.30, siang 06.30, senja 17.00, malam 18.30. Tiap waktu punya tiga
 token (`--fajar-1` sampai `-3`, `--senja-…`, `--malam-…`; siang `--hd1` sampai `--hd3`): kiri, kanan, dan cahaya. Teks
@@ -155,6 +154,9 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 
 ## Logo dan ikon
 
+- Kereta di kepala (`src/index.html`, kelas `.ha`) mengikuti kereta di poster KA Tambahan Tahun Baru 2027: muka berwarna
+  (`--ka` dan turunannya), badan samping tetap siluet yang memudar ke arah judul. Logo KAI di kacanya tidak ikut digambar.
+  Pantograf di atapnya menempel pada kabel listrik; bila kabel digeser, geser juga pantografnya.
 - Ikon: `public/favicon.svg` (tab peramban, ikon ponsel, pratinjau tautan). Gambarnya muka KRL yang sama dengan siluet
   di header (`src/index.html`, kelas `.ha`), tanpa logo KAI. Bila siluetnya berubah, sesuaikan ikonnya.
 - `node tools/merek.mjs` membuat ulang `icon-192.png`, `icon-512.png`, dan `og.jpg`.

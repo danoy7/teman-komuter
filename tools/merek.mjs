@@ -30,7 +30,7 @@ await shot(
   `<style>${css}
   .og{height:630px;box-sizing:border-box;padding:92px 80px;position:relative;overflow:hidden;color:#fff;
     background:radial-gradient(circle at 85% 75%,#2a9bdb,transparent 620px),linear-gradient(100deg,#0a3f94,#0b74c0)}
-  .og .ha{width:2700px;height:252px;bottom:0;mask-image:linear-gradient(90deg,transparent 56%,#000 80%)}</style>
+  .og .ha{width:2700px;height:273px;bottom:0;animation:none;mask-image:linear-gradient(90deg,transparent 56%,#000 80%)}</style>
   <div class="og"><div style="font-size:104px;font-weight:800;line-height:1.08;letter-spacing:-.03em">Teman Komuter</div>
   <div style="font-size:44px;font-weight:600;line-height:1.35;margin-top:14px">Teman perjalanan Anda</div>
   <div style="font-size:28px;margin-top:20px;opacity:.92">Jadwal KRL · Pindah KA · Posisi KA di peta · Aplikasi tidak resmi</div>${ka}</div>`,

@@ -16,6 +16,24 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  /* Daftar perhentian: lama perjalanan atau lencana turun ke bawah nama stasiun */
+  .d li {
+    --jam: max(58px, calc(var(--f-md) * 2.9 + 12px));
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .d li > span:not(.hub) {
+    flex: 1 0 calc(100% - var(--jam));
+    overflow-wrap: anywhere;
+  }
+  .d li > em {
+    margin-left: var(--jam);
+  }
+  .xc {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
   /* Papan stasiun: jam di baris pertama, tujuan di bawahnya */
   .fr1 {
     grid-template-columns: minmax(0, 1fr);

@@ -103,7 +103,10 @@ function mapReady() {
     MWAIT = null;
     // Tab lama setelah versi baru terbit: berkas petanya sudah tidak ada, hanya muat ulang yang menolong.
     $('mpm').innerHTML =
-      'Peta belum bisa dimuat. Coba lagi atau muat ulang halaman ini.<br><button type="button">Coba Lagi</button>';
+      (navigator.onLine
+        ? 'Peta belum bisa dimuat. Coba lagi atau muat ulang halaman ini.'
+        : 'Peta belum tersimpan di perangkat ini. Buka sekali saat ada internet; sesudah itu peta bisa dibuka tanpa sinyal.') +
+      '<br><button type="button">Coba Lagi</button>';
     $('mpm').querySelector('button').onclick = mapUpd;
   });
   return MWAIT;
@@ -178,7 +181,9 @@ function drawMap() {
       [-5.75, 107.85],
     ],
     maxBoundsViscosity: 0.8,
-  }).setView(PTA.di ? MGEO.stations[ca()] : [-6.2, 106.835], tight ? 12 : 13);
+  });
+  if (PTA.di) pusatkan();
+  else MAP.setView([-6.2, 106.835], tight ? 12 : 13);
   MAP.attributionControl.setPrefix(false);
   // Hanya ubin peta yang mengirim nama situs (bukan alamat lengkap); diwajibkan oleh OpenStreetMap.
   const tiles = L.tileLayer(OSM, {
@@ -557,7 +562,7 @@ setInterval(() => MAP && !document.hidden && mapUpd(), 1000);
 // Peta yang sama dengan menu Peta dipinjam ke atas formulir sampai jadwal dicari, dan lagi saat formulirnya dibuka. Formulir menutupinya saat halaman
 // digulir. Tidak tampil untuk pengguna baru dan pemilik rute favorit (kartunya didahulukan), selama Mode Perjalanan,
 // bila ruangnya sempit, saat luring, di jaringan lambat, dan dalam mode hemat data.
-const RUANG = matchMedia('(min-height: 600px) and (orientation: portrait)');
+const RUANG = matchMedia('(min-height: 640px) and (orientation: portrait)');
 const PTA = {
   boleh:
     navigator.onLine &&
@@ -571,6 +576,17 @@ const PTA = {
   // berubah saat digulir.
   sempit: window.innerHeight < 762,
 };
+// Peta di atas formulir digeser sedikit (stasiun asal tetap terlihat) supaya cukup 2 × 2 gambar peta, bukan 2 × 3 atau 3 × 3.
+function pusatkan() {
+  const p = MAP.project(MGEO.stations[ca()], 12);
+  const s = MAP.getSize();
+  for (const k of ['x', 'y']) {
+    const batas = Math.round(p[k] / 256) * 256; // tepi gambar peta terdekat
+    const sisa = Math.max(0, 255 - s[k] / 2);
+    p[k] = Math.min(batas + sisa, Math.max(batas - sisa, p[k]));
+  }
+  MAP.setView(MAP.unproject(p, 12), 12, { animate: false });
+}
 function petaAtas() {
   const ada =
     PTA.boleh &&
@@ -598,7 +614,7 @@ function petaAtas() {
       MSEL = MFOL = null;
       $('mpi').innerHTML = MINF = '';
       MAP.invalidateSize({ animate: false });
-      MAP.setView(MGEO.stations[PTA.pusat], 12, { animate: false });
+      pusatkan();
       mapUpd();
     },
     () => {

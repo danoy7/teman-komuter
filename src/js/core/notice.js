@@ -9,7 +9,7 @@ export const LEVELS = {
   penting: 'Penting',
   gangguan: 'Gangguan',
 };
-export const THEMES = ['bts', 'tahunbaru']; // warna khusus acara; lihat .tm-* di css/pemberitahuan.css
+export const THEMES = ['tahunbaru']; // warna khusus acara; lihat .tm-* di css/pemberitahuan.css
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // `until` boleh memakai jam (WIB): pengumuman hilang tepat pada jam itu.
 const STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;

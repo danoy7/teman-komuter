@@ -19,9 +19,8 @@ npm run check          # lint + uji unit + build
 npm run serve          # buka http://127.0.0.1:8080
 ```
 
-> Repo `danoy7/teman-komuter` dan situs `teman-komuter.vercel.app` baru rencana dan belum dibuat. Pada
-> 30 Desember 2026 kedua alamat itu belum terpakai. Bila akhirnya berbeda, sesuaikan berkas ini,
-> `SECURITY.md`, dan `scripts/build.js`. Setelah langkah 1 sampai 4 selesai, perubahan sehari-hari mulai dari langkah 5.
+> Repo `danoy7/teman-komuter` sudah ada, jadi perubahan sehari-hari mulai dari langkah 5. Langkah 1 sampai 4 hanya untuk
+> menyiapkan dari awal. Bila alamat repo atau situsnya berganti, sesuaikan berkas ini, `SECURITY.md`, dan `scripts/build.js`.
 >
 > Proyek ini terpisah dari `danoy7/jadwal-krl` (situs `jalurbekasi.vercel.app`); jangan push ke sana.
 
@@ -78,6 +77,7 @@ git switch -c fitur/nama-perubahan
 # ... ubah kode ...
 npm run format && npm run check
 npm run test:e2e       # perlu Chromium: npx playwright install chromium (sekali)
+npm run test:webkit    # perlu WebKit: npx playwright install webkit (sekali)
 git add .
 git commit -m "Jelaskan perubahan"
 git push -u origin fitur/nama-perubahan

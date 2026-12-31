@@ -23,7 +23,11 @@
   --malam-1: #071a3d;
   --malam-2: #143a70;
   --malam-3: #3a6cb4;
-  --ka: #f0692a; /* muka KA di header */
+  --ka: #f58031; /* muka KA di header, menurut poster KA Tambahan: badan, topeng, bemper, panel, tirai */
+  --ka-h: #101118;
+  --ka-m: #e11f2e;
+  --ka-p: #e7eae7;
+  --ka-t: #d2ddde;
   --ac: #14b4c8;
   --yel: #ffb800; /* posisi KA, favorit, angka baru; teks di atasnya --tx */
   --yel-m: #ffe38f; /* kuning muda: awal gradasi baris pengumuman */
@@ -31,12 +35,6 @@
   --warn: #9c4f00; /* penting, KA terakhir, tidak berhenti */
   --bad: #d23434; /* gangguan, salah, hapus */
   --ungu: #6a4cc7; /* paling dekat dengan jam tiba */
-  /* tema pengumuman konser BTS; teks hanya di atas 4 dan 5, sisanya hiasan */
-  --bts-1: #b37eb5;
-  --bts-2: #a27eac;
-  --bts-3: #9b6c9a;
-  --bts-4: #87588e;
-  --bts-5: #5f2568;
   /* tema tarif Tahun Baru: merah dari poster KAI Commuter; aturannya sama */
   --thb-1: #f6a9ac;
   --thb-2: #ee7b80;
@@ -218,7 +216,7 @@ select {
   right: 0;
   bottom: 0;
   width: 643px;
-  height: 60px;
+  height: 65px;
   animation: datang 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; /* meluncur masuk sekali saat aplikasi dibuka */
   /* badan KA memudar sebelum mencapai judul */
   mask-image: linear-gradient(90deg, transparent 79%, var(--tx) 91%);
@@ -248,7 +246,7 @@ select {
 /* Pantograf, rel, dan roda (roda: garis nol berujung bulat) */
 .ha-t {
   stroke: color-mix(in srgb, var(--on) 80%, transparent);
-  stroke-width: 1.3;
+  stroke-width: 1.2;
   stroke-linejoin: round;
 }
 .ha-r {
@@ -256,23 +254,71 @@ select {
 }
 .ha-g {
   stroke: var(--tx);
-  stroke-width: 9;
+  stroke-width: 16;
   stroke-linecap: round;
 }
 .ha-f {
-  stroke-width: 7;
+  stroke-width: 13.5;
+}
+.ha-e {
+  stroke-width: 11;
+}
+.ha-x {
+  fill: var(--tx);
+}
+.ha-q {
+  stroke: color-mix(in srgb, var(--hd3) 45%, var(--tx));
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+/* Muka KA berwarna: sisi, badan, topeng, panel putih, kaca, tirai, bemper, dan logam */
+.ha-u {
+  fill: color-mix(in srgb, var(--ka-h) 12%, var(--ka));
 }
 .ha-o {
   fill: var(--ka);
 }
-.ha-p {
-  fill: var(--bg);
-}
 .ha-n {
-  fill: var(--tx);
-  stroke: var(--tx);
-  stroke-width: 2;
+  fill: var(--ka-h);
+}
+.ha-p {
+  fill: var(--ka-p);
+}
+.ha-l {
+  fill: color-mix(in srgb, var(--hd3) 25%, var(--ka-h));
+}
+.ha-a {
+  fill: var(--ka-t);
+}
+.ha-m {
+  fill: var(--ka-m);
+}
+.ha-c {
+  fill: color-mix(in srgb, var(--ka-h) 50%, var(--ka-p));
+}
+/* Lampu, penghapus kaca, dan papan tujuan */
+.ha-h,
+.ha-i,
+.ha-j {
+  stroke: var(--ka-h);
+  stroke-width: 5.6;
   stroke-linecap: round;
+}
+.ha-i {
+  stroke: var(--on);
+  stroke-width: 3.4;
+}
+.ha-j {
+  stroke: var(--ka-m);
+  stroke-width: 1.6;
+}
+.ha-v {
+  stroke: var(--bdk);
+}
+.ha-s {
+  stroke: var(--yel);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
 }
 .hw {
   position: relative;

@@ -1,7 +1,7 @@
 // Logika papan keberangkatan per stasiun (tanpa DOM, sehingga bisa diuji).
 import { N, LK, THR } from './data.js';
 import { fm, dm } from './time.js';
-import { serves, lewat, duaJalur } from './trips.js';
+import { serves, lewat, duaJalur, last } from './trips.js';
 
 // Semua KA yang berangkat (bukan berakhir) dari stasiun o, urut jam.
 export function departures(o, trips) {
@@ -12,13 +12,16 @@ export function departures(o, trips) {
     if (i < 0 || i == t.st.length - 1) return;
     const e = t.st[t.st.length - 1];
     const nx = THR[t.no] && by.get(THR[t.no]);
+    // KA lanjutan yang kembali ke stasiun ini, atau ke stasiun yang sudah dilewati, tidak disebut.
+    const akhir = nx && last(nx)[0];
+    const maju = nx && !t.st.slice(0, i + 1).some((z) => z[0] == akhir);
     a.push({
       m: t.st[i][1],
       t,
       i,
       e: e[0],
       ar: e[1],
-      thr: nx ? { no: nx.no, dst: N[nx.st[nx.st.length - 1][0]] } : null,
+      thr: maju ? { no: nx.no, dst: N[akhir] } : null,
       ls: t.st
         .slice(i + 1)
         .filter((z) => z[1] == null && serves(t.line, z[0])) // Gambir selalu dilewati, tidak perlu diingatkan

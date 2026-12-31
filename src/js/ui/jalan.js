@@ -1,5 +1,5 @@
-// ===== Pemuat berkas kedua: Mode Perjalanan, halaman pertama yang hidup, Daftar Lin, dan Jadwal Seharian =====
-// Kode dan gayanya (ui/perjalanan.js, ui/hidup.js, ui/lintas.js, ui/seharian.js, dan css-nya) berkas terpisah, diunduh sesudah aplikasi
+// ===== Pemuat berkas kedua: Mode Perjalanan, halaman pertama yang hidup, Daftar Lin, Jadwal Seharian, dan kartu pemberitahuan =====
+// Kode dan gayanya (ui/perjalanan.js, ui/hidup.js, ui/lintas.js, ui/seharian.js, ui/noticecard.js, dan css-nya) berkas terpisah, diunduh sesudah aplikasi
 // tersusun, supaya kunjungan pertama tetap ringan.
 const BARU = '2026-12-31'; // ganti saat isi Hal Baru di ui/hidup.js diperbarui
 let SHOWN = []; // rute tiap kartu hasil (data-k)

@@ -104,6 +104,8 @@
   top: 50%;
   left: 50%;
   padding: 10px 16px;
+  width: max-content;
+  max-width: 80%;
   transform: translate(-50%, -50%);
   text-align: center;
 }
@@ -159,7 +161,11 @@
   --atas: 566px;
   position: sticky;
   top: 0;
-  height: clamp(132px, calc(100svh - var(--atas)), 380px);
+  height: clamp(
+    96px,
+    calc(100svh - var(--atas)),
+    380px
+  ); /* paling pendek di layar setinggi 640 px */
   margin: -20px -16px 0;
   background: var(--soft);
 }
@@ -211,6 +217,11 @@ main:has(#vc:not([hidden]) .lbr) {
   padding: 0 4px;
   background: var(--card);
   font-size: var(--f-2xs);
+}
+.pta a::after {
+  content: ''; /* area ketuk 44 px */
+  position: absolute;
+  inset: -24px -8px -4px;
 }
 #ptn {
   display: none;

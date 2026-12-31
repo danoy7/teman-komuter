@@ -1,12 +1,17 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { build } from '../scripts/build.js';
 import { CSP, SECURITY, cspHeader } from '../scripts/headers.js';
 
-const r = build();
-const dist = (p) => readFileSync(new URL('../dist/' + p, import.meta.url), 'utf8');
+// Folder sementara: dist/ yang sedang dipakai (npm run serve, uji browser) tidak terganggu.
+const out = mkdtempSync(join(tmpdir(), 'teman-komuter-'));
+after(() => rmSync(out, { recursive: true }));
+const r = build({ out });
+const dist = (p) => readFileSync(join(out, p), 'utf8');
 const html = dist('index.html');
 
 test('HTML: tanpa skrip inline dan tanpa penangan on*= (CSP script-src self berlaku)', () => {
@@ -50,7 +55,7 @@ test('header keamanan ada di vercel.json dan _headers', () => {
 
 test('version.json memuat SHA-256 yang cocok dengan berkas data', () => {
   const ver = JSON.parse(dist('data/version.json'));
-  const data = readFileSync(new URL('../dist/data/' + ver.file, import.meta.url));
+  const data = readFileSync(join(out, 'data', ver.file));
   assert.equal(createHash('sha256').update(data).digest('hex'), ver.sha256);
   assert.ok(Buffer.byteLength(JSON.stringify(ver)) < 130);
   assert.ok(r.html > 0);
@@ -89,8 +94,9 @@ test('tidak ada server, basis data, atau kueri SQL di aplikasi (SQL injection ti
   const vj = JSON.parse(dist('vercel.json'));
   assert.ok(!vj.rewrites && !vj.functions, 'tidak ada fungsi server');
   // Tidak ada kode server sama sekali: menu pengelola beserta middleware.js sudah dihapus.
-  for (const f of ['../middleware.js', '../dist/pengelola', '../src/pengelola.html'])
+  for (const f of ['../middleware.js', '../src/pengelola.html'])
     assert.ok(!existsSync(new URL(f, import.meta.url)), f);
+  assert.ok(!existsSync(join(out, 'pengelola')));
 });
 
 test('vercel.json di akar repo sinkron dengan scripts/headers.js dan tanpa fungsi server', async () => {
