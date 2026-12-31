@@ -1,11 +1,11 @@
 // Sumber tunggal header HTTP: dipakai build (vercel.json, _headers, meta CSP) dan server uji lokal.
 export const CSP = {
   'default-src': ["'self'"],
-  'script-src': ["'self'", 'https://va.vercel-scripts.com'], // tanpa inline script dan tanpa eval
+  'script-src': ["'self'"], // tanpa inline script dan tanpa eval
   'style-src': ["'self'", "'unsafe-inline'"], // atribut style dipakai kartu dan peta
   'img-src': ["'self'", 'data:', 'https://tile.openstreetmap.org'], // ubin menu Peta
   'font-src': ["'self'"],
-  'connect-src': ["'self'", 'https://va.vercel-scripts.com'],
+  'connect-src': ["'self'"],
   'manifest-src': ["'self'"],
   'worker-src': ["'self'"],
   'frame-src': ["'none'"],
