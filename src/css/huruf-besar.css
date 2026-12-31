@@ -18,7 +18,7 @@
   }
   /* Daftar perhentian: lama perjalanan atau lencana turun ke bawah nama stasiun */
   .d li {
-    --jam: calc(var(--f-md) * 3.2 + 12px);
+    --jam: max(58px, calc(var(--f-md) * 2.9 + 12px));
     flex-wrap: wrap;
     row-gap: 0;
   }
@@ -28,6 +28,14 @@
   }
   .d li > em {
     margin-left: var(--jam);
+  }
+  .d li:has(> .hub) > em {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 0;
+  }
+  .d li:has(> .hub) > span {
+    grid-column: 2 / -1;
   }
   .xc {
     max-width: 100%;

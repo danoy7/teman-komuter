@@ -255,9 +255,8 @@ details.pre .d {
   background: var(--bd);
 }
 .d b {
-  min-width: calc(
-    var(--f-md) * 3.2
-  ); /* cukup untuk jam pada huruf yang lebar, jadi kolomnya selalu sejajar */
+  /* selebar jam (empat angka dan titik), juga pada baris bertanda – */
+  min-width: max(46px, 4.6ch);
   font-variant-numeric: tabular-nums;
 }
 .d li > span {
@@ -303,14 +302,16 @@ details.pre .d {
   gap: 4px 6px;
 }
 
-/* Di kartu: selebar kartu di bawah nama stasiun, tulisannya sejajar dengan nama itu */
+/* Di kartu: di bawah nama stasiun, sampai tepi kanan kartu. Satu kolom dengan namanya, jadi keduanya sejajar pada
+   huruf selebar apa pun. */
 .d li:has(> .hub) {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   row-gap: 0;
 }
-.d li > .hub {
-  flex: 0 0 100%;
-  padding-left: calc(var(--f-md) * 3.2 + 12px); /* lebar jam dan jaraknya */
+.d li > .hub,
+.d li > span:has(+ .hub) {
+  grid-column: 2 / -1;
 }
 .d li.e > .hub .xl {
   flex: 0 0 100%;

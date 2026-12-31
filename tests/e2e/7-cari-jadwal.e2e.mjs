@@ -111,7 +111,7 @@ await check('Cari Jadwal: stasiun naik dan turun terlihat bersama di laptop keci
         (x) => x.getBoundingClientRect().left,
       );
     });
-  for (const jarak of ['', '0.05em']) {
+  for (const jarak of ['', '0.05em', '0.3em']) {
     // Huruf di Linux dan sebagian ponsel lebih lebar daripada di Mac
     await p.$eval('#o', (e, j) => (e.style.letterSpacing = j), jarak);
     const kiri = await sejajar();
