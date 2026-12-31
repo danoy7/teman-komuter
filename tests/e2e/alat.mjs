@@ -123,7 +123,12 @@ export const tenang = async (p, ka = false) => {
         ),
     ka,
   );
-  for (let i = 0; await gerak.evaluate((l) => l.some((a) => a.playState == 'running')); i++) {
+  // Gerak yang waktunya habis belum tentu sudah dibereskan: di komputer yang tersendat, menu lama masih berkelas .keluar
+  // (tak terlihat, tetapi bergeser) sampai layar berikutnya digambar.
+  const belum = (l) =>
+    l.some((a) => a.playState == 'running') ||
+    [...document.querySelectorAll('.masuk, .keluar')].some((e) => e.checkVisibility());
+  for (let i = 0; await gerak.evaluate(belum); i++) {
     assert.ok(i < 200, 'gerak CSS tidak kunjung selesai');
     await jeda(50);
   }
