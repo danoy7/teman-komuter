@@ -167,7 +167,15 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Di samping judul KA Berikutnya: jarak antar-KA satu jam ke depan, lalu jenis waktunya (jam sibuk, akhir pekan,
   libur nasional) bila muat sebaris.
 - Penanda Mode Perjalanan (`#jb`) di semua menu memakai latar `--pilih`, bukan biru penuh.
-- Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).
+- Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px), juga saat angkanya bergulir. Kartu utamanya menjawab tiga hal
+  berurutan: apa yang dilakukan sekarang, berapa lama lagi, dan langkah sesudahnya beserta waktu sampai di tujuan akhir.
+  Di bawah garis perjalanan selalu ada letak KA dengan kata-kata dan nama stasiunnya.
+- Pada menit keberangkatan semua menu menulis "Sekarang". Penumpang baru dianggap di dalam KA sesudah menit itu lewat.
+- Keterlambatan hanya berasal dari pengguna, jadi selalu ditulis "menurut isian Anda" atau "isian Anda" di Peta dan Per
+  Stasiun. Jadwal Seharian, Daftar Lin, dan hasil pencarian tetap memuat jadwal resminya.
+- "Tertinggal KA ini?" cukup satu baris sampai KA berangkat. Waktu pindah di bawah 4 menit selalu disebut.
+- Tindakan yang mengganti atau mengakhiri perjalanan langsung berlaku, dengan "Urungkan" selama 6 detik di atas menu
+  (`pesan` di `perjalanan.js`), bukan pertanyaan "Anda yakin?".
 
 ## Logo dan ikon
 

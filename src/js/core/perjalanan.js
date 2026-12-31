@@ -11,7 +11,7 @@ export const ahead = ({ t, i, j }, n) =>
 
 // Tahap perjalanan pada menit n. legs: [{ t, i, j }], late: keterlambatan tiap KA (menit).
 // f: 'naik' menunggu KA ke-k, 'ikut' di dalamnya, 'siap' hampir turun, 'lepas' KA sambungannya sudah
-// berangkat sebelum penumpang tiba, 'tiba' selesai.
+// berangkat sebelum penumpang tiba, 'tiba' selesai. sela: menit untuk pindah ke KA berikutnya.
 export function tripState(legs, late, n) {
   for (let k = 0; k < legs.length; k++) {
     const d = late[k] || 0;
@@ -19,12 +19,15 @@ export function tripState(legs, late, n) {
     const dep = t.st[i][1] + d;
     const arr = t.st[j][1] + d;
     const nx = legs[k + 1];
-    const miss = !!nx && arr >= nx.t.st[nx.i][1] + (late[k + 1] || 0);
-    if (n < dep) return { f: 'naik', k, dep, arr, miss };
+    const sela = nx ? nx.t.st[nx.i][1] + (late[k + 1] || 0) - arr : undefined;
+    const miss = sela <= 0;
+    // Pada menit keberangkatannya KA masih "Sekarang", sama dengan di Per Stasiun dan hasil pencarian
+    if (n < Math.min(dep + 1, arr)) return { f: 'naik', k, dep, arr, miss, sela };
     if (n < arr) {
       const to = ahead(legs[k], n - d);
-      const f = to.length == 1 && arr - n <= 3 ? 'siap' : 'ikut';
-      return { f, k, dep, arr, miss, left: to.length, next: to[0] };
+      // Ruas terakhir yang hanya 1-2 menit terlalu singkat untuk bersiap, jadi dimulai satu stasiun lebih awal
+      const f = to.length <= 2 && arr - n <= 3 ? 'siap' : 'ikut';
+      return { f, k, dep, arr, miss, sela, left: to.length, next: to[0] };
     }
     if (!nx) return { f: 'tiba', k, dep, arr, miss };
     if (miss) return { f: 'lepas', k, dep, arr, miss };

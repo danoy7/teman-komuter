@@ -192,7 +192,11 @@ function garis(e, t, a, b, n) {
   if (ruas && q) v = Math.min(1, Math.max(v, (di + q.f - d) / ruas));
   e.lastChild.style.setProperty('--v', v);
   const tuju = q && !q.at ? di + 1 - d : -1;
-  e.querySelectorAll('b').forEach((x, k) => x.classList.toggle('tuju', k == tuju));
+  const lalu = n >= s[z][1] ? ruas : q ? di - d : -1;
+  e.querySelectorAll('b').forEach((x, k) => {
+    x.classList.toggle('tuju', k == tuju);
+    x.classList.toggle('lalu', k <= lalu);
+  });
 }
 // Tiga stasiun terakhir sebelum stasiun i
 function sebelum(t, i) {
@@ -203,17 +207,25 @@ function sebelum(t, i) {
 // Garis tiga stasiun terakhir dan satu kalimat posisi KA t yang akan tiba di perhentian ke-i, di dalam kotak box.
 const POS =
   '<span class="posg" aria-hidden="true"></span><span class="posk"><span></span><small><span>Perkiraan</span> <span>menurut jadwal</span></small></span>';
-function posisi(box, t, i, n) {
-  if (!box.querySelector('.posg')) box.insertAdjacentHTML('beforeend', POS);
-  garis(box.querySelector('.posg'), t, sebelum(t, i), i, n);
+// Kalimat posisi KA t bagi yang menunggu di perhentian ke-i, dan apakah itu perkiraan
+function letakKa(t, i, n) {
   const awal = t.st.find((s) => s[1] != null);
   const p =
     n >= t.st[i][1] ? `KA berangkat dari ${N[t.st[i][0]]}` : awal != t.st[i] && posisiKa(t, n);
-  const teks =
+  return [
     p ||
-    (awal == t.st[i]
-      ? `KA ini berawal dari ${N[awal[0]]}`
-      : `KA berangkat dari ${N[awal[0]]} pukul ${fm(awal[1])}`);
+      (awal == t.st[i]
+        ? `KA ini berawal dari ${N[awal[0]]}`
+        : `KA berangkat dari ${N[awal[0]]} pukul ${fm(awal[1])}`),
+    !!p,
+  ];
+}
+function posisi(box, t, i, n) {
+  if (!box.querySelector('.posg')) box.insertAdjacentHTML('beforeend', POS);
+  [t] = TLT.f([t]); // KA penumpang yang terlambat: letaknya sama dengan di Mode Perjalanan
+  garis(box.querySelector('.posg'), t, sebelum(t, i), i, n);
+  const [letak, p] = letakKa(t, i, n);
+  const teks = letak + (t.tl ? `, terlambat ${dm(t.tl)}` : '');
   const e = box.querySelector('.posk');
   if (e.firstChild.textContent != teks) e.firstChild.textContent = teks;
   e.lastChild.hidden = !p; // stasiun awal dan waktu berangkat adalah jadwal, bukan perkiraan
@@ -222,7 +234,16 @@ function hidup() {
   if (document.hidden) return;
   const n = tpNow();
   // Per Stasiun: baris yang dibuka
-  if (!$('vs').hidden)
+  if (!$('vs').hidden) {
+    const L = TLT.f(nowTrips());
+    for (const t of L.filter((x) => x.tl)) {
+      const e = $('pbd').querySelector(`.fbr[data-no="${CSS.escape(t.no)}"] .fr2`);
+      if (e && !e.querySelector('.tlt'))
+        e.insertAdjacentHTML(
+          'beforeend',
+          `<span class="tbt tlt"><span class="kb lo">Terlambat ${dm(t.tl)}, isian Anda</span></span>`,
+        );
+    }
     for (const e of $('pbd').querySelectorAll('details[open]:not(.pgi)')) {
       const t = nowTrips().find((x) => x.no == e.dataset.no);
       const i = t ? t.st.findIndex((z) => z[0] == PS.dataset.c && z[1] != null) : -1;
@@ -231,6 +252,7 @@ function hidup() {
         e.firstElementChild.insertAdjacentHTML('afterend', '<div class="pbk"></div>');
       posisi(e.querySelector('.pbk'), t, i, n);
     }
+  }
   if ($('vc').hidden) return;
   let box = $('aw').querySelector('.r');
   let legs = box && awTop();
@@ -302,11 +324,12 @@ function sisaKa(no, s, nx, n) {
   const [a, b] = LS.get('last', null) ? [ca(), cb()] : [];
   const [c, m] = (i(a) >= 0 && i(a) < i(b) && (ke(a) || ke(b))) || nx;
   const w = Math.ceil(m - n);
+  const [{ tl }] = TLT.f([{ no, st: [] }]);
   // Angkanya bergulir saat menit berganti, seperti di kartu KA Berikutnya
   if (MSIS[0] != no + c || w > MSIS[1]) MSIS = [no + c, w, ''];
   else if (w < MSIS[1]) MSIS = [no + c, w, dm(MSIS[1])];
   const kini = MSIS[2] ? `<span class="gl" data-l="${MSIS[2]}">${dm(w)}</span>` : dm(w);
-  return `<b class="mis">Tiba di ${esc(N[c])} <span>${w > 0 ? `${kini} lagi` : 'sekarang'}</span></b>`;
+  return `<b class="mis">Tiba di ${esc(N[c])} <span>${w > 0 ? `${kini} lagi` : 'sekarang'}</span></b>${tl ? `Terlambat ${dm(tl)}, menurut isian Anda.<br>` : ''}`;
 }
 
 // ---- Catatan perjalanan: diisi Mode Perjalanan setiap kali tiba ----

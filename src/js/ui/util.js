@@ -58,6 +58,8 @@ const isToday = () => !VDATE && DAY == dayType();
 const evDate = () => (DAY == autoDay() ? viewDate() : '');
 // Papan keberangkatan dan peta selalu tentang saat ini, walau pencarian memakai tanggal atau jenis hari lain.
 const nowTrips = () => (isToday() ? TK : forDay(T, dayType(), opDate()));
+// Mode Perjalanan mengisi f: KA penumpang digeser sebesar keterlambatan yang ia isi, untuk Peta dan Per Stasiun.
+const TLT = { f: (l) => l };
 let TK = forDay(T, DAY, evDate());
 let TCK = forDay(TC, DAY, evDate());
 // Lin bertiket khusus (KA Bandara) hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu;

@@ -51,7 +51,8 @@ function walk(legs, late = []) {
     } else assert.ok(now[0] > prev[0]);
     if (s.f == 'ikut' || s.f == 'siap') {
       assert.ok(s.left >= 1 && s.next[1] + (late[s.k] || 0) > n);
-      if (s.f == 'siap') assert.ok(s.left == 1 && s.arr - n <= 3);
+      if (s.f == 'siap') assert.ok(s.left <= 2 && s.arr - n <= 3);
+      else assert.ok(s.left > 2 || s.arr - n > 3, 'terlambat diminta bersiap turun');
     }
     if (seen[seen.length - 1] != s.f + s.k) seen.push(s.f + s.k);
     prev = now;
@@ -100,6 +101,40 @@ test('terlambat: sambungan yang tidak terkejar diketahui sebelum tiba, lalu menj
   assert.equal(tripState(j.legs, [gap], n).miss, true);
   assert.equal(tripState(j.legs, [gap], p.t.st[p.j][1] + gap).f, 'lepas');
   assert.equal(tripState(j.legs, [gap, 5], n).miss, false, 'KA sambungan ikut terlambat');
+});
+
+test('menit keberangkatan: masih "naik", sama dengan "Sekarang" di menu lain', () => {
+  const [l] = journeys(net, 'BKS', 'BOO', 420, 480)[0].legs;
+  const dep = l.t.st[l.i][1];
+  assert.equal(tripState([l], [], dep + 0.9).f, 'naik');
+  assert.equal(tripState([l], [], dep + 1).f, 'ikut');
+  assert.equal(tripState([l], [5], dep + 5.9).f, 'naik');
+});
+
+test('sela: menit untuk pindah KA menyusut bersama keterlambatan', () => {
+  const j = journeys(net, 'BKS', 'BOO', 420, 480).find((x) => x.legs.length == 2);
+  const [p, q] = j.legs;
+  const gap = q.t.st[q.i][1] - p.t.st[p.j][1];
+  const n = p.t.st[p.i][1] + 1;
+  assert.ok(gap >= PINDAH);
+  assert.equal(tripState(j.legs, [], n).sela, gap);
+  assert.equal(tripState(j.legs, [gap - 1], n).sela, 1);
+  assert.equal(tripState([p], [], n).sela, undefined);
+});
+
+test('bersiap turun: dimulai satu stasiun lebih awal bila ruas terakhirnya 1-2 menit', () => {
+  let awal = 0;
+  for (const t of K)
+    for (let j = 2; j < t.st.length; j++) {
+      const s = t.st.filter((x, k) => k <= j && x[1] != null);
+      if (t.legs || s.length < 3 || t.st[j][1] == null || t.st[0][1] == null) continue;
+      const arr = s.at(-1)[1];
+      const x = tripState([{ t, i: 0, j }], [], arr - 3);
+      if (arr - s.at(-2)[1] > 2 || arr - s.at(-3)[1] < 3 || arr - 3 < s[0][1] + 1) continue;
+      assert.ok(x.f == 'siap' && x.left == 2, `KA ${t.no}`);
+      awal++;
+    }
+  assert.ok(awal > 50, String(awal));
 });
 
 test('cadangan: selalu KA sesudahnya, dan yang tibanya paling awal', () => {

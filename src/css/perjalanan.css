@@ -106,6 +106,48 @@ main:has(#vj:not([hidden])) #jb {
 .jp.tiba {
   background: var(--ok);
 }
+/* Pesan singkat dengan Urungkan, tepat di atas menu */
+#ju {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--mnh) + 10px);
+  left: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: fit-content;
+  max-width: min(460px, 100% - 24px);
+  margin: auto;
+  padding: 4px 6px 4px 14px;
+  border-radius: var(--r-m);
+  background: var(--tx);
+  color: var(--on);
+  font-size: var(--f-md);
+}
+/* Tetap ada walau kosong, supaya isinya dibacakan pembaca layar */
+#ju:empty {
+  padding: 0;
+}
+#ju > * {
+  animation: muncul var(--g-cepat);
+}
+#ju span {
+  padding: 8px 8px 8px 0;
+}
+#ju button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--on);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
 .jg {
   display: grid;
   gap: 8px;
@@ -302,13 +344,80 @@ main:has(#vj:not([hidden])) #jb {
   margin-top: 6px;
 }
 /* Di Mode Perjalanan: dari stasiun naik sampai stasiun turun, di atas putih supaya warna linnya terbaca */
-.jp .posg {
-  box-sizing: content-box;
+#jo {
   margin-top: 10px;
-  border: solid var(--card);
-  border-width: 6px 10px;
+  padding: 8px 10px;
   border-radius: var(--r-m);
   background: var(--card);
+  color: var(--tx);
+}
+#jo[hidden],
+#jf[hidden],
+#jf:empty,
+#jy:empty {
+  display: none;
+}
+#jo .posg {
+  margin-top: 0;
+}
+#jo .lalu {
+  background: var(--lc);
+}
+#jz {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: var(--f-xs);
+  line-height: var(--l-sedang);
+}
+#jz b {
+  text-align: right;
+}
+.jp #jf {
+  display: block;
+  margin-top: 10px;
+  font-size: var(--f-md);
+  line-height: var(--l-sedang);
+}
+#jy {
+  flex: 1 1 100%;
+  margin-right: 6px;
+  padding-bottom: 6px;
+}
+#jy > * {
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  margin: 0;
+  font-size: var(--f-md);
+}
+#jy select {
+  appearance: none;
+  padding: 0 12px;
+  border: 1px solid var(--bd);
+  border-radius: var(--r-m);
+  background: var(--card);
+  color: var(--tx);
+  font-family: inherit;
+}
+details.jg {
+  display: block;
+  padding-block: 0;
+}
+details.jg summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--hl);
+  cursor: pointer;
+}
+details.jg[open] {
+  padding-bottom: 12px;
+}
+details.jg button {
+  margin-top: 8px;
 }
 .posg[hidden] {
   display: none;

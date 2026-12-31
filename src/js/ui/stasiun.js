@@ -57,11 +57,12 @@ const stt = (x) => x.replace(/^(\d+ jam.*)( lagi)$/, '$1<span class="sr">$2</spa
 const SOPEN = new Set(); // nomor KA yang sedang dibuka
 function stopsAfter(no, lanjut) {
   const o = PS.dataset.c;
-  const t = T.find((x) => x.no == no);
+  const L = TLT.f(T);
+  const t = L.find((x) => x.no == no);
   const i = t ? t.st.findIndex((z) => z[0] == o && z[1] != null) : -1;
   if (i < 0) return '';
   // KA yang berganti nomor (Full Racket): perhentiannya diteruskan sampai tujuan akhirnya.
-  const b = T.find((x) => x.no == lanjut);
+  const b = L.find((x) => x.no == lanjut);
   const st = [...t.st.slice(i), ...(b ? b.st.slice(1) : [])];
   const ganti = b ? t.st.length - 1 - i : -1;
   const li = st.map(([c, m], n) => {
@@ -150,7 +151,7 @@ function brd() {
   if ($('vs').hidden || PM != 'B') return;
   const n0 = nowMin();
   const nf = opMin(n0) + nowF() - n0;
-  const G = boardRows(PS.dataset.c, nf, nowTrips());
+  const G = boardRows(PS.dataset.c, nf, TLT.f(nowTrips()));
   if (!bx._sig) {
     const z = searah(G);
     const awal = (g) => g.rows[0]?.m ?? 1e4;

@@ -10,7 +10,7 @@ const code = (l, k) => l.t.st[k][0];
 const time = (l, k) => l.t.st[k][1];
 // KA dengan semua waktunya digeser d menit (keterlambatan), untuk daftar stasiunnya
 const shift = (t, d) =>
-  d ? { ...t, st: t.st.map(([c, m, ...x]) => [c, m == null ? m : m + d, ...x]) } : t;
+  d ? { ...t, tl: d, st: t.st.map(([c, m, ...x]) => [c, m == null ? m : m + d, ...x]) } : t;
 const today = () => [T, TC].flatMap((x) => forDay(x, dayType(), opDate()));
 const goal = () => {
   const l = trip.legs[trip.legs.length - 1];
@@ -23,10 +23,10 @@ $('vh').insertAdjacentHTML(
   `<section id="vj" hidden aria-label="Mode Perjalanan">
 <h2 class="vt" id="jh" tabindex="-1"></h2>
 <div id="jx">
-<div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p><span class="posg" id="jg" aria-hidden="true"></span></div>
+<div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p><div id="jo"><span class="posg" id="jg" aria-hidden="true"></span><span id="jz"></span></div><p id="jf"></p></div>
 <div id="jw"></div>
-<div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span id="jq"></span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button></div>
-<div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button></div>
+<div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span id="jq"></span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button><div id="jy"></div></div>
+<div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button><button class="ghost" id="jr" type="button">Terlewat atau Salah KA?</button></div>
 <div class="r jr" id="jd"></div>
 <p class="n">Perkiraan menurut jadwal, bukan GPS. Biarkan aplikasi terbuka dan tetap perhatikan pengumuman di kereta dan stasiun.</p>
 </div>
@@ -34,7 +34,10 @@ $('vh').insertAdjacentHTML(
 </section>`,
 );
 // Terlihat di semua menu, kecuali saat halamannya sendiri terbuka (css/perjalanan.css)
-$('mn').insertAdjacentHTML('afterend', '<button id="jb" type="button" hidden></button>');
+$('mn').insertAdjacentHTML(
+  'afterend',
+  '<button id="jb" type="button" hidden></button><div id="ju" role="status"></div>',
+);
 VW.push('vj');
 viewEnd('vj');
 // Digambar lagi sesudah tampil: penanda posisi KA butuh letak daftar stasiunnya.
@@ -45,9 +48,30 @@ const tampil = (...x) => {
 $('jb').onclick = () => tampil();
 $('jc').onclick = () => showV('vc');
 $('je').onclick = () => {
+  const lama = potret();
+  const layar = wantLock;
+  const selesai = tripState(trip.legs, trip.late, tpNow()).f == 'tiba';
   stop();
   showV('vc');
+  if (selesai) return;
+  pesan('Perjalanan diakhiri.', () => {
+    pulih(lama);
+    if (layar) $('jk').click();
+    tampil();
+  });
 };
+// Penumpang turun lebih awal, terlewat stasiun, atau salah KA: rute baru dari stasiun tempat ia berada
+$('jr').onclick = () =>
+  openPicker('Stasiun Anda Sekarang', '', goal(), (c) => {
+    if (!trip) return;
+    const b = goal();
+    const j = backup(bestJourney, jaring(c, b), c, b, Math.ceil(tpNow()) + PINDAH);
+    if (!j) return pesan(`Tidak ada KA lagi dari ${N[c]} ke ${N[b]} hari ini.`);
+    const lama = potret();
+    trip = { d: trip.d, legs: j.legs, late: [] };
+    segar();
+    pesan(`Rute baru dari ${N[c]}.`, () => pulih(lama));
+  });
 $('jk').hidden = !navigator.wakeLock;
 $('jk').onclick = () => {
   wantLock = !wantLock;
@@ -66,6 +90,41 @@ async function awake() {
   }
 }
 
+// ---- Satu baris pesan di atas menu, dengan Urungkan selama 6 detik ----
+let habisPesan = 0;
+function pesan(teks, batal) {
+  const e = $('ju');
+  const tutup = () => {
+    // Tombolnya sedang dipilih dengan papan ketik: jangan hilang dari bawah jari
+    if (e.contains(document.activeElement)) return (habisPesan = setTimeout(tutup, 2000));
+    e.innerHTML = '';
+  };
+  clearTimeout(habisPesan);
+  e.innerHTML = teks
+    ? `<span>${esc(teks)}</span>${batal ? '<button type="button">Urungkan</button>' : ''}`
+    : '';
+  if (!teks) return;
+  habisPesan = setTimeout(tutup, 6000);
+  if (batal)
+    e.lastChild.onclick = () => {
+      pesan();
+      batal();
+      $('jh').focus({ preventScroll: true });
+    };
+}
+const potret = () => ({ ...trip, legs: [...trip.legs], late: [...trip.late] });
+// Rutenya baru saja diganti: jaringan pencarian dan tahapnya dihitung lagi
+function segar() {
+  nets = null;
+  was = '';
+  save();
+  draw();
+}
+function pulih(lama) {
+  trip = lama;
+  segar();
+}
+
 // ---- Data ----
 const save = () =>
   LS.set(
@@ -75,6 +134,7 @@ const save = () =>
       m: trip.legs.reduce((x, l) => x + time(l, l.j) - time(l, l.i), 0),
       d: trip.d,
       late: trip.late,
+      tahan: trip.tahan,
       legs: trip.legs.map((l) => [l.t.no, l.i, l.j, code(l, l.i), code(l, l.j)]),
     },
   );
@@ -94,7 +154,9 @@ function load() {
       if (code(l, i) != a || code(l, j) != b || !(time(l, i) < time(l, j))) throw 0;
       return l;
     });
-    return legs.length ? { ok: s.ok, d: s.d, legs, late: s.late.map((x) => +x || 0) } : null;
+    return legs.length
+      ? { ok: s.ok, d: s.d, legs, late: s.late.map((x) => +x || 0), tahan: s.tahan }
+      : null;
   } catch (e) {
     return null;
   }
@@ -110,20 +172,15 @@ function stop() {
 }
 function start(legs) {
   trip = { d: opDate(), legs, late: [] };
-  nets = null;
-  was = '';
-  save();
-  draw();
+  pesan();
+  segar();
   tampil();
 }
-const mine = () => {
-  if (!nets) {
-    const [a, b] = [code(trip.legs[0], trip.legs[0].i), goal()];
-    const ts = today().filter(useful(a, b));
-    nets = [network(ts, detour(a, b)), network(ts)];
-  }
-  return nets;
+const jaring = (a, b) => {
+  const ts = today().filter(useful(a, b));
+  return [network(ts, detour(a, b)), network(ts)];
 };
+const mine = () => (nets ||= jaring(code(trip.legs[0], trip.legs[0].i), goal()));
 
 // "KA 1203 pukul 07.50, tiba 08.22 (pindah di Citayam)"
 const say = (j) => {
@@ -137,8 +194,24 @@ const put = (id, h) => {
   if ($(id)._h !== h) $(id).innerHTML = $(id)._h = h;
 };
 let sub = null; // KA pengganti yang sedang ditawarkan
+// KA penumpang dengan keterlambatannya, untuk Peta dan Per Stasiun. KA gabungan: kedua nomornya.
+TLT.f = (daftarKa) => {
+  const geserKa = new Map();
+  trip?.late.forEach((d, k) => {
+    const t = d && trip.legs[k]?.t;
+    if (t) for (const x of t.legs || [t]) geserKa.set(x.no, d);
+  });
+  return geserKa.size ? daftarKa.map((t) => shift(t, geserKa.get(t.no))) : daftarKa;
+};
 function draw() {
   const n = tpNow();
+  // "KA Belum Datang": keterlambatannya bertambah sendiri sampai penumpang naik
+  if (trip?.tahan != null) {
+    const x = trip.legs[trip.tahan];
+    const m = Math.min(90, Math.floor(n - time(x, x.i)));
+    if (m > (trip.late[trip.tahan] || 0)) trip.late[trip.tahan] = m;
+    if (m == 90) trip.tahan = null;
+  }
   if (trip && !trip.ok && tripState(trip.legs, trip.late, n).f == 'tiba') {
     trip.ok = 1;
     save();
@@ -164,6 +237,8 @@ function draw() {
     const kini = w > 0 ? dm(w) : '';
     if (draw.f != s.f + s.k) [draw.f, draw.w, draw.l] = [s.f + s.k, kini, ''];
     else if (draw.w != kini) [draw.l, draw.w] = [draw.w, kini];
+    if (trip.tahan == s.k)
+      return `<b class="jsw">${late[s.k] ? `Terlambat ${dm(late[s.k])}` : 'Sekarang'}</b>`;
     return `<b class="jsw">${kini ? `${draw.l ? `<span class="gl" data-l="${draw.l}">${kini}</span>` : kini} lagi` : 'Sekarang'}</b>`;
   };
   const off = at(code(l, l.j));
@@ -171,7 +246,7 @@ function draw() {
     `${ico(x.t.line, 'sm')}<span>${esc(LINES[x.t.line].name)} · tujuan ${esc(signDst(x.t))}</span>`;
   let t, d;
   if (s.f == 'naik') {
-    t = `${s.k ? 'Pindah' : 'Naik'} ke KA ${esc(l.t.no)} di ${at(code(l, l.i))}`;
+    t = `${trip.tahan == s.k ? 'Menunggu' : s.k ? 'Pindah ke' : 'Naik ke'} KA ${esc(l.t.no)} di ${at(code(l, l.i))}`;
     d = `${wait(s.dep)}<span class="br">Berangkat pukul <b>${fm(s.dep)}</b></span>${kaOf(l)}`;
   } else if (s.f == 'tiba') {
     t = `Anda sudah tiba di ${off}`;
@@ -180,25 +255,48 @@ function draw() {
     t = `KA ${esc(nx.t.no)} sudah berangkat`;
     d = `<span>KA itu berangkat dari ${off} sebelum Anda tiba.</span>`;
   } else {
-    const go = nx ? ` Lalu pindah ke ${esc(LINES[nx.t.line].name)}.` : '';
     t =
       s.f == 'siap'
-        ? `Bersiap turun di ${off}`
+        ? `Bersiap turun di ${off}${s.left > 1 ? `, sesudah ${at(s.next[0])}` : ''}`
         : `Turun di ${off}, ${s.left > 1 ? s.left + ' stasiun lagi' : 'stasiun berikutnya'}`;
-    d =
-      `${wait(s.arr)}<span class="br">Tiba di ${off} pukul <b>${fm(s.arr)}</b>.${go}</span>` +
-      (s.left > 1
-        ? `<span class="br">Berikutnya <b>${at(s.next[0])}</b> pukul ${fm(s.next[1] + (late[s.k] || 0))}</span>`
-        : '');
+    d = `${wait(s.arr)}<span class="br">Tiba pukul <b>${fm(s.arr)}</b></span>`;
   }
   $('jp').className = 'jp ' + s.f;
   put('jt', t);
   put('js', d);
-  $('jg').hidden = s.f == 'tiba' || s.f == 'lepas';
-  if (!$('jg').hidden) {
+  $('jo').hidden = $('jf').hidden = s.f == 'tiba' || s.f == 'lepas';
+  // Langkah sesudah ini, dan waktu sampai di tujuan akhir
+  const z = legs[legs.length - 1];
+  const sampai2 = `sampai di <b>${at(goal())}</b> pukul <b>${fm(time(z, z.j) + (late[legs.length - 1] || 0))}</b>`;
+  const sempit = s.sela > 0 && s.sela < PINDAH;
+  const kilat = `<b>waktu pindah hanya ${dm(s.sela)}</b>, `;
+  put(
+    'jf',
+    s.miss
+      ? `Sambungan ke KA ${esc(nx.t.no)} di ${off} tidak terkejar`
+      : s.f == 'naik'
+        ? nx
+          ? `Turun di <b>${off}</b> pukul ${fm(s.arr)}, ${sempit ? kilat : ''}${sampai2}`
+          : `S${sampai2.slice(1)}`
+        : nx
+          ? `Lalu pindah ke <b>KA ${esc(nx.t.no)}</b> pukul ${fm(time(nx, nx.i) + (late[s.k + 1] || 0))}, ${sempit ? kilat : ''}${sampai2}`
+          : '',
+  );
+  if (!$('jo').hidden) {
     const ka = shift(l.t, late[s.k]);
     if (s.f == 'naik') garis($('jg'), ka, sebelum(ka, l.i), l.i, n);
     else garis($('jg'), ka, l.i, l.j, n);
+    if (trip.tahan == s.k) $('jg').lastChild.style.setProperty('--v', -0.5); // keretanya belum terlihat
+    const [teks, kira] =
+      trip.tahan == s.k
+        ? ['Belum datang, menurut Anda']
+        : s.f == 'naik'
+          ? letakKa(ka, l.i, n)
+          : [posisiKa(ka, n), posisiKa(ka, n)];
+    put(
+      'jz',
+      `<span>${esc(teks)}${kira ? ' <small>· perkiraan</small>' : ''}</span><b>${s.f == 'naik' ? at(code(l, l.i)) : off}</b>`,
+    );
   }
   // Di menu lain: sisa waktu sampai langkah berikutnya, dan garis kemajuan seluruh perjalanan
   const sisa =
@@ -215,7 +313,7 @@ function draw() {
 
   // KA pengganti: sambungan yang tidak terkejar, atau KA yang sedang ditunggu (atau baru saja berangkat).
   const fresh = s.f == 'naik' || (s.next && s.next === firstOf(l));
-  const m = s.miss ? s.k + 1 : fresh ? s.k : -1;
+  const m = s.miss || (sempit && !fresh) ? s.k + 1 : fresh ? s.k : -1;
   let w = '';
   sub = null;
   if (m >= 0) {
@@ -224,23 +322,61 @@ function draw() {
       time(x, x.i) + 1,
       Math.ceil(s.miss && s.f != 'lepas' ? s.arr + PINDAH : n),
     );
-    const key = [m, x.t.no, from].join();
-    if (key != draw.key)
-      [draw.key, draw.j] = [key, backup(bestJourney, mine(), code(x, x.i), goal(), from)];
-    const j = draw.j;
+    const key = [m, x.t.no, from, s.dep].join();
+    if (key != draw.key) {
+      const cari = (t0) => backup(bestJourney, mine(), code(x, x.i), goal(), t0);
+      draw.key = key;
+      draw.j = cari(from);
+      // KA yang ditunggu terlambat, dan KA lain berangkat lebih dahulu. Bila tibanya tidak lebih awal, carikan yang sesudahnya.
+      draw.awal = m == s.k && draw.j?.dep < s.dep;
+      if (draw.awal && draw.j.arr > time(z, z.j) + (late[legs.length - 1] || 0)) {
+        draw.awal = false;
+        draw.j = cari(Math.floor(s.dep) + 1);
+      }
+    }
+    const { j, awal } = draw;
     if (j) sub = { m, legs: j.legs };
-    const why = s.miss
-      ? s.f == 'lepas'
+    const why = !s.miss
+      ? m > s.k
+        ? `Jika tertinggal KA ${esc(x.t.no)}, penggantinya`
+        : awal
+          ? 'Ada KA yang lebih awal:'
+          : 'Tertinggal KA ini?'
+      : s.f == 'lepas'
         ? 'Penggantinya'
-        : `Karena terlambat, KA ${esc(x.t.no)} pukul ${fm(time(x, x.i))} di ${off} tidak terkejar. Penggantinya`
-      : 'Tertinggal KA ini?';
-    w = `<div class="jg${m > s.k ? ' warn' : ''}"><span>${why} ${j ? say(j) : none}.</span>${j ? `<button class="ghost" type="button">Ganti ke KA ${esc(j.legs[0].t.no)}</button>` : ''}</div>`;
+        : `Karena terlambat, KA ${esc(x.t.no)} pukul ${fm(time(x, x.i))} di ${off} tidak terkejar. Penggantinya`;
+    const lipat = s.f == 'naik' && !s.miss && !awal;
+    const ganti = `<span>${lipat ? 'Naik' : why} ${j ? say(j) : none}.</span>${j && (s.miss || m == s.k) ? `<button class="ghost" type="button">Ganti ke KA ${esc(j.legs[0].t.no)}</button>` : ''}`;
+    // Belum berangkat: belum ada yang tertinggal, jadi cukup satu baris
+    w = !lipat
+      ? `<div class="jg${m > s.k ? ' warn' : ''}">${ganti}</div>`
+      : j
+        ? `<details class="jg"><summary>Tertinggal KA ini?</summary>${ganti}</details>`
+        : `<div class="jg warn"><span><b>KA terakhir</b> ke ${at(goal())} hari ini.</span></div>`;
   }
   put('jw', w);
+  // Menyamakan aplikasi dengan keadaan sebenarnya, tanpa menghitung menit
+  put(
+    'jy',
+    trip.tahan == s.k
+      ? '<button type="button" class="ghost" data-y="naik">Saya Sudah Naik</button>'
+      : (s.f == 'naik' && n >= s.dep) || (s.next && fresh)
+        ? '<button type="button" class="ghost" data-y="tahan">KA Belum Datang</button>'
+        : s.next
+          ? `<select aria-label="Samakan dengan stasiun sekarang"><option value="">Samakan: KA sekarang di …</option>${l.t.st
+              .map((x, q) =>
+                q > l.i && q < l.j && x[1] != null
+                  ? `<option value="${q}">${at(x[0])}</option>`
+                  : '',
+              )
+              .join('')}</select>`
+          : '',
+  );
 
   // Keterlambatan berlaku untuk KA yang ditunggu atau dinaiki; terlihat juga pada penanda posisi. Sesudah waktu
   // tiba pun masih bisa diisi, karena KA yang terlambat belum tentu sudah sampai.
   $('jl').hidden = s.f == 'lepas';
+  $('jr').hidden = !s.k && s.f == 'naik'; // belum naik: cukup cari jadwal lagi
   $('jq').textContent = s.f == 'tiba' ? 'Belum sampai? KA terlambat' : 'KA terlambat?';
   const dl = late[s.k] || 0;
   $('jn').textContent = dl ? `${dl} menit` : 'Tepat waktu';
@@ -258,21 +394,43 @@ function draw() {
   );
   const ol = $('jd').querySelector('ol');
   unfold(ol);
-  if (!$('vj').hidden) tpOne(ol, n);
+  // Belum berangkat menurut kartu utama: daftarnya juga belum menganggap KA di jalan
+  if (!$('vj').hidden)
+    tpOne(ol, trip.tahan == s.k ? -1 : s.f == 'naik' ? Math.min(n, s.dep - 0.01) : n);
 }
 const firstOf = (l) => ahead(l, time(l, l.i))[0];
 $('jw').onclick = (e) => {
   if (!e.target.closest('button') || !sub) return;
+  const lama = potret();
+  trip.tahan = null;
   trip.legs = [...trip.legs.slice(0, sub.m), ...sub.legs];
   trip.late.length = Math.min(trip.late.length, sub.m);
+  const no = sub.legs[0].t.no;
   save();
   draw();
+  pesan(`KA diganti ke KA ${no}.`, () => pulih(lama));
   $('jh').focus({ preventScroll: true });
+};
+$('jl').onchange = (e) => {
+  const n = tpNow();
+  const { k } = tripState(trip.legs, trip.late, n);
+  trip.late[k] = Math.min(90, Math.max(0, Math.floor(n - trip.legs[k].t.st[+e.target.value][1])));
+  $('jy')._h = '';
+  save();
+  draw();
 };
 $('jl').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const n = tpNow();
+  if (b.dataset.y) {
+    const { k } = tripState(trip.legs, trip.late, n);
+    const m = Math.floor(n - time(trip.legs[k], trip.legs[k].i));
+    trip.late[k] = Math.max(0, b.dataset.y == 'naik' ? m - 1 : m);
+    trip.tahan = b.dataset.y == 'naik' ? null : k;
+    save();
+    return draw();
+  }
   const { k, f, arr } = tripState(trip.legs, trip.late, n);
   // Sudah lewat waktu tiba: satu ketukan + langsung menyusul waktu sekarang, dan panduannya berlanjut.
   const susul = f == 'tiba' && b.dataset.n > 0 ? Math.floor(n - arr) : 0;

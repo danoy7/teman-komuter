@@ -704,12 +704,12 @@ input::-webkit-date-and-time-value {
 .bts p + p {
   margin-top: 8px;
 }
-.gl {
+div.gl {
   margin: 0 2px;
   font-size: var(--f-md);
   color: var(--mu);
 }
-.gl dl {
+div.gl dl {
   margin: 0;
 }
 .gl dt {

@@ -194,7 +194,7 @@
   content: attr(data-l);
   position: absolute;
   inset: 0;
-  color: var(--tx);
+  color: inherit;
   opacity: 0;
   white-space: nowrap;
   transform: translateY(-80%);
