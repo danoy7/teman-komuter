@@ -407,13 +407,13 @@ function followPan(x, y, part) {
 }
 
 async function mapUpd() {
-  if ($('vp').hidden) return;
+  if (petaMati()) return;
   try {
     await mapReady();
   } catch (e) {
     return; // pesan dan tombol coba lagi sudah tampil
   }
-  if ($('vp').hidden) return;
+  if (petaMati()) return;
   MAP.invalidateSize({ animate: false });
   const n0 = nowF();
   const n = opMin(Math.floor(n0)) + (n0 % 1);
@@ -471,6 +471,7 @@ async function mapUpd() {
       ? `${P.length} KA berjalan${which}`
       : `Tidak ada KA berjalan${which}. KA berikutnya pukul ${fm(nextStart(n))}`);
   if ($('mpc').textContent != sum) $('mpc').textContent = sum;
+  $('ptc').textContent = P.length ? `${P.length} KA berjalan · perkiraan` : 'Tidak ada KA berjalan';
   if (MSEL) mapInfo(MSEL, P);
 }
 
@@ -522,3 +523,64 @@ function mapInfo(no, P) {
   };
 }
 setInterval(() => MAP && !document.hidden && mapUpd(), 1000);
+
+// ===== Peta di atas formulir (ponsel tegak) =====
+// Peta yang sama dengan menu Peta dipinjam ke atas formulir sampai jadwal dicari, dan lagi saat formulirnya dibuka. Formulir menutupinya saat halaman
+// digulir. Tidak tampil untuk pengguna baru dan pemilik rute favorit (kartunya didahulukan), di layar pendek, saat
+// luring, dan dalam mode hemat data.
+const RUANG = matchMedia('(min-height: 600px) and (orientation: portrait)');
+const PTA = {
+  boleh: navigator.onLine && !navigator.connection?.saveData,
+  siap: false, // formulir dan jadwal dahulu, baru peta
+  ubah: false, // formulir dibuka lagi sesudah mencari
+  di: false, // peta sedang dipinjam
+  pusat: '', // stasiun asal yang ditampilkan
+};
+function petaAtas() {
+  const ada =
+    PTA.boleh &&
+    RUANG.matches &&
+    !WIDE.matches &&
+    (!LZ || PTA.ubah) &&
+    !FAV.length &&
+    LS.get('last', null);
+  $('pta').hidden = !ada;
+  $('lbr').classList.toggle('lbr', !!ada);
+  const di = !!ada && PTA.siap && VIEW == 'vc';
+  if (di != PTA.di) {
+    PTA.di = di;
+    PTA.pusat = '';
+    $('ptx').inert = di; // hanya untuk dilihat
+    (di ? $('ptx') : document.querySelector('.mpx')).prepend($('mpbox'));
+  }
+  if (!di || PTA.pusat == ca()) return;
+  PTA.pusat = ca();
+  mapReady().then(
+    () => {
+      if (!PTA.di) return;
+      MSEL = MFOL = null;
+      $('mpi').innerHTML = MINF = '';
+      MAP.invalidateSize({ animate: false });
+      MAP.setView(MGEO.stations[PTA.pusat], 12, { animate: false });
+      mapUpd();
+    },
+    () => {
+      PTA.boleh = false;
+      petaAtas();
+    },
+  );
+}
+// Peta tidak digambar selama tidak terlihat: menunya tertutup, dan yang di atas formulir sudah tertutup formulir.
+const petaMati = () =>
+  $('vp').hidden && !(PTA.di && scroller().scrollTop < $('lbr').offsetTop - 24);
+RUANG.addEventListener('change', petaAtas);
+setTimeout(() => {
+  PTA.siap = true;
+  petaAtas();
+}, 500);
+$('ptb').onclick = () => showV('vp');
+$('ptn').onclick = () =>
+  scroller().scrollTo({
+    top: scroller().scrollTop > 40 ? 0 : $('lbr').offsetTop,
+    behavior: CALM.matches ? 'auto' : 'smooth',
+  });

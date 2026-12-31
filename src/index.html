@@ -94,84 +94,98 @@
 
       <section id="vc" aria-label="Cari jadwal">
         <h2 class="sr">Cari Jadwal</h2>
-        <div id="nban"></div>
-        <div class="favs" id="favs" hidden>
-          <b>Rute Favorit <small>berangkat dari sekarang</small></b>
-          <ul id="favl"></ul>
-        </div>
-        <div class="fsr" id="fsr" hidden>
-          <button class="fsm" id="fsm" type="button">
-            <span id="fsmt"></span><span class="fsme">Ubah</span>
+        <div class="pta" id="pta" hidden>
+          <div id="ptx"></div>
+          <button id="ptb" type="button">
+            <b id="ptc">Memuat peta…</b><span>Buka Peta ›</span>
           </button>
-          <button class="star" id="fav" type="button" aria-label="Rute favorit">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
-            </svg>
-          </button>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+            >© OpenStreetMap</a
+          >
         </div>
-        <div id="form">
-          <div class="f route">
-            <button class="sel" id="a" type="button">
-              <small>Asal</small><b></b><span class="ics"></span>
+        <div id="lbr">
+          <button id="ptn" type="button" aria-label="Perluas formulir"></button>
+          <div id="nban"></div>
+          <div class="favs" id="favs" hidden>
+            <b>Rute Favorit <small>berangkat dari sekarang</small></b>
+            <ul id="favl"></ul>
+          </div>
+          <div class="fsr" id="fsr" hidden>
+            <button class="fsm" id="fsm" type="button">
+              <span id="fsmt"></span><span class="fsme">Ubah</span>
             </button>
-            <button class="sw" id="sw" type="button" aria-label="Tukar asal dan tujuan">
-              <span>⇄</span>
-            </button>
-            <button class="sel" id="b" type="button">
-              <small>Tujuan</small><b></b><span class="ics"></span>
+            <button class="star" id="fav" type="button" aria-label="Rute favorit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"
+                />
+              </svg>
             </button>
           </div>
-          <div class="f tm" id="tm">
-            <details class="ard" id="tmf">
-              <summary><span id="tml">Waktu</span> <small id="tmr"></small></summary>
-              <div class="tmi">
-                <div class="seg" id="tmk" role="group" aria-labelledby="tml">
-                  <button class="on" data-k="n" type="button">Sekarang</button
-                  ><button data-k="d" type="button">Pilih Waktu</button
-                  ><button data-k="a" type="button">Tiba Sebelum</button>
-                </div>
-                <div class="tmd" id="tmd" hidden>
-                  <label>Mulai Pukul<input id="t1" type="time" value="06:00" /></label>
-                  <label>Sampai Pukul<input id="t2" type="time" value="07:00" /></label>
-                </div>
-                <label id="tma" hidden
-                  >Harus Tiba Paling Lambat Pukul<input id="t3" type="time"
-                /></label>
-                <details class="arr ard" id="dyd">
-                  <summary>Tanggal <small id="dyl"></small></summary>
-                  <div class="seg sm" id="dts" role="group" aria-label="Tanggal perjalanan">
-                    <button class="on" data-t="h" type="button">Hari Ini</button
-                    ><button data-t="b" type="button">Besok</button
-                    ><button data-t="l" type="button">Tanggal Lain</button>
+          <div id="form">
+            <div class="f route">
+              <button class="sel" id="a" type="button">
+                <small>Asal</small><b></b><span class="ics"></span>
+              </button>
+              <button class="sw" id="sw" type="button" aria-label="Tukar asal dan tujuan">
+                <span>⇄</span>
+              </button>
+              <button class="sel" id="b" type="button">
+                <small>Tujuan</small><b></b><span class="ics"></span>
+              </button>
+            </div>
+            <div class="f tm" id="tm">
+              <details class="ard" id="tmf">
+                <summary><span id="tml">Waktu</span> <small id="tmr"></small></summary>
+                <div class="tmi">
+                  <div class="seg" id="tmk" role="group" aria-labelledby="tml">
+                    <button class="on" data-k="n" type="button">Sekarang</button
+                    ><button data-k="d" type="button">Pilih Waktu</button
+                    ><button data-k="a" type="button">Tiba Sebelum</button>
                   </div>
-                  <label id="dtl" hidden>Tanggal Berangkat<input id="dt" type="date" /></label>
-                  <span class="lbl dyj">Jenis Jadwal</span>
-                  <div class="seg sm" id="day" role="group" aria-label="Jenis hari">
-                    <button data-d="K" type="button">Hari Kerja</button
-                    ><button data-d="L" type="button">Sabtu, Minggu, dan Libur</button>
+                  <div class="tmd" id="tmd" hidden>
+                    <label>Mulai Pukul<input id="t1" type="time" value="06:00" /></label>
+                    <label>Sampai Pukul<input id="t2" type="time" value="07:00" /></label>
                   </div>
-                  <span class="dayn" id="dayn"></span>
-                </details>
-              </div>
-            </details>
+                  <label id="tma" hidden
+                    >Harus Tiba Paling Lambat Pukul<input id="t3" type="time"
+                  /></label>
+                  <details class="arr ard" id="dyd">
+                    <summary>Tanggal <small id="dyl"></small></summary>
+                    <div class="seg sm" id="dts" role="group" aria-label="Tanggal perjalanan">
+                      <button class="on" data-t="h" type="button">Hari Ini</button
+                      ><button data-t="b" type="button">Besok</button
+                      ><button data-t="l" type="button">Tanggal Lain</button>
+                    </div>
+                    <label id="dtl" hidden>Tanggal Berangkat<input id="dt" type="date" /></label>
+                    <span class="lbl dyj">Jenis Jadwal</span>
+                    <div class="seg sm" id="day" role="group" aria-label="Jenis hari">
+                      <button data-d="K" type="button">Hari Kerja</button
+                      ><button data-d="L" type="button">Sabtu, Minggu, dan Libur</button>
+                    </div>
+                    <span class="dayn" id="dayn"></span>
+                  </details>
+                </div>
+              </details>
+            </div>
+            <button class="go" id="go" type="button">Lihat Jadwal</button>
           </div>
-          <button class="go" id="go" type="button">Lihat Jadwal</button>
+          <div class="seg" id="g" role="group" aria-label="Saring rute" hidden>
+            <button class="on" data-v="" type="button">Semua Rute</button
+            ><button data-v="1" type="button">Langsung</button
+            ><button data-v="2" type="button">Pindah KA</button>
+          </div>
+          <h2 class="sr">Hasil Pencarian</h2>
+          <div class="tour" id="bas" role="status" hidden>
+            <p id="bast"></p>
+            <button id="basx" type="button">Lihat dari Sekarang</button>
+          </div>
+          <div class="n" id="s" role="status"></div>
+          <div class="n wn" id="w"></div>
+          <div id="o"></div>
+          <button class="lnk" data-go="vh" type="button">Arti Istilah dan Bantuan ›</button>
+          <div class="n" data-foot></div>
         </div>
-        <div class="seg" id="g" role="group" aria-label="Saring rute" hidden>
-          <button class="on" data-v="" type="button">Semua Rute</button
-          ><button data-v="1" type="button">Langsung</button
-          ><button data-v="2" type="button">Pindah KA</button>
-        </div>
-        <h2 class="sr">Hasil Pencarian</h2>
-        <div class="tour" id="bas" role="status" hidden>
-          <p id="bast"></p>
-          <button id="basx" type="button">Lihat dari Sekarang</button>
-        </div>
-        <div class="n" id="s" role="status"></div>
-        <div class="n wn" id="w"></div>
-        <div id="o"></div>
-        <button class="lnk" data-go="vh" type="button">Arti Istilah dan Bantuan ›</button>
-        <div class="n" data-foot></div>
       </section>
 
       <section id="vs" hidden aria-label="Per stasiun">

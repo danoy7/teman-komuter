@@ -143,6 +143,7 @@ t2.addEventListener('blur', () => {
 
 // Formulir diciutkan menjadi satu baris setelah ada hasil; ketuk baris itu untuk mengubah pencarian.
 function foldForm(on) {
+  PTA.ubah = false;
   $('vc').classList.toggle('fold', on);
   $('fsr').hidden = !on;
 }
@@ -174,11 +175,14 @@ function formLine() {
 }
 $('fsm').onclick = () => {
   foldForm(false);
+  PTA.ubah = true;
+  petaAtas();
   $('tmf').open = true; // yang diubah sesudah mencari sering kali waktunya
   A.focus();
 };
 // Cari, ciutkan formulir bila ada hasil, lalu gulir ke hasilnya.
 function submit() {
+  PTA.ubah = false;
   go();
   if ($('o').querySelector('.r')) {
     foldForm(true);
@@ -224,6 +228,7 @@ function favUi() {
   $('fav').setAttribute('aria-pressed', on);
   $('fav').title = on ? 'Hapus dari rute favorit' : 'Simpan sebagai rute favorit';
   $('favs').hidden = !FAV.length;
+  petaAtas();
   $('favl').innerHTML = FAV.map(arah)
     .map(({ a, b }, n) => {
       const [x, y] = [esc(N[a]), esc(N[b])];
@@ -515,6 +520,7 @@ function kabar(a, b, R) {
 }
 let SEPI = {}; // isi layar awal saat tidak ada KA dalam 1 jam
 function awUi() {
+  petaAtas();
   const [a, b] = [ca(), cb()];
   const on = !LZ && a && b && a != b && isToday() && $('tmd').hidden && $('tma').hidden;
   const R = on ? upcoming(a, b, opMin(nowMin())) : [];

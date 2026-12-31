@@ -69,6 +69,7 @@ function showV(m, byBack, still) {
     $('pbd')._sig = null;
     ppr();
   }
+  petaAtas();
   mapUpd();
   if (m == 'vl') lintas();
   if (m == 'vn') nSeenAll();

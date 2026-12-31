@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { langitOf, loadJadwal, privateVisits, sapaanOf } from '../src/js/boot.js';
+import { langitOf, loadJadwal, privateVisits } from '../src/js/boot.js';
 
 const real = readFileSync(new URL('../src/data/jadwal.json', import.meta.url), 'utf8');
 const sha = (s) => createHash('sha256').update(s).digest('hex');
@@ -85,7 +85,7 @@ test('analitik: rute yang dicari (#r=...) dibuang sebelum alamat dikirim', () =>
   assert.ok(html.indexOf('{{JS_URL}}') < html.indexOf('/_vercel/insights/script.js'));
 });
 
-test('kepala: langit dan sapaan berganti menurut waktu, tanpa celah', () => {
+test('kepala: langit berganti menurut waktu, tanpa celah', () => {
   const pada = (f, ...jam) => jam.map((j) => f(j * 60));
   assert.deepEqual(pada(langitOf, 0, 4, 5, 6, 7, 12, 16, 17, 18, 19, 23), [
     ...[
@@ -101,10 +101,5 @@ test('kepala: langit dan sapaan berganti menurut waktu, tanpa celah', () => {
       'malam',
       'malam',
     ],
-  ]);
-  assert.deepEqual(pada(sapaanOf, 1, 5, 10, 11, 14, 15, 18, 19), [
-    ...['malam', 'pagi', 'pagi', 'siang', 'siang', 'sore', 'sore', 'malam'].map(
-      (x) => 'Selamat ' + x,
-    ),
   ]);
 });

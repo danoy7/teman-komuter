@@ -21,7 +21,7 @@ Fitur:
 - **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `cari.js`).
 - **Pencarian stasiun** menerima singkatan ("jkt kota") dan salah ketik ringan ("mangarai"). Daftar singkatan ada di `src/js/core/cocok.js`.
 - **Tombol Kembali**: pindah menu dan pemilih stasiun masuk riwayat browser (`histPush` di `util.js`, `popstate` di `nav.js`).
-- **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta tetap menu tersendiri.
+- **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta adalah menu tersendiri, dan dipinjam ke atas formulir sampai jadwal dicari, dan lagi saat formulirnya dibuka (`petaAtas` di `peta.js`): hanya bila pernah mencari rute, tidak punya rute favorit, layar tegak setinggi 600 px atau lebih, tidak luring, dan tidak dalam mode hemat data.
 - **Per Stasiun**: "Berangkat terdekat" (papan keberangkatan langsung per lin dan arah) dan "Jadwal seharian" (dibuka dari KA berikutnya, dengan lompatan per jam).
 - **Peta**: jalur rel dan stasiun di atas OpenStreetMap, dengan rangkaian KRL tampak atas (8 sampai 12 kereta menurut lin, diatur di `src/js/core/rangkaian.js`) yang bergerak menurut jadwal (bukan GPS) dan saringan per lin.
 - **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, LM, LW, M, S, BK, CB.
@@ -53,7 +53,7 @@ src/
     geo.json            koordinat stasiun dan jalur rel dari OpenStreetMap (dibuat oleh tools/geo.py)
     kode.json           kode dan nomor stasiun peta resmi
     peta.json           peta skematik lama, tidak dipakai lagi (dibuat oleh tools/layout.py)
-  vendor/               Leaflet 1.9.4 (BSD-2), dimuat hanya di menu Peta
+  vendor/               Leaflet 1.9.4 (BSD-2), dimuat saat peta tampil
   js/core/              logika murni tanpa DOM, diuji otomatis
     data.js  time.js  trips.js  route.js  board.js  position.js  validate.js  escape.js
   js/ui/                lapisan tampilan: util, picker, cari, stasiun, peta, lintas, nav
@@ -191,7 +191,7 @@ gangguan besar) ditangani CDN, bukan oleh satu server.
   diminta lagi sampai Gapeka/aplikasi berubah.
 - `index.html`, `version.json` (~100 byte), dan `pemberitahuan.json` divalidasi ulang dengan ETag
   (`no-cache`); bila tidak berubah, jawabannya 304 tanpa isi.
-- Menu Peta mengunduh Leaflet dan jalur rel (~52 KB, sekali saja) serta gambar peta OpenStreetMap sesuai area yang dilihat. Di ponsel, halaman awal tidak memuatnya; di layar lebar peta langsung dimuat.
+- Peta mengunduh Leaflet dan jalur rel (~52 KB, sekali saja) serta gambar peta OpenStreetMap sesuai area yang dilihat. Di ponsel, kunjungan pertama tidak memuatnya; sesudah pernah mencari rute, peta di atas formulir memuatnya setengah detik setelah jadwal siap. Di layar lebar peta langsung dimuat.
 - Server gambar OSM gratis tanpa jaminan layanan ([aturan pemakaian](https://operations.osmfoundation.org/policies/tiles/)). Bila pengguna sudah banyak, ganti `OSM` di `src/js/ui/peta.js` dan `img-src` di `scripts/headers.js` ke penyedia berbayar.
 - Pencarian rute, papan, peta, dan headway dihitung di perangkat pengguna, tidak ada beban di server.
 - Tab yang lama terbuka hanya mengecek `version.json` paling sering tiap 30 menit.
@@ -213,7 +213,7 @@ Ringkasnya (rincian di `SECURITY.md`):
   `Permissions-Policy` mematikan kamera, mikrofon, dll. Lokasi hanya untuk situs ini, diminta saat tombol Stasiun Terdekat ditekan, dihitung di perangkat, dan tidak disimpan atau dikirim.
 - **Rantai pasok**: satu pustaka runtime, Leaflet, disimpan di repo (`src/vendor/`) dan disajikan dari situs sendiri; npm hanya untuk alat build dan uji.
 - **Kunjungan**: Vercel Web Analytics menghitung jumlah kunjungan. Rute di belakang `#` dibuang sebelum dikirim (`privateVisits` di `boot.js`).
-- **Pihak luar lain**: gambar peta dari `tile.openstreetmap.org`, saat peta tampil (menu Peta di ponsel; langsung di layar lebar). Server OSM menerima alamat IP pengguna, area peta yang dilihat, dan nama situs (tanpa rute).
+- **Pihak luar lain**: gambar peta dari `tile.openstreetmap.org`, saat peta tampil (menu Peta dan di atas formulir di ponsel; langsung di layar lebar). Server OSM menerima alamat IP pengguna, area peta yang dilihat (di atas formulir: sekitar stasiun asal), dan nama situs (tanpa rute).
 - **Pelaporan celah**: `/.well-known/security.txt`.
 
 ## Batasan

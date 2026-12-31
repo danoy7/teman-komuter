@@ -68,7 +68,9 @@ function tpOne(ol, t) {
   }
   // KA belum berangkat dari stasiun awalnya: tanpa penanda. Jamnya sudah ada di stasiun naik.
   if (ol.dataset.p === '' && t < M[0]) return tpClear(ol);
-  const c = (l) => l.offsetTop + l.offsetHeight / 2;
+  // Titik stasiun ada di baris namanya, setinggi jamnya
+  const jam = (l) => l.firstElementChild.offsetTop + l.firstElementChild.offsetHeight / 2;
+  const c = (l) => l.offsetTop + jam(l);
   // Titik maya di atas daftar = stasiun sebelumnya (KA sedang menuju stasiun pertama daftar ini).
   // Bila rincian "Menuju …" di atasnya terbuka, titik itu = stasiun terakhirnya agar jejak menyambung.
   const P = ol.dataset.p !== '' ? +ol.dataset.p : null;
@@ -81,8 +83,7 @@ function tpOne(ol, t) {
   if (P != null && pre && pre.matches('details.pre[open]')) {
     const last = pre.querySelector('ol.d > li:last-of-type');
     if (last) {
-      const r = last.getBoundingClientRect();
-      py = r.top + r.height / 2 - ol.getBoundingClientRect().top;
+      py = last.getBoundingClientRect().top + jam(last) - ol.getBoundingClientRect().top;
     }
   }
   const pts = (P != null ? [[P, py, null]] : []).concat(
@@ -123,7 +124,7 @@ function tpOne(ol, t) {
   tpNote(
     ol,
     (l0 && t - m0 < 1 ? `▼ Berangkat dari ${esc(tpName(l0))}` : `▼ Menuju ${esc(tpName(l1))}`) +
-      ' <small>· perkiraan menurut jadwal</small>',
+      ' <small>· perkiraan</small>',
   );
 }
 
@@ -140,7 +141,7 @@ function tpTitle(pre, t) {
   if (!L.length || !board) return;
   const pts = L.concat(board).map((l) => [+l.dataset.m, l]);
   if (!pt.dataset.base) pt.dataset.base = pt.innerHTML;
-  const est = ' <small>· perkiraan menurut jadwal</small>';
+  const est = ' <small>· perkiraan</small>';
   let html;
   if (t < pts[0][0]) {
     html = `KA belum berangkat dari ${esc(tpName(L[0]))} <small>· berangkat pukul ${fm(pts[0][0])}, ${dm(Math.ceil(pts[0][0] - t))} lagi</small>`;

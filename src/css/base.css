@@ -301,7 +301,7 @@ select {
   letter-spacing: -0.01em;
 }
 .hi small {
-  /* tagline, lalu sapaan menurut waktu; tinggi kepala tetap sama */
+  /* tagline; tinggi kepala tetap sama */
   font-size: var(--f-xs);
   line-height: var(--l-rapat);
 }

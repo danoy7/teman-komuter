@@ -129,11 +129,11 @@
 #aw h2 small {
   margin-left: 4px;
 }
-/* Kartu utama, di layar awal dan di hasil: KA terdekat yang belum berangkat. Sisa waktunya paling besar, di atas
-   latar biru muda. Kartu yang terbuka kembali putih. */
+/* Kartu utama, di layar awal dan di hasil: KA terdekat yang belum berangkat. Sisa waktunya di baris pertama,
+   di atas latar biru muda. Kartu yang terbuka kembali putih. */
 #aw .uta,
 .r:has(> summary .cdn.on) {
-  padding: 14px;
+  padding: 12px 14px;
   box-shadow: var(--lift-2);
 }
 #aw .uta,
@@ -142,11 +142,10 @@
 }
 .kj .cdn.on {
   grid-row: 1;
-  margin-bottom: 6px;
+  margin: 0 0 4px;
   color: var(--tx);
-  font-size: var(--f-3xl);
+  font-size: var(--f-lg);
   font-weight: 700;
-  letter-spacing: -0.02em;
 }
 /* Kartu utama sudah menyebut keberangkatannya; judul kolom hanya untuk daftar tanpa kartu utama */
 #o:has(.cdn.on) .oh {
@@ -217,6 +216,7 @@
 }
 .cdn {
   grid-column: 1 / -1;
+  margin-top: 4px;
   font-size: var(--f-md);
   line-height: var(--l-rapat);
   color: var(--mu);

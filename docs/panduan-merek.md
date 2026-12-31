@@ -3,8 +3,7 @@
 ## Nama dan janji
 
 - Nama: **Teman Komuter**, juga di bawah ikon ponsel (keputusan pemilik, 30 Desember 2026; sebelumnya "Jadwal Commuter Line").
-- Tagline: **Teman perjalanan Anda**. Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar;
-  begitu aplikasi siap, diganti sapaan menurut waktu ("Selamat pagi"). Pratinjau tautan tetap memakai tagline.
+- Tagline: **Teman perjalanan Anda**. Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar.
 - Deskripsi (sama di `index.html` dan `manifest.webmanifest`): "Teman perjalanan Anda: jadwal KRL delapan lin menurut Gapeka 2026, rute dengan pindah KA, panduan hingga tiba, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
 - Keterangan wajib di Bantuan dan pratinjau tautan: "Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter."
 - Jangan memakai logo KAI atau KAI Commuter. "Commuter Line" hanya ditulis untuk nama layanan, bukan
@@ -71,7 +70,7 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
 
 - Huruf: 13 (keterangan pendek), 15 (teks isi), 16, 18, 20, 24 px, ditulis dalam rem agar mengikuti setelan huruf
   browser. Ukuran 12 px hanya di dalam grafik, lencana kecil, dan atribusi peta.
-- Tebal (700) hanya untuk jam, nama stasiun, judul, dan tombol utama. Tombol lain, lencana, label, dan menu aktif 600.
+- Tebal (700) hanya untuk jam, nama stasiun, judul, dan tombol utama. Nomor KA, tombol lain, lencana, label, dan menu aktif 600.
 - Jarak antarbaris: `--l-rapat` 1,2 (judul, jam, tombol), `--l-sedang` 1,4 (teks umum), `--l-isi` 1,5 (paragraf).
 - Sudut: 4 (elemen kecil), 12 (tombol sekunder dan kolom), 16 (kartu dan tombol biru penuh bertulisan), 999 (pil).
 - Garis pemisah 1 px; panah buka/tutup 2 px.
@@ -86,7 +85,7 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
   menjadi tangan pada semua yang dapat diketuk. Aturannya satu, di `base.css`; jangan membuat gaya sendiri per tombol.
 
 - Ketebalan huruf: 400, 500, 600, 700.
-- Jam KA: 20 px di kartu dan papan, 16 px di baris ringkas dan tabel. Hanya sisa waktu KA terdekat yang 24 px.
+- Jam KA: 20 px di kartu dan papan, 16 px di baris ringkas dan tabel. Sisa waktu KA terdekat 16 px tebal di atasnya.
 - Isi kartu mulai 14 px dari tepi kartu. Jarak antarkartu 12 px; di daftar KA yang panjang 8 px.
 - Lama gerak: `--g-cepat` 0,15 detik (panah, warna, isi kartu) dan `--g-pindah` 0,28 detik (menu dan jendela). Ikon yang
   baru ditekan (tukar arah, bintang) bergerak 0,2 detik. Yang boleh berbeda hanya kereta di kepala, penanda posisi KA, dan
@@ -121,14 +120,21 @@ Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau i
 Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 
 - Jadwal mendahului pengaturan: keterangan dan pilihan di atas papan secukupnya, masing-masing satu baris.
-- Di layar awal dan di hasil, KA terdekat adalah kartu utama: sisa waktu 24 px di atas latar biru muda (`--pilih` ke
+- Di layar awal dan di hasil, KA terdekat adalah kartu utama: sisa waktu 16 px tebal di baris pertama, lalu jam 20 px, di atas latar biru muda (`--pilih` ke
   `--soft`), bukan warna lin, karena merah muda terkesan peringatan. Hitung mundur KA lain `--mu` biasa.
 - Biru `--hl` berarti dapat diketuk atau sedang dipilih. Judul, kepala tabel, jam, dan hitung mundur tidak memakainya.
 - Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya.
+- Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Jumlah stasiun singgah `--mu`,
+  posisi KA `--tx`, dan pembuka daftar stasiun tulisan biru tanpa latar, agar "Mulai Perjalanan" paling menonjol.
+- Jam, titik, dan label di daftar stasiun sejajar dengan nama stasiunnya, bukan di tengah baris.
 - Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
   Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
 - Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk
   satu tombol utama per layar, jadi tombol tukar (`.sw`) juga memakai `--pilih`.
+- Peta di atas formulir (ponsel tegak) hanya untuk dilihat; ketukannya membuka menu Peta. Tingginya sisa layar, sehingga
+  tombol "Lihat Jadwal" dan jam KA terdekat tetap terlihat. Kartu sambutan dan Rute Favorit didahulukan: bila ada, petanya
+  tidak tampil. Sesudah jadwal dicari, petanya hilang; membuka formulir
+  lagi (Ubah atau menu Cari Jadwal) menampilkannya kembali.
 - Layar awal: KA sesudah kartu utama cukup baris ringkas. Rute yang sama tidak ditampilkan dua kali.
 - Satu baris kabar, dan hanya bila perlu: KA terakhir sejak pukul 20.00, atau jadwal besok yang berbeda sejak pukul 12.00.
 - Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Paling banyak dua hal bergerak dalam satu layar.
