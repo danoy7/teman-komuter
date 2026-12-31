@@ -22,13 +22,13 @@ test('HTML: tanpa skrip inline dan tanpa penangan on*= (CSP script-src self berl
 test('CSP: ketat, tanpa eval, inline hanya untuk gaya', () => {
   const h = cspHeader();
   assert.ok(!h.includes('unsafe-eval'));
-  assert.deepEqual(CSP['script-src'], ["'self'"]);
+  assert.deepEqual(CSP['script-src'], ["'self'", 'https://va.vercel-scripts.com']);
   assert.match(h, /frame-ancestors 'none'/);
   assert.match(h, /object-src 'none'/);
   assert.match(h, /base-uri 'none'/);
   assert.match(h, /connect-src 'self'/);
-  // Satu-satunya sumber luar: gambar ubin OpenStreetMap.
-  assert.deepEqual(h.match(/https?:[^ ;]+/g), ['https://tile.openstreetmap.org']);
+  // Sumber luar: gambar ubin OpenStreetMap dan Vercel Analytics.
+  assert.deepEqual(h.match(/https?:[^ ;]+/g), ['https://va.vercel-scripts.com', 'https://tile.openstreetmap.org', 'https://va.vercel-scripts.com']);
   for (const [k, v] of Object.entries(CSP)) {
     if (k !== 'style-src') assert.ok(!v.includes("'unsafe-inline'"), k);
     assert.ok(!v.includes('*'), k);
