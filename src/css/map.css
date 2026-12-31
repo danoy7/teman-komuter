@@ -143,6 +143,3 @@
 .k-tr .gl {
   fill: var(--tx);
 }
-.zm button:disabled {
-  opacity: var(--o-mati);
-}

@@ -438,9 +438,7 @@ function directInfo({ t, i, j }) {
 }
 function directCard(z) {
   const t = z.t;
-  const cls =
-    z.badge && z.badge[0] == 'lo' ? ' last' : z.badge && z.badge[1] == 'KA Pertama' ? ' first' : '';
-  return `<details class="r${cls}${z.dom ? ' hid' : ''}" style="--lc:${lc(t.line)}" data-no="${esc(t.no)}" data-k="${SHOWN.push([z]) - 1}"><summary>${times(z.x, z.y, z.fast)}${infoRow(directInfo(z), z)}${z.dom ? tip(z.dom, z.y) : ''}${lsWarn(t, z.i, z.j)}${altNote(z)}</summary>
+  return `<details class="r${z.dom ? ' hid' : ''}" style="--lc:${lc(t.line)}" data-no="${esc(t.no)}" data-k="${SHOWN.push([z]) - 1}"><summary>${times(z.x, z.y, z.fast)}${infoRow(directInfo(z), z)}${z.dom ? tip(z.dom, z.y) : ''}${lsWarn(t, z.i, z.j)}${altNote(z)}</summary>
 ${tags(t)}${legBody(t, z.i, z.j, true)}</details>`;
 }
 

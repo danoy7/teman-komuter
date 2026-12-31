@@ -76,26 +76,33 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
   untuk menu bawah.
 - Garis batas kolom isian: `--bdk` (`#6f8aa1`), kontras minimal 3:1. Garis batas lain: `--bd`.
 - Fokus keyboard: garis 3 px `--fokus`, biru tua di latar terang dan putih di kepala.
-- Respons: semua tombol menggelap tipis saat disorot mouse dan lebih gelap saat ditekan. Aturannya satu, di
-  `base.css`; jangan membuat gaya tekan sendiri per tombol.
+- Respons: semua tombol dan baris lipat menggelap tipis (`--sorot`) saat disorot mouse dan lebih gelap (`--tekan`)
+  saat ditekan. Pada kartu rute dan kartu lin, seluruh kartunya. Nonaktif: `--o-mati` tanpa respons. Penunjuk mouse
+  menjadi tangan pada semua yang dapat diketuk. Aturannya satu, di `base.css`; jangan membuat gaya sendiri per tombol.
 
 - Ketebalan huruf: 400, 500, 600, 700.
-- Transparansi: `--o-mati` (tombol dan ikon nonaktif), `--o-redup` (titik peta, saat ditekan), `--o-samar` (stasiun di
+- Transparansi: `--o-mati` (tombol dan ikon nonaktif), `--o-redup` (titik peta), `--o-samar` (stasiun di
   luar perjalanan). Yang sudah lewat tetapi perlu dibaca memakai teks `--mu`, bukan transparansi.
 - Lapisan: `--z-…`. Angka 1 sampai 5 hanya untuk urutan di dalam satu komponen.
 
 ## Komponen
 
-| Komponen        | Kelas                  | Kapan dipakai                                                                            |
-| --------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
-| Tombol utama    | `.go`                  | Satu per layar, untuk aksi terpenting. Biru penuh, sudut 16                              |
-| Tombol sekunder | `.ghost`               | Aksi pendamping. Latar putih, teks `--hl`, bergaris                                      |
-| Tombol teks     | `.lnk`                 | Pindah halaman atau bantuan; tinggi sentuh tetap 44 px                                   |
-| Pilihan         | `.seg` + `.on`         | Memilih satu dari beberapa. Yang aktif `--pilih` dan teks `--hl` tebal                   |
-| Kolom isian     | `input`, `select`      | Huruf 16 px (lebih kecil membuat iPhone memperbesar halaman), garis `--bdk`, sudut 12    |
-| Kartu           | `.f`, `.r`, `.fb`      | Latar `--card`, sudut 16, bayangan `--lift`, tanpa garis tepi; lin dikenali dari ikonnya |
-| Lencana penuh   | `.kb.fast` `.lo` `.am` | Hal yang membedakan satu KA dari yang lain; paling banyak satu atau dua per kartu        |
-| Lencana tenang  | `.kb.ol` `.wd`, `.stt` | Keterangan dan hitung mundur                                                             |
+| Komponen         | Kelas                        | Kapan dipakai                                                                                                                                  |
+| ---------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tombol utama     | `.go`                        | Satu per layar, untuk aksi terpenting. Biru penuh, sudut 16                                                                                    |
+| Tombol sekunder  | `.ghost`                     | Aksi pendamping. Latar putih, teks `--hl`, bergaris                                                                                            |
+| Tombol teks      | `.lnk`                       | Pindah halaman atau bantuan; tinggi sentuh tetap 44 px                                                                                         |
+| Pilihan          | `.seg` + `.on`               | Memilih satu dari beberapa. Yang aktif `--pilih` dan teks `--hl` tebal                                                                         |
+| Kolom isian      | `input`, `select`            | Huruf 16 px (lebih kecil membuat iPhone memperbesar halaman), garis `--bdk`, sudut 12                                                          |
+| Kartu            | `.f`, `.r`, `.fb`            | Latar `--card`, sudut 16, bayangan `--lift`, tanpa garis tepi; lin dikenali dari ikonnya. Yang istimewa ditandai lencana, bukan garis berwarna |
+| Kartu redup      | `.r.gone` `.r.hid`           | Sudah berangkat atau kalah cepat: latar lebih redup, jam dan nomor KA `--mu`                                                                   |
+| Lencana penuh    | `.kb` `.kb.fast` `.lo` `.am` | Hal yang membedakan satu KA dari yang lain; paling banyak satu atau dua per kartu                                                              |
+| Label keterangan | `.lsw`, `.tg span`           | "Tidak berhenti di …" dan sifat KA. Latar `--soft`, sudut 12 karena dapat lebih dari satu baris                                                |
+| Lencana tenang   | `.kb.ol` `.wd`, `.stt`       | Keterangan dan hitung mundur                                                                                                                   |
+
+Warna lencana: "KA Pertama" dan acara `--pri`, "KA Terakhir" `--warn`, "Berangkat … lagi" `--ok`, "Paling dekat"
+`--ungu`, "Hanya Hari Kerja" dan "Segera" `--warnbg` dengan teks `--warn`, "Tetap di kereta" `--soft` dengan teks `--hl`.
+Semuanya 13 px, tebal 600, dan bukan tombol.
 
 Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau ikon.
 

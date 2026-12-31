@@ -58,7 +58,7 @@
   --mnb: max(12px, calc(env(safe-area-inset-bottom) - 8px));
   --mnh: calc(var(--mnb) + 62px);
 
-  /* transparansi: tombol dan ikon nonaktif; titik peta dan saat ditekan; stasiun di luar perjalanan.
+  /* transparansi: tombol dan ikon nonaktif; titik peta; stasiun di luar perjalanan.
      Teks yang perlu dibaca diredupkan dengan --mu, bukan transparansi. */
   --o-mati: 0.4;
   --o-redup: 0.6;
@@ -602,29 +602,30 @@ input::-webkit-date-and-time-value {
   gap: 6px;
   font-size: var(--f-md);
 }
-/* Respons sentuhan dan mouse: lapisan gelap tipis di atas warna apa pun.
+/* Respons sentuhan dan mouse: lapisan gelap tipis di atas warna apa pun. Tombol dan baris lipat menggelap
+   sendiri; pada kartu rute (.r) dan kartu lin (.lnc), seluruh kartunya.
    !important karena banyak tombol memakai "background" yang menghapus lapisan ini. */
 button,
 summary {
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  opacity: var(--o-mati);
+  cursor: default;
 }
 @media (hover: hover) {
   button:not(:disabled):hover,
-  .r:not([open]):has(> summary:hover),
-  .lnc:not([open]):has(> summary:hover) {
+  details:not(.r, .lnc) > summary:hover,
+  :is(.r, .lnc):has(> summary:hover) {
     background-image: linear-gradient(var(--sorot) 0 0) !important;
   }
 }
 button:not(:disabled):active,
-.r:not([open]):has(> summary:active),
-.lnc:not([open]):has(> summary:active),
+details:not(.r, .lnc) > summary:active,
+:is(.r, .lnc):has(> summary:active),
 #pkl li[data-c]:active {
   background-image: linear-gradient(var(--tekan) 0 0) !important;
-}
-/* Baris lipat dan kartu yang sudah terbuka: cukup judulnya yang memudar saat ditekan */
-details:not(.r, .lnc) > summary:active,
-details[open] > summary:active {
-  opacity: var(--o-redup);
 }
 @media (prefers-reduced-motion: reduce) {
   *,

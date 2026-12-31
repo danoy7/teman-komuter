@@ -421,12 +421,6 @@ li.more .si {
   color: var(--warn);
 }
 
-/* Pilihan yang tidak tersedia */
-.seg button:disabled {
-  opacity: var(--o-mati);
-  cursor: not-allowed;
-}
-
 /* Seharian: lencana di baris sendiri di bawah nama tujuan, tidak menempel */
 .tbt {
   display: flex;

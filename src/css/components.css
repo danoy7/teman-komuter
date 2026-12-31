@@ -122,19 +122,6 @@
   display: none;
 }
 
-.r.first {
-  border-color: var(--pri);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--pri) 35%, transparent),
-    var(--lift);
-}
-.r.last {
-  border-color: var(--warn);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--warn) 40%, transparent),
-    var(--lift);
-}
-
 .dh {
   font-size: var(--f-md);
   padding: 4px 2px 0;
@@ -156,18 +143,6 @@ details.pre > summary::-webkit-details-marker {
 }
 details.pre .d {
   margin-top: 4px;
-}
-.est {
-  display: inline-flex;
-  align-items: center;
-  background: var(--yel);
-  color: var(--tx);
-  border-radius: var(--r-p);
-  padding: 2px 6px;
-}
-.est .si {
-  width: 13px;
-  height: 13px;
 }
 
 /* Daftar stasiun (garis waktu) */
@@ -259,8 +234,12 @@ details.pre .d {
 .d li.post {
   opacity: var(--o-samar);
 }
-.d li.lw {
+/* Tombol pembuka daftar ikut di dalam baris itu, tetapi tidak ikut redup */
+.d li.lw,
+.d li.more {
   opacity: 1;
+}
+.d li.lw {
   color: var(--mu);
 }
 .d li.lw::before {

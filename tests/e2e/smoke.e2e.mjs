@@ -2591,6 +2591,47 @@ await check(
   },
 );
 
+await check(
+  'respons sentuh: tombol, baris lipat, dan kartu menggelap dengan cara yang sama',
+  async () => {
+    const p = await fresh('07:20:00', '2026-12-08', { hash: '#r=BKS-SUD' });
+    // Ditekan: latarnya diberi lapisan --tekan dan tidak memudar. kartu: yang menggelap seluruh kartunya.
+    const tekan = async (q, kartu = false) => {
+      const l = p.locator(q).filter({ visible: true }).first();
+      await l.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      const b = await l.boundingBox();
+      await p.mouse.move(b.x + b.width / 2, b.y + 12);
+      await p.mouse.down();
+      const [im, op, kursor] = await l.evaluate((e, f) => {
+        const g = getComputedStyle(f ? e.parentElement : e);
+        return [g.backgroundImage, getComputedStyle(e).opacity, getComputedStyle(e).cursor];
+      }, kartu);
+      await p.mouse.move(1, 1);
+      await p.mouse.up();
+      assert.match(im, /0\.15/, `${q}: ${im}`);
+      assert.deepEqual([op, kursor], ['1', 'pointer'], q);
+    };
+    await p.waitForSelector('#o .r');
+    assert.equal(await p.locator('#o .r.first, #o .r.last').count(), 0);
+    await tekan('#o .r:not([open]) > summary', true);
+    await p.locator('#o .r > summary').first().click();
+    await tekan('#o .r[open] > summary', true);
+    // Tombol di daftar stasiun tidak ikut redup bersama barisnya
+    await p.waitForSelector('#o li.post.more button');
+    assert.equal(
+      await p
+        .locator('#o li.post.more')
+        .first()
+        .evaluate((e) => getComputedStyle(e).opacity),
+      '1',
+    );
+    await p.click('#mn [data-m="vs"]');
+    await p.click('#pm [data-pm="L"]');
+    await tekan('.tr > summary');
+    await p.context().close();
+  },
+);
+
 await check('kartu dan peta web: Tersingkat dan nama lin tertulis', async () => {
   const p = await fresh('07:20:00', '2026-12-08', {
     hash: '#r=BKS-SUD',

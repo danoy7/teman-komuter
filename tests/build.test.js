@@ -162,11 +162,7 @@ test('warna dan skala: kode warna hanya di daftar token, dan semua token terdefi
     for (const [, sel] of body.matchAll(
       /([^{};]+)\{[^{}]*[\s;]opacity:\s*var\(--o-(?:mati|redup)\)/g,
     ))
-      assert.match(
-        sel,
-        /:disabled|\.ms\.fd|\.k-st\.fd|\.hb|\.ic\s*$|:active|from/,
-        `${f}: ${sel.trim()}`,
-      );
+      assert.match(sel, /:disabled|\.ms\.fd|\.k-st\.fd|\.hb|\.ic\s*$|from/, `${f}: ${sel.trim()}`);
     for (const [, v] of body.matchAll(/line-height:\s*([^;]+);/g))
       assert.match(v, /^var\(--l-/, `${f}: line-height ${v}`);
     for (const [, v] of body.matchAll(
