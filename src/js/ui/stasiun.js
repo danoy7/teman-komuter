@@ -15,16 +15,13 @@ function showStation(c) {
   ppr();
 }
 
+// Kode di kartu stasiun; layanan lain dan tautan pencarian dalam satu baris, supaya papannya cepat terlihat.
 function stInfo() {
   const c = PS.dataset.c;
-  const link =
-    '<button type="button" class="lnk" id="dari">Cari Jadwal dari Stasiun Ini ›</button>';
+  PS.querySelector('small').textContent = `Stasiun · Kode ${scode(c)}`;
   $('shi').innerHTML =
-    (TRN[c]
-      ? `<span><small>Terhubung</small><span class="sb tx">${modeChips(c)}</span></span>`
-      : link) +
-    `<span class="kd${TRN[c] ? '' : ' satu'}"><small>Kode Stasiun</small><b>${esc(scode(c))}</b></span>` +
-    (TRN[c] ? link : '');
+    (TRN[c] ? `<span class="sb tx"><span class="xl">Terhubung</span>${modeChips(c)}</span>` : '') +
+    '<button type="button" class="lnk" id="dari">Cari Jadwal dari Sini ›</button>';
 }
 // Stasiun ini menjadi asal pencarian; langkah berikutnya tinggal memilih tujuan.
 $('shi').addEventListener('click', (e) => {
@@ -171,31 +168,20 @@ function daylist() {
     return;
   }
   if (!G.some((g) => g.line + '|' + g.dir == PG)) PG = G[0].line + '|' + G[0].dir;
-  // Pilih lin, lalu arahnya. Stasiun yang dilayani satu lin langsung menampilkan arahnya.
-  const byLine = [];
-  G.forEach((g) => {
-    let r = byLine.find((x) => x.line == g.line);
-    if (!r) byLine.push((r = { line: g.line, gs: [] }));
-    r.gs.push(g);
-  });
+  // Lin dan arah dalam satu baris: tombol bila stasiunnya dilayani satu lin, daftar pilihan bila lebih.
+  const kunci = (x) => esc(x.line + '|' + x.dir);
   const g = G.find((x) => x.line + '|' + x.dir == PG);
-  const seg = (nama, l) =>
-    `<div class="seg sm" role="group" aria-label="${nama}">${l.join('')}</div>`;
-  const opsi = (on, x, isi) =>
-    `<button class="${on ? 'on' : ''}" aria-pressed="${on}" type="button" data-g="${esc(x.line + '|' + x.dir)}">${isi}</button>`;
-  $('pg').innerHTML =
-    (byLine.length > 1
-      ? seg(
-          'Pilih lin',
-          byLine.map((r) =>
-            opsi(r.line == g.line, r.gs[0], ico(r.line, 'xs') + esc(LINES[r.line].short)),
-          ),
-        )
-      : '') +
-    seg(
-      'Pilih arah',
-      byLine.find((r) => r.line == g.line).gs.map((x) => opsi(x == g, x, 'ke ' + lab(x.lab))),
-    );
+  const isi = G.some((x) => x.line != g.line)
+    ? `<label class="arh">${ico(g.line, 'sm')}<select aria-label="Pilih lin dan arah">${G.map(
+        (x) =>
+          `<option value="${kunci(x)}"${x == g ? ' selected' : ''}>${esc(LINES[x.line].short)} · ke ${lab(x.lab)}</option>`,
+      ).join('')}</select></label>`
+    : `<div class="seg sm" role="group" aria-label="Pilih arah">${G.map(
+        (x) =>
+          `<button class="${x == g ? 'on' : ''}" aria-pressed="${x == g}" type="button" data-g="${kunci(x)}">ke ${lab(x.lab)}</button>`,
+      ).join('')}</div>`;
+  // Digambar ulang hanya bila berubah, supaya daftar yang sedang dibuka tidak tertutup sendiri
+  if (daylist.isi != isi || !$('pg').innerHTML) $('pg').innerHTML = daylist.isi = isi;
   const n = VDATE || pagi ? 0 : opMin(nowMin()); // tanggal lain: tidak ada yang sudah lewat
   const nx = g.list.find((x) => x.m >= n);
   const nPast = nx ? g.list.indexOf(nx) : g.list.length;
@@ -203,7 +189,10 @@ function daylist() {
   $('pn').innerHTML =
     `${g.list.length} KA · ${iso ? esc(dateTxt(iso)) : DAY == 'L' ? 'Sabtu, Minggu, dan libur' : 'hari kerja'}.` +
     (VDATE ? ' <button type="button" class="lnk" id="pnr">Lihat Jadwal Hari Ini</button>' : '') +
-    (nx ? '' : ' <b>Tidak ada KA lagi hari ini.</b>');
+    (nx ? '' : ' <b>Tidak ada KA lagi hari ini.</b>') +
+    (hide
+      ? ` <button type="button" class="lnk" id="pxb">Tampilkan ${nPast} KA Terlewat</button>`
+      : '');
   const hours = [...new Set(g.list.map((x) => fm(x.m).slice(0, 2)))];
   const rows = g.list
     .map((x, k) => {
@@ -235,19 +224,11 @@ function daylist() {
   redraw(
     $('pp'),
     `<div class="hj" role="group" aria-label="Lompat ke pukul">${hours.map((h) => `<button type="button" data-j="${h}">${h}</button>`).join('')}</div>` +
-      (hide
-        ? `<button type="button" class="pxb" id="pxb">Tampilkan ${nPast} KA yang Sudah Lewat</button>`
-        : '') +
       `<div class="tb"><div><span>Pukul</span><span>Tujuan</span><span>Tiba di Tujuan</span></div>${rows}</div>`,
   );
   $('pp').querySelector('.hj').scrollLeft = hj;
 }
 $('pp').addEventListener('click', (e) => {
-  if (e.target.closest('#pxb')) {
-    PX = true;
-    daylist();
-    return;
-  }
   const j = e.target.closest('.hj button');
   if (!j) return;
   let r = $('pp').querySelector(`.tb > [data-h="${j.dataset.j}"]`);
@@ -258,14 +239,27 @@ $('pp').addEventListener('click', (e) => {
   }
   if (r) r.scrollIntoView({ block: 'start', behavior: 'smooth' });
 });
-$('pn').addEventListener('click', (e) => e.target.closest('#pnr') && setDate(''));
+$('pn').addEventListener('click', (e) => {
+  if (e.target.closest('#pnr')) setDate('');
+  if (e.target.closest('#pxb')) {
+    PX = true;
+    daylist();
+  }
+});
+function pilihArah(v) {
+  PG = v;
+  PX = false;
+  daylist();
+}
 $('pg').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  PG = b.dataset.g;
-  PX = false;
-  daylist();
+  pilihArah(b.dataset.g);
   $('pg').querySelector(`[data-g="${PG}"]`)?.focus({ preventScroll: true });
+});
+$('pg').addEventListener('change', (e) => {
+  pilihArah(e.target.value);
+  $('pg').querySelector('select')?.focus({ preventScroll: true });
 });
 document.querySelectorAll('#pm button').forEach(
   (b) =>

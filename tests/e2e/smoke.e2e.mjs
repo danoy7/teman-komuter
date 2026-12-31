@@ -568,13 +568,22 @@ await check(
     assert.doesNotMatch(await p6.textContent('#pbd'), /Tetap di kereta(?! · menjadi KA)/);
     await p6.click('#pm [data-pm="L"]');
     await p6.waitForSelector('#pp .tb');
-    assert.equal(await p6.locator('#pg [aria-label="Pilih lin"] button').count(), 3);
-    assert.equal(await p6.locator('#pg [aria-label="Pilih arah"] button').count(), 2);
-    await p6.click('#pg [aria-label="Pilih lin"] button:nth-child(2)');
-    assert.equal(await p6.locator('#pg .on').count(), 2, 'satu lin dan satu arah terpilih');
-    await p6.click('#pg [aria-label="Pilih lin"] button:first-child');
+    // Lin dan arah dalam satu daftar pilihan; mengganti pilihan mengganti ikon dan jadwalnya
+    const pilih = p6.locator('#pg select');
+    const opsi = await pilih.locator('option').allTextContents();
+    assert.ok(opsi.length >= 5 && opsi.every((x) => /^\S.* · ke \S/.test(x)), opsi.join());
+    const cikarang = opsi.find((x) => x.startsWith('Cikarang'));
+    await pilih.selectOption({ label: cikarang });
+    assert.equal(await pilih.locator('option:checked').textContent(), cikarang);
+    assert.equal((await p6.textContent('#pg .ic')).trim(), 'C');
+    // Penyegaran berkala tidak mengganti daftar yang mungkin sedang dibuka
+    await pilih.evaluate((e) => (e.tanda = 1));
+    await p6.evaluate(() => document.querySelector('#pm [data-pm="L"]').click());
+    assert.equal(await pilih.evaluate((e) => e.tanda), 1);
+    await pilih.selectOption({ index: 0 });
+    await p6.evaluate(() => scrollTo(0, 0));
     assert.ok(
-      (await p6.locator('#pp .tr').first().boundingBox()).y < 760,
+      (await p6.locator('#pp .tr').first().boundingBox()).y < 560,
       'jadwal langsung terlihat',
     );
     assert.equal(await p6.locator('#pp .tr.gone').count(), 0, 'KA yang sudah lewat disembunyikan');
@@ -2170,6 +2179,7 @@ await check(
     await p.waitForSelector('#vj:not([hidden])');
     const judul = () => p.textContent('#jt');
     assert.match(await judul(), /^Naik ke KA \S+ di Bekasi$/);
+    assert.match(await p.textContent('#js .jsw'), /^(\d+ menit lagi|Sekarang)$/);
     await maju(p, 9);
     assert.match(await judul(), /^Turun di Manggarai, \d stasiun lagi$/);
     assert.equal(await p.isVisible('#jw button'), false);
@@ -2565,7 +2575,7 @@ await check(
     const p = await fresh('07:20:00', '2026-12-08');
     await p.click('#mn [data-m="vs"]');
     await p.click('#pm [data-pm="L"]');
-    await p.click('.pxb');
+    await p.click('#pxb');
     const gaya = await p
       .locator('.tr.gone')
       .first()
@@ -2613,9 +2623,18 @@ await check(
     };
     await p.waitForSelector('#o .r');
     assert.equal(await p.locator('#o .r.first, #o .r.last').count(), 0);
+    // Hanya KA terdekat yang hitung mundurnya ditonjolkan
+    assert.equal(await p.locator('#o .cdn.on').count(), 1);
+    assert.equal(await p.locator('#o .r').first().locator('.cdn.on').count(), 1);
     await tekan('#o .r:not([open]) > summary', true);
     await p.locator('#o .r > summary').first().click();
     await tekan('#o .r[open] > summary', true);
+    // Kartu terbuka tetap putih walau mouse masih di atasnya
+    await p.hover('#o .r[open] > summary .kjt');
+    assert.equal(
+      await p.locator('#o .r[open]').evaluate((e) => getComputedStyle(e).backgroundImage),
+      'none',
+    );
     // Tombol di daftar stasiun tidak ikut redup bersama barisnya
     await p.waitForSelector('#o li.post.more button');
     assert.equal(

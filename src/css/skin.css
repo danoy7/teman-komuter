@@ -450,22 +450,6 @@ li.more .si {
 }
 
 /* ===== Per Stasiun ===== */
-.sti .sb.tx {
-  margin-top: 4px;
-}
-.sti .kd {
-  margin-left: auto;
-  text-align: right;
-}
-.sti .kd.satu {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.sti .kd b {
-  font-size: var(--f-xs);
-}
-
 /* Satu jam untuk semua papan */
 .pclk {
   margin: 0 2px 10px;
@@ -485,7 +469,28 @@ li.more .si {
   color: var(--hl);
 }
 
-/* Pilihan lin dan arah di Jadwal Seharian */
+/* Pilihan lin dan arah di Jadwal Seharian: satu baris */
+.arh {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--bdk);
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.arh select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--tx);
+  font-size: var(--f-lg);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
 #pg .seg {
   display: grid;
   grid-auto-flow: column;
@@ -499,6 +504,19 @@ li.more .si {
   gap: 6px;
   white-space: normal;
   line-height: var(--l-rapat);
+}
+
+/* Jumlah KA dan tautan KA terlewat sebaris */
+#pn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 0 2px 4px;
+}
+#pn .lnk {
+  margin: 0;
 }
 
 /* Lompat ke jam */
@@ -526,20 +544,6 @@ li.more .si {
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   min-width: 44px;
-}
-.pxb {
-  display: block;
-  width: 100%;
-  margin: 0 0 8px;
-  padding: 10px;
-  border: 1px dashed var(--bd);
-  border-radius: var(--r-m);
-  background: transparent;
-  color: var(--hl);
-  font: inherit;
-  font-size: var(--f-md);
-  font-weight: 600;
-  cursor: pointer;
 }
 
 /* Tujuan biasa tampil normal; tujuan yang berbeda dari biasanya ditekankan */

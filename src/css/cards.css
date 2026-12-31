@@ -163,11 +163,12 @@
 .cdn {
   grid-column: 1 / -1;
   font-size: var(--f-md);
-  font-weight: 600;
   line-height: var(--l-rapat);
   color: var(--mu);
 }
+/* KA terdekat saja */
 .cdn.on {
+  font-weight: 600;
   color: var(--hl);
 }
 .ki {
@@ -397,7 +398,6 @@
 .seg.sm button,
 .tour button,
 .fsme,
-.pxb,
 .hsel select,
 .lst li button,
 li.more button,

@@ -411,11 +411,10 @@ main.booting > :not(#boot) {
 }
 .sw {
   border: 0;
-  background: var(--pri);
-  color: var(--on);
+  background: var(--pilih);
+  color: var(--hl);
   font-size: var(--f-xl);
   cursor: pointer;
-  box-shadow: var(--lift-btn);
 }
 label,
 .lbl {
@@ -603,7 +602,8 @@ input::-webkit-date-and-time-value {
   font-size: var(--f-md);
 }
 /* Respons sentuhan dan mouse: lapisan gelap tipis di atas warna apa pun. Tombol dan baris lipat menggelap
-   sendiri; pada kartu rute (.r) dan kartu lin (.lnc), seluruh kartunya.
+   sendiri; pada kartu rute (.r) dan kartu lin (.lnc), seluruh kartunya. Kartu yang terbuka tidak menggelap saat
+   disorot, karena mouse biasanya masih di atasnya setelah diklik.
    !important karena banyak tombol memakai "background" yang menghapus lapisan ini. */
 button,
 summary {
@@ -617,7 +617,7 @@ button:disabled {
 @media (hover: hover) {
   button:not(:disabled):hover,
   details:not(.r, .lnc) > summary:hover,
-  :is(.r, .lnc):has(> summary:hover) {
+  :is(.r, .lnc):where(:not([open])):has(> summary:hover) {
     background-image: linear-gradient(var(--sorot) 0 0) !important;
   }
 }

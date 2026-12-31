@@ -159,7 +159,7 @@ function draw() {
   const at = (c) => esc(N[c]);
   const wait = (m) => {
     const w = Math.ceil(m - n);
-    return w > 0 ? `${dm(w)} lagi` : 'sekarang';
+    return `<b class="jsw">${w > 0 ? dm(w) + ' lagi' : 'Sekarang'}</b>`;
   };
   const off = at(code(l, l.j));
   const kaOf = (x) =>
@@ -167,7 +167,7 @@ function draw() {
   let t, d;
   if (s.f == 'naik') {
     t = `${s.k ? 'Pindah' : 'Naik'} ke KA ${esc(l.t.no)} di ${at(code(l, l.i))}`;
-    d = `${kaOf(l)}<span>Berangkat pukul <b>${fm(s.dep)}</b> (${wait(s.dep)})</span>`;
+    d = `${wait(s.dep)}<span class="br">Berangkat pukul <b>${fm(s.dep)}</b></span>${kaOf(l)}`;
   } else if (s.f == 'tiba') {
     t = `Anda sudah tiba di ${off}`;
     d = '<span>Periksa kembali barang bawaan Anda sebelum turun.</span>';
@@ -181,9 +181,10 @@ function draw() {
         ? `Bersiap turun di ${off}`
         : `Turun di ${off}, ${s.left > 1 ? s.left + ' stasiun lagi' : 'stasiun berikutnya'}`;
     d =
+      `${wait(s.arr)}<span class="br">Tiba di ${off} pukul <b>${fm(s.arr)}</b>.${go}</span>` +
       (s.left > 1
-        ? `<span>Berikutnya <b>${at(s.next[0])}</b> pukul ${fm(s.next[1] + (late[s.k] || 0))}</span>`
-        : '') + `<span>Tiba di ${off} pukul <b>${fm(s.arr)}</b> (${wait(s.arr)}).${go}</span>`;
+        ? `<span class="br">Berikutnya <b>${at(s.next[0])}</b> pukul ${fm(s.next[1] + (late[s.k] || 0))}</span>`
+        : '');
   }
   $('jp').className = 'jp ' + s.f;
   put('jt', t);

@@ -77,7 +77,7 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
 - Garis batas kolom isian: `--bdk` (`#6f8aa1`), kontras minimal 3:1. Garis batas lain: `--bd`.
 - Fokus keyboard: garis 3 px `--fokus`, biru tua di latar terang dan putih di kepala.
 - Respons: semua tombol dan baris lipat menggelap tipis (`--sorot`) saat disorot mouse dan lebih gelap (`--tekan`)
-  saat ditekan. Pada kartu rute dan kartu lin, seluruh kartunya. Nonaktif: `--o-mati` tanpa respons. Penunjuk mouse
+  saat ditekan. Pada kartu rute dan kartu lin, seluruh kartunya; yang terbuka tidak menggelap saat disorot. Nonaktif: `--o-mati` tanpa respons. Penunjuk mouse
   menjadi tangan pada semua yang dapat diketuk. Aturannya satu, di `base.css`; jangan membuat gaya sendiri per tombol.
 
 - Ketebalan huruf: 400, 500, 600, 700.
@@ -105,6 +105,16 @@ Warna lencana: "KA Pertama" dan acara `--pri`, "KA Terakhir" `--warn`, "Berangka
 Semuanya 13 px, tebal 600, dan bukan tombol.
 
 Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau ikon.
+
+### Hierarki visual
+
+Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
+
+- Jadwal mendahului pengaturan: keterangan dan pilihan di atas papan secukupnya, masing-masing satu baris.
+- Di daftar KA, hanya KA terdekat yang hitung mundurnya `--hl` tebal; yang lain `--mu` biasa.
+- Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk
+  satu tombol utama per layar, jadi tombol tukar (`.sw`) juga memakai `--pilih`.
+- Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).
 
 ## Logo dan ikon
 

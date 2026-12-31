@@ -49,8 +49,14 @@ p.jt {
 .jp p > span:not(.ic) {
   flex: 1;
 }
-.jp p > span:not(.ic):last-child {
+.jp p > span.br,
+.jp p > .jsw {
   flex: 1 1 100%;
+}
+/* Sisa waktu: yang paling dulu dicari saat menunggu atau di dalam KA */
+.jsw {
+  font-size: var(--f-3xl);
+  line-height: var(--l-rapat);
 }
 .jp .ic {
   background: var(--card);
@@ -140,6 +146,11 @@ p.jt {
   flex-wrap: wrap;
   gap: 8px;
   margin: 10px 0 4px;
+}
+/* Aksi terpenting di dalam kartu: lebih kuat daripada tombol di sampingnya, tanpa menjadi biru penuh */
+.jm {
+  border-color: transparent;
+  background: var(--pilih);
 }
 .jmr button {
   flex: 1 1 8rem;

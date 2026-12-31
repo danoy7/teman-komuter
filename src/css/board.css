@@ -2,24 +2,17 @@
 .sti {
   display: flex;
   flex-wrap: wrap;
-  margin: -2px 2px 12px;
-  font-size: var(--f-md);
-  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: -6px 2px 6px;
 }
-.sti small {
-  display: block;
-  font-size: var(--f-xs);
-  color: var(--mu);
-}
-/* Tanpa layanan lain, tautan ini sebaris dengan kode stasiun */
 .sti .lnk {
-  margin: -6px 0;
+  margin: 0;
 }
-.sti .kd + .lnk {
-  flex-basis: 100%;
-}
-.sti b {
-  font-weight: 600;
+/* Nama stasiun adalah judul layar ini */
+#ps b {
+  font-weight: 700;
 }
 .fb {
   background: var(--card);

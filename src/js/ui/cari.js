@@ -766,6 +766,7 @@ function tick() {
   const n = opMin(nowMin());
   const today = isToday(); // hitung mundur hanya masuk akal untuk jadwal hari ini
   let left = 0;
+  const dekat = new Set(); // daftar yang KA terdekatnya sudah ditandai
   document.querySelectorAll('#o .cd, #aw .cd').forEach((e) => {
     const w = +e.dataset.x - n,
       r = e.closest('details');
@@ -776,7 +777,11 @@ function tick() {
     else if (w == 0) t = 'Berangkat sekarang';
     else if (gone) t = 'Sudah berangkat';
     e.innerHTML = t ? `<span class="sr">. </span>${t}` : '';
-    e.classList.toggle('on', !!t && w >= 0);
+    // Hanya KA teratas yang masih bisa dinaiki yang ditonjolkan, supaya mata langsung ke sana
+    const list = e.closest('#o, #aw');
+    const on = !!t && !gone && !dekat.has(list) && !e.closest('.r.hid');
+    if (on) dekat.add(list);
+    e.classList.toggle('on', on);
     if (r) r.classList.toggle('gone', gone);
     if (gone) left++;
   });
