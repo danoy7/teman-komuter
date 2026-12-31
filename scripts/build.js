@@ -190,7 +190,7 @@ export function build() {
   }
   // Nomor versi di footer berasal dari package.json.
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  const js = minify(app.replace('{{VERSI}}', version), 'js');
+  const js = minify(app.replace('{{VERSI}}', version.replace(/\.0$/, '')), 'js');
   const isi = JSON.parse(read('data/jadwal.json'));
   // Tidak dipakai aplikasi: hanya untuk memeriksa data sumber.
   delete isi.distance;

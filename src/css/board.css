@@ -51,7 +51,7 @@
 .fbg,
 .fr1 {
   display: grid;
-  grid-template-columns: 3.625rem minmax(0, 1fr) 6.75rem;
+  grid-template-columns: 3.625rem minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
 }
@@ -110,6 +110,13 @@ details[open] > summary .uj::after {
   border-bottom: 0;
 }
 
+/* Lencana di baris sendiri selebar sisa baris, supaya tidak pecah di kolom tujuan yang sempit */
+.fr1 > .tbt,
+.tr > summary > .tbt {
+  grid-column: 2 / -1;
+  margin-top: 0;
+}
+
 /* Jam sama gayanya dengan kartu hasil (.kjt) */
 .fbr .ti {
   font-size: var(--f-2xl);
@@ -133,7 +140,7 @@ details[open] > summary .uj::after {
   justify-self: end;
   font-size: var(--f-xs);
   font-weight: 600;
-  padding: 4px 8px;
+  padding: 4px 6px;
   background: var(--soft);
   color: var(--hl);
   border-radius: var(--r-p);

@@ -149,16 +149,22 @@
   white-space: nowrap;
 }
 .kjd.fast small {
+  color: var(--ok);
+  line-height: 1.2;
+  text-align: center;
+}
+/* Tersingkat ditulis, tidak hanya ditandai ikon dan warna */
+.kjd.fast small > span {
   display: flex;
   align-items: center;
-  gap: 4px;
-  color: var(--ok);
+  justify-content: center;
+  gap: 2px;
 }
 .cdn {
   grid-column: 1 / -1;
-  font-size: var(--f-xs);
+  font-size: var(--f-md);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.2;
   color: var(--mu);
 }
 .cdn.on {

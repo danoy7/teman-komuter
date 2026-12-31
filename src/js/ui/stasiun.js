@@ -52,6 +52,9 @@ const dstHtml = (dst, thr) =>
 const thrNote = (thr) =>
   thr ? `<span class="kb ol">Tetap di kereta · menjadi KA ${esc(thr.no)}</span>` : '';
 
+// Sisa waktu satu baris: 1 jam atau lebih ditulis tanpa "lagi" (tetap dibacakan pembaca layar).
+const stt = (x) => x.replace(/^(\d+ jam.*)( lagi)$/, '$1<span class="sr">$2</span>');
+
 // Satu KA bisa dibuka untuk melihat stasiun berikutnya. Isinya baru dibuat saat dibuka, dan KA yang
 // terbuka tetap terbuka saat papan digambar ulang.
 const SOPEN = new Set(); // nomor KA yang sedang dibuka
@@ -140,7 +143,7 @@ function brd() {
                       return trainRow(
                         r.no,
                         'fbr',
-                        `<span class="fr1"><b class="ti">${r.k}</b><span class="dn">${dstHtml(r.dst, r.thr)}<small>KA ${esc(r.no)} · tiba ${r.ar}${viaTag(r.via)}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span class="stt ${r.st[0]}">${r.st[1].replace(' jam ', ' jam <br>')}</span></span>`,
+                        `<span class="fr1"><b class="ti">${r.k}</b><span class="dn">${dstHtml(r.dst, r.thr)}<small>KA ${esc(r.no)} · tiba ${r.ar}${viaTag(r.via)}</small></span><span class="stt ${r.st[0]}">${stt(r.st[1])}</span>${chips ? `<span class="tbt">${chips}</span>` : ''}</span>`,
                       );
                     })
                     .join('')
@@ -223,7 +226,7 @@ function daylist() {
       return trainRow(
         x.t.no,
         `tr${past ? ' gone' : ''}${isn ? ' nxt' : ''}${k == g.list.length - 1 ? ' lst' : ''}${odd ? ' odd' : ''}`,
-        `<b>${fm(x.m)}</b><span class="dn">${dstHtml(N[x.e], x.thr)} <small>KA ${esc(x.t.no)}${viaTag(x.via)}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span>${fm(x.ar)}</span>`,
+        `<b>${fm(x.m)}</b><span class="dn">${dstHtml(N[x.e], x.thr)} <small>KA ${esc(x.t.no)}${viaTag(x.via)}</small></span><span>${fm(x.ar)}</span>${chips ? `<span class="tbt">${chips}</span>` : ''}`,
         first ? ` data-h="${h}"` : '',
       );
     })

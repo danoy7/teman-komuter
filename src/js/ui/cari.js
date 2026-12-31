@@ -257,12 +257,8 @@ function favNext() {
         };
         FNX.set(id, z);
       }
-      // Rute yang sama sudah tampil lengkap di KA Berikutnya
-      const sama = !$('aw').hidden && a == ca() && b == cb();
-      e.textContent = sama
-        ? 'Lihat KA Berikutnya di bawah'
-        : z.h +
-          (z.v ? (z.x > n ? ` · Berangkat ${dm(z.x - n)} lagi` : ' · Berangkat sekarang') : '');
+      e.textContent =
+        z.h + (z.v ? (z.x > n ? ` · Berangkat ${dm(z.x - n)} lagi` : ' · Berangkat sekarang') : '');
     });
 }
 $('fav').onclick = () => {
@@ -294,10 +290,10 @@ const IC = {
 };
 const durTxt = (x, y) => dm(y - x);
 const badge = (r) => (r.badge ? `<span class="kb ${r.badge[0]}">${esc(r.badge[1])}</span>` : '');
-// Baris pertama kartu: waktu berangkat, lama perjalanan (petir = tersingkat), waktu tiba. Hitung mundur
+// Baris pertama kartu: waktu berangkat, lama perjalanan (dan tanda Tersingkat), waktu tiba. Hitung mundur
 // tepat di bawah waktu berangkat, sehingga jelas yang dihitung adalah keberangkatan.
 const times = (x, y, fast) =>
-  `<div class="kj"><b class="kjt"><span class="sr">Berangkat </span>${fm(x)}</b><span class="kjd${fast ? ' fast' : ''}"><span class="sr">, ${durTxt(x, y)}${fast ? ' (tersingkat)' : ''}, </span><small aria-hidden="true">${fast ? IC.bolt : ''}${durTxt(x, y)}</small></span><b class="kjt"><span class="sr">tiba </span>${fm(y)}</b><span class="cdn cd" data-x="${x}"></span></div>`;
+  `<div class="kj"><b class="kjt"><span class="sr">Berangkat </span>${fm(x)}</b><span class="kjd${fast ? ' fast' : ''}"><span class="sr">, ${durTxt(x, y)}${fast ? ' (tersingkat)' : ''}, </span><small aria-hidden="true">${durTxt(x, y)}${fast ? `<span>${IC.bolt}Tersingkat</span>` : ''}</small></span><b class="kjt"><span class="sr">tiba </span>${fm(y)}</b><span class="cdn cd" data-x="${x}"></span></div>`;
 // Baris kedua: keterangan KA atau rantai pindah, lencana, dan panah buka/tutup.
 const infoRow = (html, r) =>
   `<div class="ki"><span class="sr">. </span><div class="kix">${html}</div><span class="kbs">${badge(r)}<i class="chv" aria-hidden="true"></i></span></div>`;

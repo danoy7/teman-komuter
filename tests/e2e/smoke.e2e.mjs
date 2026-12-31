@@ -2267,8 +2267,8 @@ await check('rute favorit: KA berikutnya tampil dan berganti setelah berangkat',
     await q.locator('#favl small').first().textContent(),
     /^KA pertama Rabu, 9 Desember: \d\d\.\d\d$/,
   );
-  // Rute yang sedang dipilih tidak ditulis dua kali
-  assert.equal(await q.locator('#favl small').last().textContent(), 'Lihat KA Berikutnya di bawah');
+  // Rute yang sedang dipilih juga menyebut waktunya
+  assert.match(await q.locator('#favl small').last().textContent(), /\d\d\.\d\d/);
   await q.context().close();
 });
 
@@ -2355,7 +2355,8 @@ await check('Hal Baru pada Aplikasi: tampil untuk pengguna lama sampai ditutup',
   const p = await buka('07:10:00', '2026-12-08', { last: { a: 'BKS', b: 'SUD' } });
   await p.waitForSelector('.baru');
   assert.equal(await p.textContent('.baru summary'), 'Hal Baru pada Aplikasi');
-  assert.match(await p.textContent('#vc [data-foot]'), /Versi \d+\.\d+\.\d+$/);
+  assert.match(await p.textContent('#vc [data-foot]'), /Aplikasi tidak resmi/);
+  assert.match(await p.textContent('#vc [data-foot]'), /Versi \d+\.\d+(\.\d+)?$/);
   assert.equal(await p.locator('.sapa').count(), 0);
   await p.reload();
   await p.click('.baru [data-tutup]');
@@ -2528,6 +2529,48 @@ await check('kartu: stasiun di luar perjalanan dilipat, yang terlewati tetap ter
   const lw = k.locator('li.lw:visible');
   assert.ok((await lw.count()) > 0);
   assert.equal(await lw.first().evaluate((e) => getComputedStyle(e).opacity), '1');
+  await p.context().close();
+});
+
+await check('Per Stasiun: sisa waktu dan lencana satu baris di ponsel', async () => {
+  const layar = { viewport: { width: 360, height: 740 } };
+  const satuBaris = async (p, pilih) => {
+    const l = p.locator(pilih);
+    assert.ok((await l.count()) > 0, pilih);
+    for (const e of await l.all()) {
+      const t = await e.evaluate((x) => {
+        const g = getComputedStyle(x);
+        const isi = x.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom);
+        return [x.textContent, isi / parseFloat(g.fontSize), x.scrollWidth - x.clientWidth];
+      });
+      assert.ok(t[1] < 2 && t[2] <= 0, t.join(' | '));
+    }
+  };
+  const p = await buka('22:50:00', '2026-12-31', { st: 'JAKK' }, layar);
+  await p.click('#mn [data-m="vs"]');
+  await satuBaris(p, '#pbd .stt');
+  await satuBaris(p, '#pbd .kb');
+  await p.context().close();
+  // Jarang ada KA: sisa waktunya lebih dari 1 jam
+  const q = await buka('09:00:00', '2026-12-08', { st: 'MER' }, layar);
+  await q.click('#mn [data-m="vs"]');
+  assert.match(await q.textContent('#pbd'), /\d jam \d+ menit lagi/);
+  await satuBaris(q, '#pbd .stt');
+  await q.context().close();
+});
+
+await check('kartu dan peta web: Tersingkat dan nama lin tertulis', async () => {
+  const p = await fresh('07:20:00', '2026-12-08', {
+    hash: '#r=BKS-SUD',
+    viewport: { width: 1440, height: 900 },
+  });
+  await p.waitForSelector('#o .r');
+  assert.match(await p.innerText('#o .kjd.fast small'), /^\d+ menit\s+Tersingkat$/);
+  const nama = p.locator('#mpf .nl');
+  assert.equal(await nama.count(), 8);
+  for (const e of await nama.all()) assert.ok(await e.isVisible());
+  const [x, y] = [p.locator('#mpf button').nth(1), p.locator('#mpf button').last()];
+  assert.equal((await x.boundingBox()).y, (await y.boundingBox()).y, 'satu baris');
   await p.context().close();
 });
 

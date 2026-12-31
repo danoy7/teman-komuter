@@ -1,6 +1,6 @@
 {
   "name": "teman-komuter",
-  "version": "2.2.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Teman Komuter, teman perjalanan Anda: jadwal KRL delapan lin (Gapeka 2026), rute dengan pindah KA, Mode Perjalanan, papan per stasiun, peta posisi KA. Hemat kuota, perlu internet",

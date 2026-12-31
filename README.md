@@ -1,6 +1,6 @@
 # Teman Komuter
 
-_Teman perjalanan Anda._ Sampai versi 2.1.1 bernama "Jadwal Commuter Line".
+_Teman perjalanan Anda._ Sebelumnya bernama "Jadwal Commuter Line" (sampai versi 2.1.1); dengan nama baru, nomor versinya dimulai lagi dari 1.0.
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 

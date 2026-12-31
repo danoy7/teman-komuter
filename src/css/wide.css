@@ -94,6 +94,23 @@
     flex: 2 0 auto;
     padding: 0 6px;
   }
+  /* Cukup lebar: nama lin selalu tampil di bawah ikonnya */
+  @media (min-width: 1180px) {
+    #vp #mpf button {
+      flex: 1 0 auto;
+      align-content: center;
+      gap: 2px;
+      min-height: 48px;
+      padding: 2px 4px;
+    }
+    #vp #mpf .nl {
+      display: block;
+      line-height: 1.2;
+    }
+    #mpn {
+      display: none;
+    }
+  }
   .mpw {
     flex: 1;
     min-height: 0;

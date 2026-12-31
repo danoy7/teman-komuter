@@ -506,9 +506,6 @@ li.more .si {
   font-weight: 700;
   color: var(--hl);
 }
-.dn .tbt {
-  margin-top: 6px;
-}
 
 /* Pilihan lin dan arah di Jadwal Seharian */
 #pg .seg {
