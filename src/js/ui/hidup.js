@@ -163,7 +163,7 @@ const KRL =
   '<path class="tp" d="M6 2.5h48a5 5.5 0 0 1 0 11H6a5 5.5 0 0 1 0-11z"/>' + // tepi
   '<path class="bd" d="M6 2.5h22.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a5 5.5 0 0 1 0-11zM31.5 2.5H54a5 5.5 0 0 1 0 11H31.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/>' +
   '<path class="at" d="M9 4.2h20v7.6H9zM31 4.2h20v7.6H31z"/>' + // atap
-  '<path class="tg" d="M9 7h20v2H9zM31 7h20v2H31z"/>' +
+  '<path class="tga" d="M9 7h20v2H9zM31 7h20v2H31z"/>' +
   '<path class="ac" d="M11 5.7h4v4.6h-4zM23 5.7h4v4.6h-4zM33.5 5.7h4v4.6h-4zM44 5.7h4v4.6h-4z"/>' + // pendingin udara
   '<path class="pt" d="M17 8l2-2.5L21 8l-2 2.5zM19 4.8v6.4"/>' + // pantograf
   '<path class="kc" d="M4.6 4.6h2.2v6.8H4.6zM53.2 4.6h2.2v6.8h-2.2z"/>' + // kaca kabin
@@ -196,23 +196,35 @@ function hidup() {
   if (!e) {
     box.insertAdjacentHTML(
       'beforeend',
-      '<span class="posk"><span></span><small>Perkiraan</small></span>',
+      '<span class="posk"><span></span><small><span>Perkiraan</span> <span>menurut jadwal</span></small></span>',
     );
     e = box.querySelector('.posk');
   }
   if (e.firstChild.textContent != teks) e.firstChild.textContent = teks;
   e.lastChild.hidden = !p; // stasiun awal dan waktu berangkat adalah jadwal, bukan perkiraan
-  // Kereta melaju berulang selama KA berjalan, dan diam di tengah selama berhenti di stasiun.
+  // Garis kedatangan: tiga stasiun terakhir sebelum stasiun naik, dan kereta di letaknya menurut jadwal.
+  const s = t.st.filter((x) => x[1] != null);
+  const naik = s.indexOf(t.st[i]);
+  const awalan = Math.max(0, naik - 3);
+  const ruas = naik - awalan || 1;
+  const q = positions([t], n, DWELL)[0];
+  const di = q && s.indexOf(t.st[q.i]);
+  let v = naik - awalan ? -1 : 1; // -1: belum terlihat; stasiun awal: kereta sudah menunggu di ujung
+  if (naik - awalan && q) v = Math.min(1, (di + q.f - awalan) / ruas);
   let g = box.querySelector('.posg');
-  if (!p) return g?.remove();
   if (!g) {
     e.insertAdjacentHTML(
       'beforebegin',
-      `<span class="posg" style="--lc:${lc(t.line)}" aria-hidden="true"><i>${KRL}</i></span>`,
+      `<span class="posg" style="--lc:${lc(t.line)}" aria-hidden="true">${s
+        .slice(awalan, naik + 1)
+        .map((_, k) => `<b style="--v:${naik - awalan ? k / ruas : 1}"></b>`)
+        .join('')}<i>${KRL}</i></span>`,
     );
     g = e.previousElementSibling;
   }
-  g.classList.toggle('laju', p.startsWith(kataKa(0, '')));
+  g.lastChild.style.setProperty('--v', Math.max(v, -0.5));
+  const tuju = q && !q.at ? di + 1 - awalan : -1;
+  g.querySelectorAll('b').forEach((x, k) => x.classList.toggle('tuju', k == tuju));
 }
 for (const id of ['aw', 'o']) new MutationObserver(hidup).observe($(id), { childList: true });
 setInterval(hidup, 5000);

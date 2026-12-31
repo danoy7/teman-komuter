@@ -28,6 +28,7 @@ function upcoming(a, b, n, max = 3) {
     z.badge = ['lo', 'KA Terakhir'];
   return R.slice(0, max);
 }
+let AWK = ''; // rute yang sedang tampil di KA Berikutnya
 let AWR = []; // KA Berikutnya, yang teratas lebih dulu
 // Rute pada kartu hasil nomor k, atau pada kartu teratas KA Berikutnya
 const awTop = (k, z = AWR[0]) => (k ? SHOWN[k] : z && (z.jn?.legs || [z]));
@@ -43,12 +44,31 @@ function kabar(a, b, R) {
   const why = reasonOf(besok);
   return `<div class="hidn">${IC.cal}<span>Besok <b>${esc(why || 'hari kerja')}</b>, jadwalnya berbeda.</span></div>`;
 }
+// Seberapa sering KA datang pada jam ini, dan jenis waktunya: "Jam sibuk · KA tiap ±6 menit"
+function irama(a, b, n) {
+  const x = directOf(a, b, TK, TCK)
+    .filter((z) => useful(a, b)(z.t) && z.x >= n && z.x <= n + SPAN)
+    .map((z) => z.x)
+    .sort((p, q) => p - q);
+  const jeda = x.length > 2 && Math.round((x.at(-1) - x[0]) / (x.length - 1));
+  const why = reasonOf(opDate());
+  const saat = why
+    ? /^libur/.test(why)
+      ? 'Libur nasional'
+      : 'Akhir pekan'
+    : sibuk(n) && 'Jam sibuk';
+  return [saat, jeda && `KA tiap ±${jeda} menit`].filter(Boolean).join(' · ');
+}
 let SEPI = {}; // isi layar awal saat tidak ada KA dalam 1 jam
 function awUi() {
   petaAtas();
   const [a, b] = [ca(), cb()];
   const on = !LZ && a && b && a != b && isToday() && $('tmd').hidden && $('tma').hidden;
   const R = on ? upcoming(a, b, opMin(nowMin())) : [];
+  // KA teratas pada rute yang sama baru saja berangkat: kartunya melaju ke kanan, KA berikutnya muncul di tempat yang sama.
+  const pergi =
+    !CALM.matches && AWK == a + b && R[0] && AWR[0]?.x < R[0].x && $('aw').querySelector('.uta');
+  AWK = a + b;
   $('aw').hidden = !on;
   AWR = R;
   if (!LZ) $('s').textContent = on ? '' : 'Pilih stasiun asal dan tujuan, lalu tekan Lihat Jadwal.';
@@ -64,14 +84,16 @@ function awUi() {
     : '';
   if (on && !h) {
     const n = opMin(nowMin());
-    // awUi dipanggil tiap 20 detik, sedangkan jawabannya tetap sama selama jam ini.
+    // awUi dipanggil tiap menit, sedangkan jawabannya tetap sama selama jam ini.
     const key = [a, b, DAY, viewDate(), Math.floor(n / 60)].join();
     if (key != SEPI.key) {
       const late = n < 21 * 60 ? [] : lateOf(a, b, directOf(a, b, TK, TCK));
-      const { text, act } = nextInfo(a, b, late, n + SPAN);
+      const { text, act, x, k, ket } = nextInfo(a, b, late, n + SPAN);
       SEPI = {
         key,
-        h: `<p>Tidak ada KA dalam 1 jam ke depan.${text}</p><div class="nila">${act}</div>`,
+        h: x
+          ? `<div class="nanti"><b class="cdn cd" data-x="${x}" data-k="${k}"></b><p>${ket}</p><div class="nila">${act}</div></div>`
+          : `<p>Tidak ada KA dalam 1 jam ke depan.${text}</p><div class="nila">${act}</div>`,
       };
     }
     h = SEPI.h;
@@ -79,8 +101,19 @@ function awUi() {
   if ($('aw')._h !== h)
     $('aw').innerHTML =
       ($('aw')._h = h) &&
-      `<h2>KA Berikutnya${favAt(a, b) < 0 ? '' : ' <small>★ Rute Favorit</small>'}</h2>${h}`;
+      `<h2>KA Berikutnya${favAt(a, b) < 0 ? '' : ' <small>★ Rute Favorit</small>'} <small class="irm"></small></h2>${h}`;
+  const irm = $('aw').querySelector('.irm');
+  if (irm) irm.textContent = z0 ? irama(a, b, opMin(nowMin())) : '';
   tick();
+  if (!pergi) return;
+  const k = $('aw').querySelector('.uta');
+  Object.assign(pergi.style, { position: 'absolute', top: k.offsetTop + 'px', zIndex: 1 });
+  pergi.inert = true;
+  $('aw').append(pergi);
+  const gerak = { duration: 450, easing: 'cubic-bezier(.3,0,.2,1)' };
+  pergi.animate({ transform: 'translateX(60%)', opacity: 0 }, gerak).onfinish = () =>
+    pergi.remove();
+  k.animate({ opacity: [0, 1] }, gerak);
 }
 $('aw').onclick = (e) => {
   const x = e.target.closest('button');

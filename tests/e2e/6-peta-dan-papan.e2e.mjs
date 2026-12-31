@@ -141,8 +141,14 @@ await check(
       await p.click(`#mn [data-m="${m}"]`);
       assert.equal(await p.isVisible('#jb'), true, m);
     }
+    // Sisa waktu dan garis kemajuannya maju sendiri
+    assert.match(await p.textContent('#jb .jbs'), /^(\d+ menit lagi|Sekarang)$/);
+    const maju0 = await p.$eval('#jb', (e) => +e.style.getPropertyValue('--v'));
+    await maju(p, 20);
+    const maju1 = await p.$eval('#jb', (e) => +e.style.getPropertyValue('--v'));
+    assert.ok(maju0 < 0.2 && maju1 > maju0 && maju1 < 1, `${maju0} ke ${maju1}`);
     await p.click('#jb');
-    await maju(p, 75);
+    await maju(p, 55);
     assert.match(await p.textContent('#jt'), /^Anda sudah tiba di Sudirman$/);
     assert.match(await p.textContent('#jq'), /^Belum sampai/);
     await p.click('#jl [data-n="1"]');

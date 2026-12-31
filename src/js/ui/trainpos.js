@@ -1,6 +1,6 @@
 // ===== Animasi posisi KA di daftar perhentian (seperti aplikasi Jalur Bekasi) =====
 // Penanda ▼ kuning bergerak halus di antara dua stasiun menurut jadwal; ruas yang sedang dilalui
-// diberi garis putus-putus berjalan, dan jejak di belakang KA berupa batang kuning + panah berjalan.
+// diberi garis putus-putus, dan jejak di belakang KA berupa batang kuning + panah berjalan.
 // Diperbarui tiap 5 detik untuk kartu yang sedang terbuka.
 const TP_STEP = 5000;
 const tpNow = () => {

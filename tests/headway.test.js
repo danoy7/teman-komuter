@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { sibuk } from '../src/js/core/time.js';
 import { T, forDay } from '../src/js/core/trips.js';
 import {
+  PERIODS,
   headway,
   hourly,
   lineHeadway,
@@ -102,4 +104,10 @@ test('jadwal rata hanya bila keempat waktunya hampir sama', () => {
   for (const d of lineHeadway(L, 'A')) assert.equal(rata(d), 0);
   for (const d of lineHeadway(K, 'B')) assert.equal(rata(d), 0);
   assert.equal(rata(lineHeadway(K, 'B', 'NMO')[0]), 63);
+});
+
+test('jam sibuk di layar awal sama dengan jam sibuk di Daftar Lin', () => {
+  for (const { label, from, to } of PERIODS)
+    for (const m of [from, to - 1]) assert.equal(sibuk(m), label.startsWith('Sibuk'), label);
+  assert.equal(sibuk(540) || sibuk(1140), false);
 });

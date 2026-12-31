@@ -37,6 +37,11 @@ const goyang = (e, ...transform) =>
 $('sw').onclick = () => {
   goyang($('sw').firstElementChild, 'none', 'rotate(180deg)');
   setRoute(cb(), ca());
+  // Kedua nama bertukar tempat
+  const [p, q] = [A, B].map((e) => e.querySelector('b'));
+  const jarak = q.getBoundingClientRect().left - p.getBoundingClientRect().left;
+  goyang(p, `translateX(${jarak}px)`, 'none');
+  goyang(q, `translateX(${-jarak}px)`, 'none');
   if (LZ) keHasil();
 };
 function setGv(v) {
@@ -189,19 +194,37 @@ $('fsm').onclick = () => {
   petaAtas();
   A.focus();
 };
-// Cari, ciutkan formulir bila ada hasil, lalu gulir ke hasilnya.
-function submit() {
+// Cari, ciutkan formulir bila ada hasil, lalu gulir ke hasilnya. Dengan tombol Lihat Jadwal (e), hasilnya bergerak masuk;
+// tidak bila kartu KA Berikutnya yang diketuk, karena letak kartunya langsung diukur.
+function submit(e) {
   if (!LZ && ca() != cb()) histPush(); // Kembali membuka formulirnya lagi
-  keHasil();
+  keHasil(e);
 }
-function keHasil() {
+function keHasil(e) {
   PTA.ubah = false;
+  const utama = e && $('aw').querySelector('.uta')?.getBoundingClientRect().top;
   go();
   if ($('o').querySelector('.r')) {
     foldForm(true);
     $('fsm').focus({ preventScroll: true });
     // Pemberitahuan ikut terlihat utuh, tidak terpotong di balik jam iPhone
     ($('nban').firstChild ? $('nban') : $('fsr')).scrollIntoView();
+    // Kartu utama berpindah dari layar awal ke tempatnya di hasil; kartu lain menyusul satu per satu.
+    if (utama && !CALM.matches)
+      [...$('o').querySelectorAll('.r:not(.hid)')].slice(0, 6).forEach((e, k) => {
+        const u = e.querySelector('.cdn.on');
+        e.animate(
+          u
+            ? { transform: [`translateY(${utama - e.getBoundingClientRect().top}px)`, 'none'] }
+            : { opacity: [0, 1], transform: ['translateY(16px)', 'none'] },
+          {
+            duration: u ? 280 : 220,
+            delay: u ? 0 : 60 + k * 40,
+            easing: 'ease-out',
+            fill: 'backwards',
+          },
+        );
+      });
   } else if ($('s').getBoundingClientRect().top > window.innerHeight * 0.6)
     $('s').scrollIntoView({ block: 'center' });
 }

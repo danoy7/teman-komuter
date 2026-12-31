@@ -19,8 +19,12 @@ p.jt {
   font-size: var(--f-md);
 }
 #jb {
-  display: grid;
-  gap: 2px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  justify-content: space-between;
+  overflow: hidden;
   width: 100%;
   min-height: 48px;
   margin-bottom: 12px;
@@ -35,6 +39,23 @@ p.jt {
 }
 #jb b {
   color: var(--hl);
+}
+#jb .jbs {
+  color: var(--tx);
+}
+#jb span {
+  flex: 1 1 100%;
+}
+/* Kemajuan perjalanan menurut jadwal */
+#jb::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--hl);
+  transform: scaleX(var(--v, 0));
+  transform-origin: left;
+  transition: transform var(--g-pindah);
 }
 #jb[hidden],
 main:has(#vj:not([hidden])) #jb {
@@ -289,20 +310,45 @@ main:has(#vj:not([hidden])) #jb {
   height: 2px;
   background: color-mix(in srgb, var(--lc) 40%, transparent);
 }
+/* Letak pada garis: --v 0 di stasiun pertama yang terlihat, 1 di stasiun naik (tepi kanan). Muka kereta menyentuh
+   titik stasiun saat tiba. */
 .posg i {
   position: absolute;
   inset: 0;
-  transform: translateX(calc(50% - 30px));
+  transform: translateX(calc((100% - 68px) * var(--v)));
+  transition: transform var(--g-pindah);
+  animation: tiba var(--g-pindah) ease-out;
 }
-.posg.laju i {
-  animation: laju 7s linear infinite;
-}
-@keyframes laju {
+@keyframes tiba {
   from {
     transform: translateX(-60px);
   }
+}
+/* Stasiun; yang sedang dituju berdenyut, seperti pada papan rute di dalam kereta */
+.posg b {
+  position: absolute;
+  top: 3px;
+  left: calc(58px + (100% - 68px) * var(--v));
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--lc);
+  border-radius: 50%;
+  background: var(--card);
+}
+.posg b:nth-last-child(2) {
+  border-color: var(--tx);
+}
+.posg .tuju::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--yel);
+  animation: denyut 0.8s linear infinite alternate;
+}
+@keyframes denyut {
   to {
-    transform: translateX(100%);
+    opacity: 0;
   }
 }
 .posg svg {
@@ -320,7 +366,7 @@ main:has(#vj:not([hidden])) #jb {
 .posg .at {
   fill: var(--bd);
 }
-.posg .tg {
+.posg .tga {
   fill: var(--card);
 }
 .posg .ac {
@@ -344,9 +390,6 @@ main:has(#vj:not([hidden])) #jb {
 .r[open]:has(.pre, .trs) > summary :is(.posg, .posk) {
   display: none;
 }
-.r[open] .posg i {
-  animation: none;
-}
 .posk {
   display: flex;
   flex-wrap: wrap;
@@ -357,10 +400,18 @@ main:has(#vj:not([hidden])) #jb {
   font-size: var(--f-xs);
   text-align: left;
 }
-@media (prefers-reduced-motion: reduce) {
-  .posg.laju i {
-    animation: none;
-  }
+/* "menurut jadwal" hanya tampil bila muat sebaris, supaya tinggi kartu tetap */
+.posk small {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  justify-content: flex-end;
+  height: 1lh;
+  overflow: hidden;
+}
+.posk small[hidden] {
+  display: none;
 }
 
 /* Catatan perjalanan */

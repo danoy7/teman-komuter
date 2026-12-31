@@ -190,7 +190,15 @@ function draw() {
   $('jp').className = 'jp ' + s.f;
   put('jt', t);
   put('js', d);
-  put('jb', `<b>Perjalanan ke ${at(goal())}</b><span>${t}</span>`);
+  // Di menu lain: sisa waktu sampai langkah berikutnya, dan garis kemajuan seluruh perjalanan
+  const sisa =
+    s.f == 'tiba' || s.f == 'lepas' ? '' : Math.ceil((s.f == 'naik' ? s.dep : s.arr) - n);
+  const [mulai, sampai] = [tripState(legs, late, 0).dep, tripState(legs, late, 1e9).arr];
+  $('jb').style.setProperty('--v', Math.min(1, Math.max(0, (n - mulai) / (sampai - mulai))));
+  put(
+    'jb',
+    `<b>Perjalanan ke ${at(goal())}</b>${sisa === '' ? '' : `<b class="jbs">${sisa > 0 ? dm(sisa) + ' lagi' : 'Sekarang'}</b>`}<span>${t}</span>`,
+  );
   if (was && was != s.f + s.k && (s.f == 'siap' || (s.f == 'naik' && s.k)))
     navigator.vibrate?.([200, 100, 200]);
   was = s.f + s.k;

@@ -133,7 +133,7 @@ await check('tidak memutar lewat Pasar Senen; hitung mundur menyebut waktu beran
           'letak hitung mundur',
         );
       }
-      assert.match(await c.locator('.cdn').textContent(), /Berangkat 3 menit lagi$/);
+      assert.match(await c.locator('.cdn').textContent(), /Segera berangkat, 3 menit lagi$/);
     }
   }
   await p.context().close();
@@ -422,7 +422,10 @@ await check('layar awal: KA berikutnya tampil tanpa menekan Lihat Jadwal', async
     const awal = await q.locator('#aw .kjt').allTextContents();
     assert.equal(awal.length, n * 2, a + b);
     if (!n) {
-      assert.match(await q.textContent('#aw'), /KA pertama Senin, 28 Desember .* 04\.25/);
+      assert.match(
+        await q.textContent('#aw'),
+        /KA pertama 2 jam 55 menit lagi\D*28 Desember pukul 04\.25\. KA terakhir/,
+      );
       await q.locator('#aw button', { hasText: 'KA Pertama 04.25' }).click();
       assert.match(await q.textContent('#fsmt'), /Hari Ini, 28 Desember · 04\.25–05\.25/);
       assert.match(await q.locator('#o .kjt').first().textContent(), /04\.25/);

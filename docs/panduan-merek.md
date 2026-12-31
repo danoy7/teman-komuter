@@ -148,7 +148,13 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
   lagi (Ubah atau menu Cari Jadwal) menampilkannya kembali.
 - Layar awal: KA sesudah kartu utama cukup baris ringkas. Rute yang sama tidak ditampilkan dua kali.
 - Satu baris kabar, dan hanya bila perlu: KA terakhir sejak pukul 20.00, atau jadwal besok yang berbeda sejak pukul 12.00.
-- Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Paling banyak dua hal bergerak dalam satu layar.
+- Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Setiap gerak menyampaikan informasi atau menanggapi
+  ketukan. Paling banyak satu gerak berulang dalam satu layar, di luar kereta di peta: titik stasiun yang dituju di kartu
+  utama, atau panah di belakang KA pada daftar stasiun. Kartu utama dan "Lihat Jadwal" tidak bergeser karenanya.
+- Garis kedatangan di kartu utama: tiga stasiun terakhir dan stasiun naik, dengan kereta di letaknya menurut jadwal.
+- Sisa waktu berganti tepat pada menitnya. Tiga menit terakhir "Segera berangkat, …" memakai `--warn`, sama dengan
+  "Segera" di Per Stasiun. Bila tidak ada KA dalam 1 jam, yang tampil hitung mundur ke KA berikutnya atau KA pertama.
+- Di samping judul KA Berikutnya: jenis waktunya (Jam sibuk, Akhir pekan, Libur nasional) dan jarak antar-KA satu jam ke depan.
 - Penanda Mode Perjalanan (`#jb`) di semua menu memakai latar `--pilih`, bukan biru penuh.
 - Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).
 

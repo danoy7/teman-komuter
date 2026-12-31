@@ -126,30 +126,82 @@
 #aw .chv {
   transform: rotate(-45deg);
 }
-#aw h2 small {
-  margin-left: 4px;
+#aw h2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+}
+#aw h2 .irm {
+  margin-left: auto;
+  font-weight: 400;
 }
 /* Kartu utama, di layar awal dan di hasil: KA terdekat yang belum berangkat. Sisa waktunya di baris pertama,
    di atas latar biru muda. Kartu yang terbuka kembali putih. */
 #aw .uta,
+.nanti,
 .r:has(> summary .cdn.on) {
   padding: 12px 14px;
   box-shadow: var(--lift-2);
 }
 #aw .uta,
+.nanti,
 .r:not([open]):has(> summary .cdn.on) {
   background: var(--soft) linear-gradient(var(--pilih), var(--soft));
 }
-.kj .cdn.on {
+/* Tidak ada KA dalam 1 jam: hitung mundur ke KA berikutnya atau KA pertama */
+.nanti {
+  border-radius: var(--r-l);
+}
+#aw .nanti p {
+  margin: 0 0 10px;
+}
+.kj .cdn.on,
+.nanti .cdn {
+  display: block;
   grid-row: 1;
   margin: 0 0 4px;
   color: var(--tx);
   font-size: var(--f-lg);
   font-weight: 700;
+  transition: color var(--g-cepat);
+}
+.kj .cdn.sgr {
+  color: var(--warn);
 }
 /* Kartu utama sudah menyebut keberangkatannya; judul kolom hanya untuk daftar tanpa kartu utama */
 #o:has(.cdn.on) .oh {
   display: none;
+}
+#aw {
+  position: relative;
+}
+/* Sisa waktu yang berganti: angka lama naik keluar, angka baru masuk dari bawah */
+.gl {
+  position: relative;
+  display: inline-block;
+  animation: gulir var(--g-pindah) ease-out;
+}
+.gl::before {
+  content: attr(data-l);
+  position: absolute;
+  inset: 0;
+  color: var(--tx);
+  opacity: 0;
+  white-space: nowrap;
+  transform: translateY(-80%);
+  animation: lepas var(--g-pindah) ease-out;
+}
+@keyframes gulir {
+  from {
+    color: transparent;
+    transform: translateY(80%);
+  }
+}
+@keyframes lepas {
+  from {
+    opacity: 1;
+  }
 }
 /* KA sesudahnya: baris ringkas dalam satu kartu */
 .rks {

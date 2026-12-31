@@ -342,7 +342,7 @@ details.pre .d {
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-/* Ruas yang sedang dilalui: garis putus-putus berjalan ke arah tujuan */
+/* Ruas yang sedang dilalui: garis putus-putus; yang berjalan hanya panah di belakang KA */
 .d .sgm {
   position: absolute;
   left: 6px;
@@ -357,12 +357,6 @@ details.pre .d {
     var(--card) 11px 14px
   );
   background-size: 4px 14px;
-  animation: sgf 0.7s linear infinite;
-}
-@keyframes sgf {
-  to {
-    background-position: 0 14px;
-  }
 }
 
 /* Jejak di belakang KA: batang kuning lalu panah kuning berjalan */
@@ -416,8 +410,7 @@ details.pre .d {
   .d .fm {
     transition: none;
   }
-  .d .fm,
-  .d .sgm {
+  .d .fm {
     animation: none;
   }
 }

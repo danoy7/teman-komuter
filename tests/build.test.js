@@ -224,6 +224,7 @@ test('kontras token: teks minimal 4,5:1, batas kolom dan garis fokus minimal 3:1
     [4.5, 'tx', ['card', 'bg', 'soft', 'yel', 'yel-m']],
     [4.5, 'mu', ['card', 'bg', 'soft']],
     [4.5, 'hl', ['card', 'bg', 'soft']],
+    [4.5, 'warn', ['card', 'soft']],
     [4.5, 'on', ['pri', 'hd1', 'hd2', 'ok', 'warn', 'bad', 'ungu', 'thb-4', 'thb-5']],
     [3, 'bdk', ['card', 'bg']],
   ])

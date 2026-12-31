@@ -71,5 +71,8 @@ export function reasonOf(iso) {
 export const typeOf = (iso) => (reasonOf(iso) ? 'L' : 'K');
 export const dayType = (now = new Date()) => typeOf(opDate(now));
 
+// Jam sibuk hari kerja: 06.00-09.00 dan 16.00-19.00 (sama dengan PERIODS di core/headway.js)
+export const sibuk = (n) => (n >= 360 && n < 540) || (n >= 960 && n < 1140);
+
 // Menit sekarang dalam hari operasi (00.00-02.59 menjadi 1440-1619).
 export const opMin = (n) => (n < DAY_CUT ? n + 1440 : n);
