@@ -686,13 +686,19 @@ await check('KA langsung yang kalah ditandai; arah KA beda dari tujuan penumpang
     l.map((e) => Math.round(e.getBoundingClientRect().x)),
   );
   assert.ok(xs.length > 3 && new Set(xs).size === 1, xs.join());
-  // Judul kolom "Tiba" tepat di atas jamnya, dan kartu langsung tetap ringkas.
+  // Kartu langsung tetap ringkas, dan judul kolom "Tiba" tepat di atas jamnya.
+  // Judul itu hanya untuk daftar tanpa kartu utama, mis. jadwal besok.
+  assert.equal(await p8.isVisible('#o .oh'), false);
+  const tinggi = (await p8.locator('#o details.r:not(.hid):not(:has(.posk))').first().boundingBox())
+    .height;
+  assert.ok(tinggi <= 100, `tinggi kartu ${tinggi}`);
+  await p8.click('#fsm');
+  await p8.click('#dyd > summary');
+  await p8.click('#dts [data-t="b"]');
+  await p8.locator('#o .oh').filter({ visible: true }).waitFor();
   const head = await p8.locator('#o .oh span').nth(2).boundingBox();
-  assert.ok(Math.abs(head.x - xs[0]) <= 1, `${head.x} vs ${xs[0]}`);
-  assert.ok(
-    (await p8.locator('#o details.r:not(.hid):not(:has(.posk))').first().boundingBox()).height <=
-      100,
-  );
+  const jam = await p8.locator('#o .kjt:nth-of-type(2)').first().boundingBox();
+  assert.ok(Math.abs(head.x - jam.x) <= 1, `${head.x} vs ${jam.x}`);
   await p8.close();
 });
 
@@ -1428,12 +1434,19 @@ await check('tidak memutar lewat Pasar Senen; hitung mundur menyebut waktu beran
     if (r == 'CKR-THB') {
       const c = p.locator('#o > details.r').first();
       assert.match(await c.textContent(), /09\.42[\s\S]*Bekasi[\s\S]*1 kali pindah/);
-      // Tepat di bawah waktu berangkat, rata kiri dengannya
-      const [jb, hm] = [
-        await c.locator('.kjt').first().boundingBox(),
-        await c.locator('.cdn').boundingBox(),
-      ];
-      assert.ok(Math.abs(jb.x - hm.x) < 2 && hm.y >= jb.y + jb.height - 2, 'letak hitung mundur');
+      // Rata kiri dengan waktu berangkat: di atasnya pada kartu utama, di bawahnya pada kartu lain
+      for (const [k, utama] of [
+        [c, true],
+        [p.locator('#o > details.r').nth(1), false],
+      ]) {
+        const jb = await k.locator('.kjt').first().boundingBox();
+        const hm = await k.locator('.cdn').boundingBox();
+        const [atas, bawah] = utama ? [hm, jb] : [jb, hm];
+        assert.ok(
+          Math.abs(jb.x - hm.x) < 2 && bawah.y >= atas.y + atas.height - 2,
+          'letak hitung mundur',
+        );
+      }
       assert.match(await c.locator('.cdn').textContent(), /Berangkat 3 menit lagi$/);
     }
   }
@@ -1941,6 +1954,42 @@ await check('layar awal: kepala menurut waktu, kartu utama, dan satu baris kabar
   }
 });
 
+await check(
+  'hasil: KA terdekat menjadi kartu utama; menu yang aktif membuka formulir',
+  async () => {
+    const p = await fresh('17:40:00', '2026-12-08');
+    await p.click('#go');
+    await p.waitForSelector('#o .cdn.on');
+    const utama = p.locator('#o .r:has(> summary .cdn.on)');
+    assert.equal(await utama.count(), 1);
+    const px = (s) => p.$eval(s, (e) => parseFloat(getComputedStyle(e).fontSize));
+    assert.ok((await px('#o .cdn.on')) > (await px('#o .kjt')));
+    // Terbuka: posisi KA cukup sekali, dan semua huruf ada di dalam skala
+    await utama.locator('> summary').click();
+    await p.waitForSelector('#o .r[open] .jm');
+    assert.equal(
+      await p.locator('#o .r[open]:has(> .pre) .posk').filter({ visible: true }).count(),
+      0,
+    );
+    const ganjil = await p.$$eval('#vc *', (l) =>
+      l
+        .filter((e) => e.checkVisibility() && !e.closest('.ic, svg') && e.textContent.trim())
+        .map((e) => [getComputedStyle(e), e.className])
+        .filter(
+          ([c]) =>
+            ![12, 13, 15, 16, 18, 20, 24].includes(parseFloat(c.fontSize)) || +c.fontWeight > 700,
+        )
+        .map(([c, k]) => `${k}: ${c.fontSize} ${c.fontWeight}`),
+    );
+    assert.deepEqual(ganjil, []);
+    // Cari Jadwal diketuk lagi: formulir terbuka di dekat jempol tanpa mencari tombol Ubah
+    assert.equal(await p.isVisible('#go'), false);
+    await p.click('#mn [data-m=vc]');
+    assert.equal(await p.isVisible('#go'), true);
+    await p.context().close();
+  },
+);
+
 await check('layar awal menandai KA terakhir', async () => {
   const p = await fresh('23:38:00', '2026-12-28');
   assert.match(await p.innerText('#aw .r'), /00\.17[\s\S]*KA Terakhir/);
@@ -2347,7 +2396,7 @@ await check('jalur: kartu dan papan membedakan via Manggarai dan via Pasar Senen
   );
   // Jalur menggantikan tujuan KA di baris yang sama; tujuannya ada di dalam kartu.
   const k = p.locator('#o .r').first();
-  assert.ok((await k.boundingBox()).height <= ((await k.locator('.posk').count()) ? 140 : 100));
+  assert.ok((await k.boundingBox()).height <= ((await k.locator('.posk').count()) ? 165 : 130));
   assert.match(await k.locator('.kix').textContent(), /^C? ?KA \S+ via Manggarai$/);
   await k.locator('summary').first().click();
   assert.match(
@@ -2475,7 +2524,7 @@ await check('hasil pencarian: posisi KA ada di kartu terdekat yang belum berangk
   const kartu = () => p.$eval('.posk', (e) => e.closest('.r').querySelector('.kj').textContent);
   const awal = await kartu();
   assert.match(awal, /10\.23/);
-  assert.ok((await p.locator('#o .r:has(.posk)').boundingBox()).height <= 140);
+  assert.ok((await p.locator('#o .r:has(.posk)').boundingBox()).height <= 165);
   await maju(p, 6);
   assert.equal(await p.locator('.posk').count(), 1);
   assert.notEqual(await kartu(), awal);

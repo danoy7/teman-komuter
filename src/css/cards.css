@@ -19,7 +19,7 @@
   flex: 1;
   min-width: 0;
   min-height: 56px;
-  padding: 10px 12px 10px 16px;
+  padding: 10px 12px 10px 14px;
   border: 0;
   border-radius: var(--r-l);
   background: var(--card);
@@ -95,7 +95,7 @@
   text-align: right;
 }
 .kjt {
-  font-size: var(--f-3xl);
+  font-size: var(--f-2xl);
   font-weight: 700;
   line-height: var(--l-rapat);
   letter-spacing: -0.02em;
@@ -105,7 +105,7 @@
 
 /* KA berikutnya di layar awal: kartu yang sama, diketuk untuk melihat semua hasil */
 #aw {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 #aw h2 {
   margin: 0 2px 8px;
@@ -128,19 +128,19 @@
 }
 #aw h2 small {
   margin-left: 4px;
-  color: var(--hl);
-  font-size: var(--f-xs);
 }
-/* KA terdekat: sisa waktu paling besar, di atas latar tipis warna linnya */
-#aw .uta {
+/* Kartu utama, di layar awal dan di hasil: KA terdekat yang belum berangkat. Sisa waktunya paling besar, di atas
+   latar biru muda. Kartu yang terbuka kembali putih. */
+#aw .uta,
+.r:has(> summary .cdn.on) {
   padding: 14px;
-  background: linear-gradient(
-    color-mix(in srgb, var(--lc) 12%, var(--card)),
-    color-mix(in srgb, var(--lc) 4%, var(--card))
-  );
   box-shadow: var(--lift-2);
 }
-#aw .uta .cdn {
+#aw .uta,
+.r:not([open]):has(> summary .cdn.on) {
+  background: var(--soft) linear-gradient(var(--pilih), var(--soft));
+}
+.kj .cdn.on {
   grid-row: 1;
   margin-bottom: 6px;
   color: var(--tx);
@@ -148,8 +148,9 @@
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-#aw .uta .kjt {
-  font-size: var(--f-2xl);
+/* Kartu utama sudah menyebut keberangkatannya; judul kolom hanya untuk daftar tanpa kartu utama */
+#o:has(.cdn.on) .oh {
+  display: none;
 }
 /* KA sesudahnya: baris ringkas dalam satu kartu */
 .rks {
@@ -175,7 +176,7 @@
   gap: 0 8px;
 }
 .rkj .kjt {
-  font-size: var(--f-xl);
+  font-size: var(--f-lg);
 }
 .rks .ki {
   margin-top: 2px;
@@ -219,11 +220,6 @@
   font-size: var(--f-md);
   line-height: var(--l-rapat);
   color: var(--mu);
-}
-/* KA terdekat saja */
-.cdn.on {
-  font-weight: 600;
-  color: var(--hl);
 }
 .ki {
   display: flex;
@@ -356,7 +352,7 @@
 .fsr {
   display: flex;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   scroll-margin-top: 12px;
 }
 .star {
@@ -386,8 +382,8 @@
 
 /* ===== Rute favorit ===== */
 .favs {
-  margin-bottom: 10px;
-  padding: 12px 8px 4px 16px;
+  margin-bottom: 12px;
+  padding: 12px 8px 4px 14px;
   border-radius: var(--r-l);
   background: var(--card);
   box-shadow: var(--lift);

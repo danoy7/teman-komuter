@@ -57,15 +57,12 @@
 .sar .chv {
   transform: rotate(-45deg);
 }
-.hidn b {
-  color: var(--hl);
-}
 .hidn .si {
   flex: none;
   width: 16px;
   height: 16px;
   margin-top: 1px;
-  color: var(--hl);
+  color: var(--mu);
 }
 
 /* Hierarki tombol: hanya "Lihat jadwal" yang biru penuh; "Sekarang" tombol sekunder */
@@ -175,14 +172,14 @@
 @media (prefers-reduced-motion: no-preference) {
   #mn::before {
     transition:
-      transform 0.36s cubic-bezier(0.3, 1.2, 0.4, 1),
-      opacity 0.2s;
+      transform var(--g-pindah) cubic-bezier(0.3, 1.2, 0.4, 1),
+      opacity var(--g-cepat);
   }
   #mn button {
-    transition: color 0.2s;
+    transition: color var(--g-cepat);
   }
   #mn svg {
-    transition: transform 0.2s ease-out;
+    transition: transform var(--g-cepat) ease-out;
   }
   #mn button:active svg {
     transform: scale(0.86);
@@ -192,13 +189,30 @@
     --arah: 1;
   }
   .masuk {
-    animation: masuk 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) 0.07s both;
+    animation: masuk var(--g-pindah) cubic-bezier(0.2, 0.7, 0.2, 1) 0.07s both;
   }
   .keluar[hidden] {
     display: block !important;
     position: fixed;
     pointer-events: none;
-    animation: keluar 0.11s ease-out both;
+    animation: keluar var(--g-cepat) ease-out both;
+  }
+}
+/* Buka dan tutup: panahnya berputar, isi kartunya muncul */
+@media (prefers-reduced-motion: no-preference) {
+  .chv,
+  .chev,
+  summary::after,
+  summary .uj::after {
+    transition: transform var(--g-cepat) ease-out;
+  }
+  :is(.r, .lnc)[open] > :not(summary) {
+    animation: muncul var(--g-cepat) ease-out;
+  }
+}
+@keyframes muncul {
+  from {
+    opacity: 0;
   }
 }
 @keyframes masuk {
@@ -466,7 +480,6 @@ li.more .si {
 .thx {
   font-style: normal;
   font-weight: 700;
-  color: var(--hl);
 }
 
 /* Pilihan lin dan arah di Jadwal Seharian: satu baris */
@@ -552,7 +565,6 @@ li.more .si {
   font-weight: 500;
 }
 .tr.odd:not(.gone) .dn b {
-  color: var(--hl);
   font-weight: 700;
 }
 .tb > div > *:nth-child(3),

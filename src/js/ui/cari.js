@@ -28,7 +28,11 @@ B.onclick = () =>
   });
 // Hasil yang sedang tampil, atau KA berikutnya di layar awal, mengikuti pilihan baru.
 const refresh = () => (LZ ? go() : awUi());
+// Umpan balik singkat pada ikon yang baru ditekan
+const goyang = (e, ...transform) =>
+  CALM.matches || e.animate({ transform }, { duration: 200, easing: 'ease-out' });
 $('sw').onclick = () => {
+  goyang($('sw').firstElementChild, 'none', 'rotate(180deg)');
   setRoute(cb(), ca());
   if (LZ) go();
 };
@@ -270,6 +274,7 @@ $('fav').onclick = () => {
   else FAV.push({ a: ca(), b: cb() });
   LS.set('rute', FAV);
   favUi();
+  goyang($('fav').firstElementChild, 'none', 'scale(1.3)', 'none');
 };
 // Ketuk favorit: langsung cari KA dari sekarang.
 $('favl').onclick = (e) => {
@@ -520,7 +525,7 @@ function awUi() {
   // KA terdekat menjadi kartu utama; sesudahnya cukup baris ringkas.
   const [z0, ...lain] = R;
   let h = z0
-    ? `<button type="button" class="r uta" style="--lc:${lc((z0.jn ? z0.jn.legs[0] : z0).t.line)}">${times(z0.x, z0.y)}${info(z0)}</button>` +
+    ? `<button type="button" class="r uta">${times(z0.x, z0.y)}${info(z0)}</button>` +
       (lain.length
         ? `<div class="rks">${lain.map((z) => `<button type="button" class="r">${ringkasRow(z.x, z.y)}${info(z)}</button>`).join('')}</div>`
         : '') +

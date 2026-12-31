@@ -135,7 +135,7 @@ details[open] > summary .uj::after {
   font-weight: 600;
   padding: 4px 6px;
   background: var(--soft);
-  color: var(--hl);
+  color: var(--tx);
   border-radius: var(--r-p);
   white-space: nowrap;
   text-align: center;
@@ -147,7 +147,7 @@ details[open] > summary .uj::after {
 .stt.now {
   background: var(--ok);
   color: var(--on);
-  animation: go 1.2s infinite;
+  animation: go 1.2s 3;
   /* denyut di tepi, tulisannya tetap terbaca */
 }
 @keyframes go {
@@ -184,7 +184,7 @@ details[open] > summary .uj::after {
 }
 .tb > div {
   background: var(--soft);
-  color: var(--hl);
+  color: var(--mu);
   font-weight: 600;
   font-size: var(--f-xs);
 }
@@ -193,7 +193,6 @@ details[open] > summary .uj::after {
   font-size: var(--f-lg);
 }
 .tr > summary > b {
-  color: var(--hl);
   font-variant-numeric: tabular-nums;
 }
 .tb small {

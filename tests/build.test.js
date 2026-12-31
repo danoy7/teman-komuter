@@ -181,6 +181,16 @@ test('warna dan skala: kode warna hanya di daftar token, dan semua token terdefi
     assert.ok(all.includes(`var(${name}`), `${name} tidak terpakai`);
 });
 
+test('gerak: lamanya memakai token, kecuali gerak berulang dan yang mengikuti posisi KA', () => {
+  const dir = new URL('../src/css/', import.meta.url);
+  for (const f of readdirSync(dir)) {
+    const css = readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+    for (const [, v] of css.matchAll(/(?:transition|animation):\s*([^;]+);/g))
+      if (!/linear|^(datang|lambat|go) /.test(v))
+        assert.match(v, /^none|var\(--g-/, `${f}: gerak ${v}`);
+  }
+});
+
 test('kontras token: teks minimal 4,5:1, batas kolom dan garis fokus minimal 3:1', () => {
   const css = readFileSync(new URL('../src/css/base.css', import.meta.url), 'utf8');
   const hex = (n) => {

@@ -80,7 +80,15 @@ function showV(m, byBack, still) {
 document
   .querySelectorAll('[data-go]')
   .forEach((x) => (x.onclick = () => (x.focus({ preventScroll: true }), showV(x.dataset.go))));
-document.querySelectorAll('#mn button').forEach((x) => (x.onclick = () => showV(x.dataset.m)));
+// Cari Jadwal diketuk lagi saat hasilnya tampil: formulirnya dibuka. Tombol Ubah ada di atas, jauh dari jempol.
+document.querySelectorAll('#mn button').forEach(
+  (x) =>
+    (x.onclick = () => {
+      const lagi = VIEW == 'vc' && x.dataset.m == 'vc' && !$('fsr').hidden;
+      showV(x.dataset.m);
+      if (lagi) $('fsm').click();
+    }),
+);
 
 document
   .querySelectorAll('[data-back]')

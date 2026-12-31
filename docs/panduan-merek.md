@@ -86,6 +86,11 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
   menjadi tangan pada semua yang dapat diketuk. Aturannya satu, di `base.css`; jangan membuat gaya sendiri per tombol.
 
 - Ketebalan huruf: 400, 500, 600, 700.
+- Jam KA: 20 px di kartu dan papan, 16 px di baris ringkas dan tabel. Hanya sisa waktu KA terdekat yang 24 px.
+- Isi kartu mulai 14 px dari tepi kartu. Jarak antarkartu 12 px; di daftar KA yang panjang 8 px.
+- Lama gerak: `--g-cepat` 0,15 detik (panah, warna, isi kartu) dan `--g-pindah` 0,28 detik (menu dan jendela). Ikon yang
+  baru ditekan (tukar arah, bintang) bergerak 0,2 detik. Yang boleh berbeda hanya kereta di kepala, penanda posisi KA, dan
+  gerak berulang.
 - Transparansi: `--o-mati` (tombol dan ikon nonaktif), `--o-redup` (titik peta), `--o-samar` (stasiun di
   luar perjalanan). Yang sudah lewat tetapi perlu dibaca memakai teks `--mu`, bukan transparansi.
 - Lapisan: `--z-…`. Angka 1 sampai 5 hanya untuk urutan di dalam satu komponen.
@@ -106,7 +111,7 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
 | Lencana tenang   | `.kb.ol` `.wd`, `.stt`       | Keterangan dan hitung mundur                                                                                                                   |
 
 Warna lencana: "KA Pertama" dan acara `--pri`, "KA Terakhir" `--warn`, "Berangkat … lagi" `--ok`, "Paling dekat"
-`--ungu`, "Hanya Hari Kerja" dan "Segera" `--warnbg` dengan teks `--warn`, "Tetap di kereta" `--soft` dengan teks `--hl`.
+`--ungu`, "Hanya Hari Kerja" dan "Segera" `--warnbg` dengan teks `--warn`, "Tetap di kereta" `--soft` dengan teks `--tx`.
 Semuanya 13 px, tebal 600, dan bukan tombol.
 
 Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau ikon.
@@ -116,11 +121,15 @@ Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau i
 Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 
 - Jadwal mendahului pengaturan: keterangan dan pilihan di atas papan secukupnya, masing-masing satu baris.
-- Di daftar KA, hanya KA terdekat yang hitung mundurnya `--hl` tebal; yang lain `--mu` biasa.
+- Di layar awal dan di hasil, KA terdekat adalah kartu utama: sisa waktu 24 px di atas latar biru muda (`--pilih` ke
+  `--soft`), bukan warna lin, karena merah muda terkesan peringatan. Hitung mundur KA lain `--mu` biasa.
+- Biru `--hl` berarti dapat diketuk atau sedang dipilih. Judul, kepala tabel, jam, dan hitung mundur tidak memakainya.
+- Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya.
+- Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
+  Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
 - Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk
   satu tombol utama per layar, jadi tombol tukar (`.sw`) juga memakai `--pilih`.
-- Layar awal: KA terdekat adalah kartu utama (`#aw .uta`), dengan sisa waktu 24 px di atas campuran tipis warna linnya
-  (paling banyak 12%). KA sesudahnya baris ringkas. Rute yang sama tidak ditampilkan dua kali.
+- Layar awal: KA sesudah kartu utama cukup baris ringkas. Rute yang sama tidak ditampilkan dua kali.
 - Satu baris kabar, dan hanya bila perlu: KA terakhir sejak pukul 20.00, atau jadwal besok yang berbeda sejak pukul 12.00.
 - Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Paling banyak dua hal bergerak dalam satu layar.
 - Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).

@@ -80,7 +80,7 @@
 }
 .kb.ol {
   background: var(--soft);
-  color: var(--hl);
+  color: var(--tx);
   white-space: normal;
   text-align: left;
 }
@@ -103,7 +103,7 @@
   font-size: var(--f-xs);
   padding: 4px 10px;
   background: var(--soft);
-  color: var(--hl);
+  color: var(--mu);
   font-weight: 600;
 }
 
@@ -449,7 +449,7 @@ details.pre .d {
   display: flex;
   flex-direction: column;
   padding: 14px 14px 0;
-  animation: up 0.2s ease-out;
+  animation: up var(--g-pindah) ease-out;
 }
 @keyframes up {
   from {
@@ -472,7 +472,6 @@ details.pre .d {
   justify-content: space-between;
   margin-bottom: 10px;
   font-size: var(--f-xl);
-  color: var(--hl);
 }
 .pkx {
   border-radius: 50%;

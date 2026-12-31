@@ -26,9 +26,9 @@ $('vh').insertAdjacentHTML(
 <div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p></div>
 <div id="jw"></div>
 <div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span>KA terlambat?</span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button></div>
+<div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button></div>
 <div class="r jr" id="jd"></div>
 <p class="n">Perkiraan menurut jadwal, bukan GPS. Biarkan aplikasi terbuka dan tetap perhatikan pengumuman di kereta dan stasiun.</p>
-<div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Tetap Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button></div>
 </div>
 <button class="lnk" id="jc" type="button">‹ Cari Jadwal</button>
 </section>`,

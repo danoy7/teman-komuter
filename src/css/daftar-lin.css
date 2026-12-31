@@ -59,7 +59,7 @@
   cursor: pointer;
 }
 .hb g path {
-  transition: opacity 0.15s;
+  transition: opacity var(--g-cepat);
 }
 .hb:hover g path,
 .hb:has(g.on) g path {
@@ -264,7 +264,6 @@ details.lnc > summary .chev {
   border-bottom: 2px solid var(--mu);
   transform: rotate(45deg);
   margin: 0 6px 4px 0;
-  transition: transform 0.2s;
 }
 details.lnc[open] > summary .chev {
   transform: rotate(-135deg);

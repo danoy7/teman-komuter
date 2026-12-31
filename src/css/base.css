@@ -55,6 +55,11 @@
   --fokus: var(--tx); /* garis fokus keyboard; putih di kepala biru */
 
   /* bayangan: kartu, kartu terbuka, tombol utama, menu bawah */
+  /* lama gerak: umpan balik (panah, warna, isi kartu), dan perpindahan (menu, jendela). Kereta di kepala, penanda
+     posisi KA, dan gerak berulang punya lamanya sendiri. */
+  --g-cepat: 0.15s;
+  --g-pindah: 0.28s;
+
   --lift:
     0 1px 2px color-mix(in srgb, var(--tx) 4%, transparent),
     0 8px 24px color-mix(in srgb, var(--tx) 6%, transparent);
@@ -123,6 +128,13 @@ body {
     Roboto,
     sans-serif;
   padding-bottom: env(safe-area-inset-bottom);
+}
+/* Bawaan browser membuat tulisan tebal di dalam tulisan tebal menjadi 900, dan small di luar skala */
+b {
+  font-weight: 700;
+}
+small {
+  font-size: var(--f-xs);
 }
 body.noscroll {
   overflow: hidden;
@@ -392,8 +404,8 @@ main.booting > :not(#boot) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   background: var(--card);
-  padding: 12px;
-  margin-bottom: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
 }
 .f.one {
   grid-template-columns: minmax(0, 1fr);
@@ -462,6 +474,9 @@ main.booting > :not(#boot) {
   color: var(--hl);
   font-size: var(--f-xl);
   cursor: pointer;
+}
+.sw span {
+  display: block; /* berputar saat ditekan */
 }
 label,
 .lbl {
@@ -566,7 +581,6 @@ input::-webkit-date-and-time-value {
 .tour > b {
   display: block;
   margin-bottom: 4px;
-  color: var(--hl);
 }
 .tour button {
   border: 0;
@@ -605,7 +619,7 @@ input::-webkit-date-and-time-value {
 .bt h3 {
   margin: 16px 2px 6px;
   font-size: var(--f-lg);
-  color: var(--hl);
+  color: inherit;
 }
 .bt h3:first-child {
   margin-top: 4px;
