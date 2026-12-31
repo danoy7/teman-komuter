@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+  muatUlang,
   akhiri,
   at,
   browser,
@@ -457,7 +458,7 @@ await check('pemilih stasiun menerima singkatan dan salah ketik', async () => {
 await check('rute pindah KA hanya menyuruh pindah ke KA berikutnya', async () => {
   const p = await fresh('17:45:00');
   await p.goto(server.url + '#r=BKS-JAKK');
-  await p.reload();
+  await muatUlang(p);
   assert.equal(await p.isVisible('#g'), false, 'KA langsung baru ada pukul 21.09');
   assert.match(
     await p.textContent('#s'),

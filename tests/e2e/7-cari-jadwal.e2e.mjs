@@ -103,14 +103,20 @@ await check('Cari Jadwal: stasiun naik dan turun terlihat bersama di laptop keci
   assert.equal(await lewat.locator('.xc').count(), 0);
   assert.equal(await lewat.locator('.ic[aria-label="Lin Bogor"]').count(), 1);
   assert.match(await turun.first().locator('.hub').textContent(), /MRT Jakarta.*LRT Jabodebek/);
-  const kiri = await p.$$eval('#o .r[open] li.x', ([e]) => {
-    const r = document.createRange();
-    r.selectNodeContents(e.querySelector('span').firstChild);
-    return [r, e.querySelector('.xl'), e.querySelector('.xc')].map(
-      (x) => x.getBoundingClientRect().left,
-    );
-  });
-  assert.ok(Math.max(...kiri) - Math.min(...kiri) <= 1, kiri.join());
+  const sejajar = () =>
+    p.$$eval('#o .r[open] li.x', ([e]) => {
+      const r = document.createRange();
+      r.selectNodeContents(e.querySelector('span').firstChild);
+      return [r, e.querySelector('.xl'), e.querySelector('.xc')].map(
+        (x) => x.getBoundingClientRect().left,
+      );
+    });
+  for (const jarak of ['', '0.05em']) {
+    // Huruf di Linux dan sebagian ponsel lebih lebar daripada di Mac
+    await p.$eval('#o', (e, j) => (e.style.letterSpacing = j), jarak);
+    const kiri = await sejajar();
+    assert.ok(Math.max(...kiri) - Math.min(...kiri) <= 1, kiri.join());
+  }
   await p.context().close();
   // Jumlah stasiun singgah ada di tombol pembukanya
   const q = await klender('#r=KLD-SUD', '16:40:00');

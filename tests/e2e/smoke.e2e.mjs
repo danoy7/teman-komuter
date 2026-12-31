@@ -20,7 +20,17 @@ const jalankan = (f) =>
     for (const s of [p.stdout, p.stderr]) s.on('data', (d) => (teks += d));
     p.on('close', (kode) => {
       console.log(`# ${f}\n${teks.trimEnd()}`);
-      if (kode) gagal.push(f);
+      if (kode) {
+        gagal.push(f);
+        // Di GitHub, sebabnya tampil di ringkasan pull request, tanpa membuka catatan lengkapnya.
+        const sebab = teks
+          .split('\n')
+          .filter((l) => !l.startsWith('ok  -'))
+          .join('\n')
+          .trim();
+        const isi = sebab.slice(0, 1500).replace(/%/g, '%25').replace(/\n/g, '%0A');
+        if (process.env.GITHUB_ACTIONS) console.log(`::error title=${f}::${isi}`);
+      }
       ok();
     });
   });

@@ -255,7 +255,9 @@ details.pre .d {
   background: var(--bd);
 }
 .d b {
-  min-width: 46px;
+  min-width: calc(
+    var(--f-md) * 3.2
+  ); /* cukup untuk jam pada huruf yang lebar, jadi kolomnya selalu sejajar */
   font-variant-numeric: tabular-nums;
 }
 .d li > span {
@@ -308,7 +310,7 @@ details.pre .d {
 }
 .d li > .hub {
   flex: 0 0 100%;
-  padding-left: max(58px, calc(var(--f-md) * 2.9 + 12px)); /* lebar jam dan jaraknya */
+  padding-left: calc(var(--f-md) * 3.2 + 12px); /* lebar jam dan jaraknya */
 }
 .d li.e > .hub .xl {
   flex: 0 0 100%;
