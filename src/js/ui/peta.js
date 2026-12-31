@@ -2,6 +2,8 @@
 // Leaflet dan geo.json (koordinat stasiun, jalur rel) baru diunduh saat menu Peta pertama dibuka.
 let MPF = new Set(LK); // lintas yang ditampilkan
 let MSEL = null; // nomor KA yang dipilih
+let MJAUH = false; // peta pernah pergi mengikuti KA sejak terakhir memuat rute
+let ASAL = null; // tombol yang membuka peta: fokus kembali ke sana
 let MFOL = null; // nomor KA yang diikuti; berlaku selama KA itu juga yang dipilih
 let MZ = false; // sedang diperbesar atau diperkecil
 let MAP = null; // peta Leaflet setelah siap
@@ -101,7 +103,10 @@ function mapReady() {
     MWAIT = null;
     // Tab lama setelah versi baru terbit: berkas petanya sudah tidak ada, hanya muat ulang yang menolong.
     $('mpm').innerHTML =
-      'Peta belum bisa dimuat. Coba lagi atau muat ulang halaman ini.<br><button type="button">Coba Lagi</button>';
+      (navigator.onLine
+        ? 'Peta belum bisa dimuat. Coba lagi atau muat ulang halaman ini.'
+        : 'Peta belum tersimpan di perangkat ini. Buka sekali saat ada internet; sesudah itu peta bisa dibuka tanpa sinyal.') +
+      '<br><button type="button">Coba Lagi</button>';
     $('mpm').querySelector('button').onclick = mapUpd;
   });
   return MWAIT;
@@ -176,7 +181,9 @@ function drawMap() {
       [-5.75, 107.85],
     ],
     maxBoundsViscosity: 0.8,
-  }).setView(PTA.di ? MGEO.stations[ca()] : [-6.2, 106.835], tight ? 12 : 13);
+  });
+  if (PTA.di) pusatkan();
+  else MAP.setView([-6.2, 106.835], tight ? 12 : 13);
   MAP.attributionControl.setPrefix(false);
   // Hanya ubin peta yang mengirim nama situs (bukan alamat lengkap); diwajibkan oleh OpenStreetMap.
   const tiles = L.tileLayer(OSM, {
@@ -340,17 +347,25 @@ function mapRoute(legs) {
     }
   }
   const key = [...segs].join();
-  if (MRT?.key == key) return; // rute yang sama: letak peta pilihan pengguna tidak diubah
+  // Rute yang sama: letak peta pilihan pengguna tidak diubah, kecuali petanya pergi mengikuti KA.
+  if (MRT?.key == key) return MJAUH && keRute();
   MRT = { key, codes, segs, ends };
   MPF = new Set(LK);
   lineUi();
   if (!MAP) return; // drawMap menyusul
-  follow(null);
-  fitRoute(!CALM.matches);
+  keRute();
   mapUpd();
+}
+// Berhenti mengikuti KA, lalu peta kembali memuat seluruh rute yang ditonjolkan.
+function keRute() {
+  follow(null);
+  MJAUH = false;
+  fitRoute(!CALM.matches);
 }
 function fitRoute(animate) {
   if (!MRT) return;
+  // Leaflet mengabaikan perintah selama peta masih memperbesar diri
+  if (MZ) return MAP.once('zoomend', () => fitRoute(animate));
   const pts = MRT.codes.slice(1).flatMap((c, n) => railPts(MRT.codes[n], c));
   if (pts.length) MAP.fitBounds(pts, { padding: [56, 56], maxZoom: 14, animate });
 }
@@ -373,6 +388,7 @@ $('mpn').onclick = () => showNames($('mpn'), $('mpf'));
 function follow(no) {
   if (MFOL == no) return;
   MFOL = no;
+  if (no) MJAUH = true;
   if (no && MAP.getZoom() < 15) {
     MZ = true; // sampai zoomend
     MAP.setView(MTRN.get(no).getLatLng(), 15, { animate: !CALM.matches });
@@ -382,6 +398,7 @@ function follow(no) {
 
 // Dari kartu jadwal: buka peta dan langsung ikuti KA itu.
 async function trackKa(no) {
+  ASAL = document.activeElement;
   if (!WIDE.matches) showV('vp');
   pickLine('', true);
   await mapUpd();
@@ -531,9 +548,10 @@ function mapInfo(no, P) {
   const id = document.activeElement.id;
   e.innerHTML = MINF = h;
   if (/^mi/.test(id)) $(id)?.focus({ preventScroll: true });
-  if (p) $('mif').onclick = () => follow(MFOL == no ? null : no);
+  if (p) $('mif').onclick = () => (MFOL == no ? keRute() : follow(no));
   $('mix').onclick = () => {
-    MSEL = MFOL = null;
+    if (MFOL) keRute();
+    MSEL = null;
     e.innerHTML = MINF = '';
     mapUpd();
   };
@@ -544,7 +562,7 @@ setInterval(() => MAP && !document.hidden && mapUpd(), 1000);
 // Peta yang sama dengan menu Peta dipinjam ke atas formulir sampai jadwal dicari, dan lagi saat formulirnya dibuka. Formulir menutupinya saat halaman
 // digulir. Tidak tampil untuk pengguna baru dan pemilik rute favorit (kartunya didahulukan), selama Mode Perjalanan,
 // bila ruangnya sempit, saat luring, di jaringan lambat, dan dalam mode hemat data.
-const RUANG = matchMedia('(min-height: 600px) and (orientation: portrait)');
+const RUANG = matchMedia('(min-height: 640px) and (orientation: portrait)');
 const PTA = {
   boleh:
     navigator.onLine &&
@@ -558,6 +576,17 @@ const PTA = {
   // berubah saat digulir.
   sempit: window.innerHeight < 762,
 };
+// Peta di atas formulir digeser sedikit (stasiun asal tetap terlihat) supaya cukup 2 × 2 gambar peta, bukan 2 × 3 atau 3 × 3.
+function pusatkan() {
+  const p = MAP.project(MGEO.stations[ca()], 12);
+  const s = MAP.getSize();
+  for (const k of ['x', 'y']) {
+    const batas = Math.round(p[k] / 256) * 256; // tepi gambar peta terdekat
+    const sisa = Math.max(0, 255 - s[k] / 2);
+    p[k] = Math.min(batas + sisa, Math.max(batas - sisa, p[k]));
+  }
+  MAP.setView(MAP.unproject(p, 12), 12, { animate: false });
+}
 function petaAtas() {
   const ada =
     PTA.boleh &&
@@ -585,7 +614,7 @@ function petaAtas() {
       MSEL = MFOL = null;
       $('mpi').innerHTML = MINF = '';
       MAP.invalidateSize({ animate: false });
-      MAP.setView(MGEO.stations[PTA.pusat], 12, { animate: false });
+      pusatkan();
       mapUpd();
     },
     () => {

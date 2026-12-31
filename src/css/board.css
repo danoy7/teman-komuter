@@ -1,11 +1,25 @@
-/* Per stasiun: info stasiun, papan keberangkatan, tabel seharian; daftar lintas */
+/* Per stasiun: papan keberangkatan. Yang hanya untuk Jadwal Seharian ada di seharian.css */
 .sti {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0 12px;
-  margin: -6px 2px 6px;
+  margin: -4px 2px 4px;
+}
+#shi {
+  margin: -2px 2px 8px;
+}
+#shi:empty {
+  display: none;
+}
+/* Jam sekarang, atau tanggal jadwalnya */
+#pn {
+  font-size: var(--f-md);
+  color: var(--mu);
+}
+#pn .lnk {
+  display: block;
 }
 .sti .lnk {
   margin: 0;
@@ -37,43 +51,25 @@
   font-size: var(--f-md);
 }
 .fbc {
-  font-size: var(--f-md);
+  color: var(--tx);
   font-weight: 700;
-  flex: none;
+  font-variant-numeric: tabular-nums;
 }
-.fbg,
 .fr1 {
   display: grid;
-  grid-template-columns: 3.625rem minmax(0, 1fr) auto;
+  grid-template-columns: 3.625rem minmax(0, 1fr);
   gap: 8px;
   align-items: center;
 }
-.fbg {
-  padding: 8px 14px;
-  font-weight: 500;
-  color: var(--mu);
-  border-bottom: 1px solid var(--bd);
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: var(--f-xs);
-}
-.fbg span:last-child {
-  text-align: right;
-}
-.fbr > summary,
-.tr > summary {
+.fbr > summary {
   cursor: pointer;
   list-style: none;
 }
-.fbr > summary::-webkit-details-marker,
-.tr > summary::-webkit-details-marker {
+.fbr > summary::-webkit-details-marker {
   display: none;
 }
 .fbr > .d {
   margin: 0 14px 12px;
-}
-.tr > .d {
-  margin: 0 12px 12px;
 }
 /* Panah kecil sesudah nama tujuan: barisnya bisa dibuka */
 .uj {
@@ -103,10 +99,20 @@ details[open] > summary .uj::after {
   border-bottom: 0;
 }
 
-/* Lencana di baris sendiri selebar sisa baris, supaya tidak pecah di kolom tujuan yang sempit */
-.fr1 > .tbt,
-.tr > summary > .tbt {
-  grid-column: 2 / -1;
+/* Tujuan dan sisa waktu berdampingan. Lebar tujuan dihitung dari kata terpanjangnya: bila tidak muat, sisa
+   waktunya turun ke bawah tujuan, bukan menutupinya. Lencana selalu di baris sendiri. */
+.fr2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.fr2 .dn {
+  flex: 1 1 auto;
+  width: min-content;
+}
+.fr2 .tbt {
+  flex: 0 0 100%;
   margin-top: 0;
 }
 
@@ -130,7 +136,6 @@ details[open] > summary .uj::after {
   margin-top: 1px;
 }
 .stt {
-  justify-self: end;
   font-size: var(--f-xs);
   font-weight: 600;
   padding: 4px 6px;
@@ -163,59 +168,4 @@ details[open] > summary .uj::after {
 }
 .fbs b {
   color: var(--tx);
-}
-.tb {
-  background: var(--card);
-  border: 1px solid var(--bd);
-  border-radius: var(--r-m);
-  overflow: hidden;
-}
-.tb > div,
-.tr > summary {
-  display: grid;
-  gap: 6px;
-  padding: 10px 12px;
-  align-items: start;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-}
-.tr {
-  border-top: 1px solid var(--bd);
-  scroll-margin-top: 12px;
-}
-.tb > div {
-  background: var(--soft);
-  color: var(--mu);
-  font-weight: 600;
-  font-size: var(--f-xs);
-}
-
-.tr > summary {
-  font-size: var(--f-lg);
-}
-.tr > summary > b {
-  font-variant-numeric: tabular-nums;
-}
-.tb small {
-  color: var(--mu);
-}
-.tb .kb {
-  margin: 4px 4px 0 0;
-}
-.tb .lsw {
-  display: table;
-  margin-top: 4px;
-}
-/* Sudah lewat: diredupkan lewat warna, bukan opacity, agar tetap terbaca (sama dengan .r.gone) */
-.tr.gone {
-  background: color-mix(in srgb, var(--card) 70%, var(--bg));
-}
-.tr.gone > summary,
-.tr.gone > summary :is(b, .thx) {
-  color: var(--mu);
-}
-.tr.nxt {
-  background: var(--okbg);
-}
-.tr.lst {
-  background: var(--warnbg);
 }

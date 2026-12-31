@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
       - name: Pasang dependensi
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - name: Format
@@ -41,6 +41,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Uji e2e
         run: npm run test:e2e
+      # Safari di iPhone memakai WebKit; alur utamanya diuji singkat di sana.
+      - name: Pasang WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Uji WebKit
+        run: npm run test:webkit
       - name: Audit dependensi
         run: npm audit --audit-level=high
-        continue-on-error: true

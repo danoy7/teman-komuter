@@ -50,10 +50,9 @@ langsung, token mati, dan pasangan warna yang kontrasnya kurang.
 
 Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di daftarnya; baris pengumuman di Cari Jadwal selalu kuning.
 
-Pengumuman bertema: isi `"theme": "bts"` di `pemberitahuan.json` untuk warna ungu konser BTS
-(`--bts-1` `#b37eb5`, `--bts-2` `#a27eac`, `--bts-3` `#9b6c9a`, `--bts-4` `#87588e`, `--bts-5` `#5f2568`). Teks hanya
-memakai atau berada di atas `--bts-4` dan `--bts-5`; tiga warna yang lebih muda untuk hiasan.
-Tema `tahunbaru` (merah, `--thb-1` sampai `--thb-5`) mengikuti aturan yang sama.
+Pengumuman bertema: isi `"theme": "tahunbaru"` di `pemberitahuan.json` untuk warna merah Tahun Baru (`--thb-1` sampai
+`--thb-5`). Teks hanya memakai atau berada di atas `--thb-4` dan `--thb-5`; tiga warna yang lebih muda untuk hiasan. Tema
+yang acaranya sudah lewat dihapus bersama tokennya.
 
 Kepala aplikasi mengikuti waktu Jakarta: fajar 04.30, siang 06.30, senja 17.00, malam 18.30. Tiap waktu punya tiga
 token (`--fajar-1` sampai `-3`, `--senja-…`, `--malam-…`; siang `--hd1` sampai `--hd3`): kiri, kanan, dan cahaya. Teks
@@ -62,7 +61,7 @@ putih di atas dua yang pertama harus berkontras minimal 4,5:1. Isi halaman selal
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
 Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`, Bandara `#262262`, Merak `#00A651`,
 Walahar `#7A3E9D`. Sebagian terlalu terang untuk
-teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang; huruf di dalam ikon memakai `--tx`. Kontras teks minimal 4,5:1. Tema selalu terang.
+teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang (batang grafik bertepi `--lct`, warna lin yang digelapkan, agar kontrasnya minimal 3:1); huruf di dalam ikon memakai `--tx`. Kontras teks minimal 4,5:1. Tema selalu terang.
 
 ## Huruf dan sudut
 
@@ -110,7 +109,7 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
 | Lencana tenang   | `.kb.ol` `.wd`, `.stt`       | Keterangan dan hitung mundur                                                                                                                   |
 
 Warna lencana: "KA Pertama" dan acara `--pri`, "KA Terakhir" `--warn`, "Berangkat … lagi" `--ok`, "Paling dekat"
-`--ungu`, "Hanya Hari Kerja" dan "Segera" `--warnbg` dengan teks `--warn`, "Tetap di kereta" `--soft` dengan teks `--tx`.
+`--ungu`, "Hanya Hari Kerja" dan "Segera" `--warnbg` dengan teks `--warn`, "Tetap di kereta sampai …" `--soft` dengan teks `--tx`.
 Semuanya 13 px, tebal 600, dan bukan tombol.
 
 Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau ikon.
@@ -123,14 +122,26 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Di layar awal dan di hasil, KA terdekat adalah kartu utama: sisa waktu 16 px tebal di baris pertama, lalu jam 20 px, di atas latar biru muda (`--pilih` ke
   `--soft`), bukan warna lin, karena merah muda terkesan peringatan. Hitung mundur KA lain `--mu` biasa.
 - Biru `--hl` berarti dapat diketuk atau sedang dipilih. Judul, kepala tabel, jam, dan hitung mundur tidak memakainya.
-- Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya.
-- Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Jumlah stasiun singgah `--mu`,
-  posisi KA `--tx`, dan pembuka daftar stasiun tulisan biru tanpa latar, agar "Mulai Perjalanan" paling menonjol.
+- Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya, dari sebelum berangkat
+  sampai tiba, juga pada rute dengan pindah KA. Kalimatnya sama di kartu tertutup, kartu terbuka, dan Mode Perjalanan:
+  "KA menuju …" atau "KA berhenti di …" (`posisiKa` di `trainpos.js`). Segitiga kuningnya digambar, bukan huruf ▼.
+- Stasiun yang hanya dilewati cukup ikon lin terhubungnya; nama lengkap hanya di stasiun turun, supaya stasiun naik dan
+  turun terlihat bersama. Jumlah stasiun singgah ada di tombol pembukanya, tidak di baris sendiri.
+- Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Posisi KA `--tx`,
+  dan pembuka daftar stasiun tulisan biru tanpa latar, agar "Mulai Perjalanan" paling menonjol.
 - Jam, titik, dan label di daftar stasiun sejajar dengan nama stasiunnya, bukan di tengah baris.
+- Di kartu lin, kepalanya menjawab seberapa sering KA datang dan di stasiun mana. Isinya berurutan: arah, stasiun, KA pertama
+  dan terakhir, jarak waktu, lalu yang dilipat (grafik, rute, daftar stasiun).
+- Di Per Stasiun, baris KA sama di kedua tab (`kaRow`): jam 20 px, tujuan 16 px, lalu nomor KA dan waktu tiba 13 px, tanpa
+  judul kolom. Sisa waktu yang tidak muat turun ke bawah tujuannya, tidak menutupinya. Di Jadwal Seharian hanya KA berikutnya
+  yang memakai sisa waktu dan latar `--pilih`.
+- Nama arah paling banyak dua tujuan dan sama di semua menu. Arah yang tidak bisa dipilih tidak dibuatkan tombol.
 - Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
   Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
 - Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk
-  satu tombol utama per layar, jadi tombol tukar (`.sw`) juga memakai `--pilih`.
+  satu tombol utama per layar, jadi tombol tukar (`.sw`) dan tombol di kartu peta (`#mif`) juga memakai `--pilih`.
+- Hasil mendahului formulir: mengganti rute saat hasil tampil langsung mencari dan menciutkan formulirnya lagi, dan Waktu
+  tetap dilipat saat formulir dibuka.
 - Peta di atas formulir (ponsel tegak) hanya untuk dilihat; ketukannya membuka menu Peta. Tingginya sisa layar, sehingga
   tombol "Lihat Jadwal" dan jam KA terdekat tetap terlihat. Kartu sambutan dan Rute Favorit didahulukan: bila ada, petanya
   tidak tampil. Sesudah jadwal dicari, petanya hilang; membuka formulir
@@ -143,6 +154,9 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 
 ## Logo dan ikon
 
+- Kereta di kepala (`src/index.html`, kelas `.ha`) mengikuti kereta di poster KA Tambahan Tahun Baru 2027: muka berwarna
+  (`--ka` dan turunannya), badan samping tetap siluet yang memudar ke arah judul. Logo KAI di kacanya tidak ikut digambar.
+  Pantograf di atapnya menempel pada kabel listrik; bila kabel digeser, geser juga pantografnya.
 - Ikon: `public/favicon.svg` (tab peramban, ikon ponsel, pratinjau tautan). Gambarnya muka KRL yang sama dengan siluet
   di header (`src/index.html`, kelas `.ha`), tanpa logo KAI. Bila siluetnya berubah, sesuaikan ikonnya.
 - `node tools/merek.mjs` membuat ulang `icon-192.png`, `icon-512.png`, dan `og.jpg`.

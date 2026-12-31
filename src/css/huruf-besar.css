@@ -16,28 +16,35 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  /* Papan stasiun: jam dan status di baris pertama, tujuan di bawahnya */
-  .fbg {
-    display: none;
+  /* Daftar perhentian: lama perjalanan atau lencana turun ke bawah nama stasiun */
+  .d li {
+    --jam: max(58px, calc(var(--f-md) * 2.9 + 12px));
+    flex-wrap: wrap;
+    row-gap: 0;
   }
-  .fr1,
-  .tb > div,
-  .tr > summary {
-    grid-template-columns: auto minmax(0, 1fr);
+  .d li > span:not(.hub) {
+    flex: 1 0 calc(100% - var(--jam));
+    overflow-wrap: anywhere;
   }
-  .fr1 .dn,
-  .tb .dn {
-    grid-area: 2 / 1 / 3 / -1;
+  .d li > em {
+    margin-left: var(--jam);
   }
-  .fr1 .stt {
-    grid-area: 1 / 2;
+  .d li:has(> .hub) > em {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 0;
   }
-  .fr1 > .tbt,
-  .tr > summary > .tbt {
-    grid-column: 1 / -1;
+  .d li:has(> .hub) > span {
+    grid-column: 2 / -1;
   }
-  .tb > div > *:nth-child(3),
-  .tr > summary > *:nth-child(3) {
-    grid-area: 1 / 2;
+  .xc {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  /* Papan stasiun: jam di baris pertama, tujuan di bawahnya */
+  .fr1 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }

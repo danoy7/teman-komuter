@@ -69,11 +69,12 @@
   color: var(--tx);
   font-weight: 600;
 }
-/* Papan stasiun: kolomnya sempit, cukup tulisan tebal */
+/* Papan stasiun: kedua jalur sama-sama tulisan biasa */
 .dn .via {
   padding: 0;
+  color: inherit;
+  font-weight: 400;
   background: none;
-  white-space: normal;
 }
 .kb.am {
   background: var(--ungu);
@@ -254,7 +255,8 @@ details.pre .d {
   background: var(--bd);
 }
 .d b {
-  min-width: 46px;
+  /* selebar jam (empat angka dan titik), juga pada baris bertanda – */
+  min-width: max(46px, 4.6ch);
   font-variant-numeric: tabular-nums;
 }
 .d li > span {
@@ -298,6 +300,21 @@ details.pre .d {
   margin-top: 4px;
   align-items: center;
   gap: 4px 6px;
+}
+
+/* Di kartu: di bawah nama stasiun, sampai tepi kanan kartu. Satu kolom dengan namanya, jadi keduanya sejajar pada
+   huruf selebar apa pun. */
+.d li:has(> .hub) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+.d li > .hub,
+.d li > span:has(+ .hub) {
+  grid-column: 2 / -1;
+}
+.d li.e > .hub .xl {
+  flex: 0 0 100%;
 }
 
 /* Penanda posisi KA (perkiraan menurut jadwal), dianimasikan oleh ui/trainpos.js */
@@ -380,10 +397,14 @@ details.pre .d {
   }
 }
 .trs {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: var(--f-md);
   font-weight: 600;
   color: var(--tx);
+}
+/* Penanda di garis stasiun mulai sedikit di atas daftarnya: beri jarak dari penanda di kalimatnya */
+.trs + .d {
+  margin-top: 16px;
 }
 .trs small {
   font-weight: 400;
@@ -604,7 +625,12 @@ details.pre > summary .pt {
   flex: 1;
   min-width: 0;
 }
+/* Bentuk yang sama dengan penanda KA di garis stasiun. Digambar, bukan huruf ▼ yang bentuknya berbeda di tiap perangkat. */
 .tmk {
-  font-style: normal;
-  color: var(--yel);
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  margin-right: 6px;
+  background: var(--yel);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }

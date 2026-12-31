@@ -341,7 +341,7 @@ main:has(#vj:not([hidden])) #jb {
   fill: var(--yel);
 }
 /* Kartu terbuka: posisi KA sudah disebut di atas daftar stasiunnya, dan tidak ada kereta yang bergerak */
-.r[open]:has(> .pre) > summary :is(.posg, .posk) {
+.r[open]:has(.pre, .trs) > summary :is(.posg, .posk) {
   display: none;
 }
 .r[open] .posg i {

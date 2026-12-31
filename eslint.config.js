@@ -44,6 +44,18 @@ const browser = Object.fromEntries(
   ].map((k) => [k, 'readonly']),
 );
 const pekerja = ['self', 'Headers', 'Response'].map((k) => [k, 'readonly']);
+const halaman = [
+  'DOMMatrix',
+  'Event',
+  'KeyboardEvent',
+  'innerHeight',
+  'innerWidth',
+  'performance',
+  'scrollTo',
+  'scrollY',
+  'tumpuk',
+  'visualViewport',
+].map((k) => [k, 'readonly']);
 const node = Object.fromEntries(
   [
     'process',
@@ -126,7 +138,9 @@ const core = [
   'departures',
   'groups',
   'rowStatus',
+  'boardRow',
   'boardRows',
+  'menuju',
   'positions',
   'DWELL',
   'carSize',
@@ -138,6 +152,7 @@ const core = [
   'hourly',
   'headway',
   'lineHeadway',
+  'rata',
   'LEVELS',
   'THEMES',
   'noticeReq',
@@ -205,6 +220,20 @@ export default [
       'no-const-assign': 'error',
       'no-dupe-keys': 'error',
       'no-unreachable': 'error',
+    },
+  },
+  // Uji browser: fungsi di dalam evaluate() berjalan di halaman, jadi nama peramban ikut dikenal.
+  {
+    files: ['tests/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...browser, ...node, ...Object.fromEntries(halaman) },
+    },
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
+      'no-redeclare': 'error',
     },
   },
   {

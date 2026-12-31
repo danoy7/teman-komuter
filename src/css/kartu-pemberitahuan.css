@@ -1,0 +1,148 @@
+/* Kartu di halaman Pemberitahuan (berkas kedua, lihat ui/jalan.js) */
+.nlv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--f-xs);
+  font-weight: 600;
+  color: var(--nc);
+  flex: none;
+}
+.nlv i {
+  text-transform: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-s);
+  background: var(--nc);
+  color: var(--on);
+  font-style: normal;
+  font-size: var(--f-xs);
+  font-weight: 600;
+}
+.nt {
+  background: var(--card);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+  padding: 14px 16px 16px;
+  margin-bottom: 12px;
+  font-size: var(--f-md);
+}
+.nth {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.nt h3 {
+  margin: 0;
+  font-size: var(--f-xl);
+  font-weight: 700;
+  line-height: var(--l-rapat);
+}
+.nt p {
+  margin: 8px 0 0;
+  line-height: var(--l-isi);
+}
+.nt .nwh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--nc);
+}
+.nt .ntk {
+  margin-top: 14px;
+  font-size: var(--f-xs);
+  color: var(--mu);
+}
+/* Daftar KA acara: rute di kiri, jam sejajar di kanan */
+.ntl {
+  margin-top: 8px;
+  padding: 10px 12px 4px;
+  border-radius: var(--r-m);
+  background: var(--soft);
+}
+.ntl h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: var(--f-md);
+  font-weight: 700;
+}
+.ntl ul,
+.ntu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ntl li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--bd);
+  font-size: var(--f-md);
+}
+.ntj {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 12px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.ntu {
+  margin-top: 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.ntu li {
+  margin-top: 4px;
+  line-height: var(--l-isi);
+}
+.ntu li::marker {
+  color: var(--mu);
+}
+
+/* ===== Pengumuman bertema: lima warna berurutan sebagai pita, warna tertua untuk teks ===== */
+.tm-tahunbaru {
+  --t1: var(--thb-1);
+  --t2: var(--thb-2);
+  --t3: var(--thb-3);
+  --t4: var(--thb-4);
+  --t5: var(--thb-5);
+}
+.tm {
+  --nc: var(--t5);
+  --pita: linear-gradient(
+    90deg,
+    var(--t1) 0 20%,
+    var(--t2) 20% 40%,
+    var(--t3) 40% 60%,
+    var(--t4) 60% 80%,
+    var(--t5) 80%
+  );
+}
+.nt.tm {
+  background-image: var(--pita);
+  background-repeat: no-repeat;
+  background-size: 100% 6px;
+  padding-top: 20px;
+}
+.tm h3,
+.tm .ntj {
+  color: var(--t5);
+}
+.tm .ntl {
+  background: color-mix(in srgb, var(--t1) 14%, var(--card));
+}
+.tm .ntl li {
+  border-color: color-mix(in srgb, var(--t2) 38%, var(--card));
+}

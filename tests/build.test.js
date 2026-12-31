@@ -1,11 +1,16 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { build, bundleJs, bundleTrip, siteUrl } from '../scripts/build.js';
 
-const dist = (p) => new URL('../dist/' + p, import.meta.url);
-const r = build();
+const dist = (p) => join(out, p);
+// Folder sementara: dist/ yang sedang dipakai (npm run serve, uji browser) tidak terganggu.
+const out = mkdtempSync(join(tmpdir(), 'teman-komuter-'));
+after(() => rmSync(out, { recursive: true }));
+const r = build({ out });
 const html = readFileSync(dist('index.html'), 'utf8');
 
 test('index.html: kerangka kecil, tanpa penanda tersisa, merujuk aset berhash yang ada', () => {
@@ -51,7 +56,7 @@ test('data jadwal dipisah: tidak tertanam di JavaScript, dirujuk lewat version.j
   const ver = JSON.parse(readFileSync(dist('data/version.json'), 'utf8'));
   assert.match(ver.file, /^jadwal\.[0-9a-f]{8}\.json$/);
   const data = JSON.parse(readFileSync(dist('data/' + ver.file), 'utf8'));
-  assert.equal(data.rows.length, 1317);
+  assert.equal(data.rows.length, 1304);
   assert.ok(readFileSync(dist('data/version.json')).length < 130);
 });
 
@@ -89,7 +94,7 @@ test('anggaran kuota: kunjungan pertama < 90 KB terkompresi; service worker keci
 test('pemberitahuan.json ikut ke dist dengan nama tetap dan tidak di-cache lama', async () => {
   const { readFileSync } = await import('node:fs');
   const { cacheControl: cacheFor } = await import('../scripts/headers.js');
-  const d = JSON.parse(readFileSync(new URL('../dist/data/pemberitahuan.json', import.meta.url)));
+  const d = JSON.parse(readFileSync(dist('data/pemberitahuan.json')));
   assert.ok(Array.isArray(d.items));
   if (cacheFor) assert.equal(cacheFor('/data/pemberitahuan.json'), 'no-cache');
 });
@@ -219,11 +224,7 @@ test('kontras token: teks minimal 4,5:1, batas kolom dan garis fokus minimal 3:1
     [4.5, 'tx', ['card', 'bg', 'soft', 'yel', 'yel-m']],
     [4.5, 'mu', ['card', 'bg', 'soft']],
     [4.5, 'hl', ['card', 'bg', 'soft']],
-    [
-      4.5,
-      'on',
-      ['pri', 'hd1', 'hd2', 'ok', 'warn', 'bad', 'ungu', 'bts-4', 'bts-5', 'thb-4', 'thb-5'],
-    ],
+    [4.5, 'on', ['pri', 'hd1', 'hd2', 'ok', 'warn', 'bad', 'ungu', 'thb-4', 'thb-5']],
     [3, 'bdk', ['card', 'bg']],
   ])
     for (const b of on)

@@ -26,13 +26,14 @@ function nRender() {
     ? `<button type="button" class="nbn lv-${act[0].level}${baru.length ? '' : ' lama'}" aria-label="${esc(say)}">${MEGA}<b>${esc(names)}</b>${baru.length ? `<i>${baru.length}</i>` : ''}<span class="chv"></span></button>`
     : '';
   $('nls').innerHTML = act.length
-    ? act.map((n) => nCard(n)).join('')
+    ? act.map(SIAP ? SIAP.nCard : (n) => `<h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>`).join('')
     : '<p class="n">Tidak ada pemberitahuan saat ini. Aplikasi ini tidak memantau gangguan dan keterlambatan; lihat kci.id atau akun @commuterline.</p>';
   $('nsrc').textContent = NTC.updated ? `Diperbarui ${fdate(NTC.updated)}.` : '';
   if (NTC.items.length) petaAtas(); // ruang petanya berkurang
 }
 
-function nSeenAll() {
+async function nSeenAll() {
+  if (!SIAP) await jalan(); // kartunya digambar berkas kedua; bila gagal diunduh, cukup judul dan isinya
   const act = activeNotices(NTC.items, opDate());
   const ns = LS.get('nseen', []);
   const old = Array.isArray(ns) ? ns.filter((x) => typeof x === 'string') : [];

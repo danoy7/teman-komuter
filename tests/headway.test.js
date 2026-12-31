@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T, forDay } from '../src/js/core/trips.js';
-import { headway, hourly, lineHeadway, refStation, departuresAt } from '../src/js/core/headway.js';
+import {
+  headway,
+  hourly,
+  lineHeadway,
+  rata,
+  refStation,
+  departuresAt,
+} from '../src/js/core/headway.js';
 
 test('headway: rata-rata dan selang terpanjang dalam rentang', () => {
   assert.deepEqual(headway([360, 370, 380, 400, 600], 360, 420), { avg: 13, max: 20, n: 4 });
@@ -74,4 +81,25 @@ test('headway di stasiun pilihan; stasiun ujung memakai kedatangan', () => {
   // Stasiun yang bukan milik lin: kembali ke stasiun tersibuk.
   const x = lineHeadway(K, 'B', 'TNG')[0];
   assert.equal(x.auto, true);
+});
+
+test('KA pertama dan terakhir: waktunya di stasiun hitungan, beserta tujuan atau asalnya', () => {
+  const K = forDay(T, 'K');
+  const di = (at, dir) => lineHeadway(K, 'B', at).find((d) => d.dir == dir);
+  const nambo = di('NMO', 'Jakarta Kota');
+  assert.deepEqual([nambo.first, nambo.firstTo], [4 * 60 + 55, 'JAKK']);
+  assert.deepEqual([nambo.last, nambo.lastTo], [22 * 60 + 50, 'DP']); // KA terakhir tidak sampai Jakarta Kota
+  // Di stasiun ujung yang dihitung kedatangan: yang disebut asalnya.
+  const bogor = di('BOO', 'Bogor/Nambo');
+  assert.equal(bogor.arrive, true);
+  assert.notEqual(bogor.lastTo, 'BOO');
+});
+
+test('jadwal rata hanya bila keempat waktunya hampir sama', () => {
+  const [K, L] = [forDay(T, 'K'), forDay(T, 'L')];
+  for (const k of ['P', 'A']) for (const d of lineHeadway(K, k)) assert.equal(rata(d), 30, k);
+  // Hari libur, Lin Bandara tiap 30 menit tetapi malamnya 50-60 menit: bukan "sepanjang hari".
+  for (const d of lineHeadway(L, 'A')) assert.equal(rata(d), 0);
+  for (const d of lineHeadway(K, 'B')) assert.equal(rata(d), 0);
+  assert.equal(rata(lineHeadway(K, 'B', 'NMO')[0]), 63);
 });

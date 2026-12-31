@@ -18,6 +18,20 @@ test('matchName: singkatan umum', () => {
   assert.equal(matchName('jkt kota', 'Jakarta Kota'), 0);
   assert.equal(matchName('tj priok', 'Tanjung Priok'), 0);
   assert.equal(matchName('ps senen', 'Pasar Senen'), 0);
+  for (const [q, n] of [
+    ['tn abang', 'Tanah Abang'],
+    ['pd cina', 'Pondok Cina'],
+    ['pdk ranji', 'Pondok Ranji'],
+    ['univ indonesia', 'Universitas Indonesia'],
+    ['lt agung', 'Lenteng Agung'],
+    ['rw buntu', 'Rawa Buntu'],
+    ['bj gede', 'Bojong Gede'],
+  ])
+    assert.deepEqual(
+      names.filter((x) => matchName(q, x) == 0),
+      [n],
+      q,
+    );
 });
 
 test('matchName: salah ketik ringan diterima, yang jauh ditolak', () => {
