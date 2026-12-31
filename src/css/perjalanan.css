@@ -196,19 +196,47 @@ p.jt {
   font-size: var(--f-lg);
   cursor: pointer;
 }
+/* Sambutan: kartu putih seperti formulir di bawahnya */
 .sapa {
-  padding-block: 6px 8px;
+  padding: 12px;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.sapa b,
+.sapa small {
+  display: block;
+  margin-right: 28px; /* tempat tombol tutup */
+}
+.sapa b {
+  font-size: var(--f-lg);
+  line-height: var(--l-sedang);
+}
+.sapa small {
+  color: var(--mu);
+  font-size: var(--f-xs);
 }
 .sapa div {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 4px -32px 0 0;
+  margin-top: 10px;
 }
 .sapa div button {
-  flex: 1 1 8rem;
-  padding-inline: 4px;
+  display: flex;
+  flex: 1 1 8.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--pilih);
+  color: var(--hl);
+  font-size: var(--f-md);
+  font-weight: 600;
+  cursor: pointer;
 }
 .baru {
   padding-block: 0;

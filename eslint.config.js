@@ -159,6 +159,7 @@ const core = [
   'showBootError',
   'bootSlow',
   'bootDone',
+  'kepala',
 ];
 // Nama tingkat atas di lapisan UI dipakai bersama antarberkas (satu lingkup skrip saat dibundel).
 const uiNames = new Set();

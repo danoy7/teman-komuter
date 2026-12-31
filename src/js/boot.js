@@ -4,6 +4,7 @@
 // diunduh lagi ketika Gapeka berubah. Hemat kuota: kunjungan berikutnya hanya ~100 byte untuk data.
 
 import { validateJadwal } from './core/validate.js';
+import { nowMin } from './core/time.js';
 
 let loadedFile = null;
 
@@ -32,6 +33,24 @@ export function installErrorBanner() {
       'Muat ulang halaman ini. Jika tetap gagal, perbarui browser Anda.',
     ),
   );
+}
+
+// Kepala mengikuti waktu Jakarta: warna langit (css/base.css) dan sapaan. Dipanggil sebelum jadwal dimuat,
+// lalu setiap 20 detik (js/ui/nav.js).
+export const langitOf = (m) =>
+  m < 270 || m >= 1110 ? 'malam' : m < 390 ? 'fajar' : m < 1020 ? 'siang' : 'senja';
+export const sapaanOf = (m) =>
+  'Selamat ' + (m < 240 || m >= 1110 ? 'malam' : m < 660 ? 'pagi' : m < 900 ? 'siang' : 'sore');
+export function kepala(m = nowMin()) {
+  const root = document.documentElement;
+  const l = langitOf(m);
+  document.querySelector('.hi small').textContent = sapaanOf(m);
+  if (root.dataset.langit == l) return;
+  root.dataset.langit = l;
+  // Bilah status ponsel menyatu dengan kepala
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root)
+    .getPropertyValue('--hd1')
+    .trim();
 }
 
 // Vercel Web Analytics (dimuat sesudah berkas ini) mengirim alamat halaman. Rute di belakang tanda #

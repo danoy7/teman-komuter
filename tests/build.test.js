@@ -198,6 +198,7 @@ test('kontras token: teks minimal 4,5:1, batas kolom dan garis fokus minimal 3:1
     return (x + 0.05) / (y + 0.05);
   };
   for (const [min, a, on] of [
+    [4.5, 'on', ['hd1', 'hd2', 'fajar-1', 'fajar-2', 'senja-1', 'senja-2', 'malam-1', 'malam-2']],
     [4.5, 'tx', ['card', 'bg', 'soft', 'yel', 'yel-m']],
     [4.5, 'mu', ['card', 'bg', 'soft']],
     [4.5, 'hl', ['card', 'bg', 'soft']],

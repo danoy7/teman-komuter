@@ -210,11 +210,13 @@ function dayCheck() {
   setDay(DAYAUTO ? autoDay() : DAY);
 }
 setInterval(() => {
+  kepala();
   dayCheck();
   if (!LZ) refreshStale();
 }, 20000);
 const wake = () => {
   if (document.hidden) return;
+  kepala();
   dayCheck();
   refreshStale();
 };

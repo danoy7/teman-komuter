@@ -13,6 +13,16 @@
   --hd1: #0a3f94;
   --hd2: #0b74c0;
   --hd3: #3fb4ea; /* cahaya di belakang siluet kereta */
+  /* langit kepala menurut waktu (js/boot.js): kiri, kanan, cahaya; siang memakai --hd1 sampai --hd3 */
+  --fajar-1: #2c3a86;
+  --fajar-2: #9c4a78;
+  --fajar-3: #ffb27a;
+  --senja-1: #3a2a78;
+  --senja-2: #b0472f;
+  --senja-3: #ffb35c;
+  --malam-1: #071a3d;
+  --malam-2: #143a70;
+  --malam-3: #3a6cb4;
   --ka: #f0692a; /* muka KA di header */
   --ac: #14b4c8;
   --yel: #ffb800; /* posisi KA, favorit, angka baru; teks di atasnya --tx */
@@ -158,6 +168,36 @@ select {
   position: relative;
   z-index: 1; /* menutupi isi menu lama yang sedang memudar */
 }
+/* Langit mengikuti waktu. Halamannya sendiri selalu terang. */
+[data-langit='fajar'] {
+  --hd1: var(--fajar-1);
+  --hd2: var(--fajar-2);
+  --hd3: var(--fajar-3);
+}
+[data-langit='senja'] {
+  --hd1: var(--senja-1);
+  --hd2: var(--senja-2);
+  --hd3: var(--senja-3);
+}
+[data-langit='malam'] {
+  --hd1: var(--malam-1);
+  --hd2: var(--malam-2);
+  --hd3: var(--malam-3);
+}
+/* Bintang, dan jendela kereta yang menyala */
+[data-langit='malam'] .hd::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 45%; /* tidak di belakang judul */
+  background:
+    radial-gradient(circle at 20px 12px, var(--on) 1px, transparent 1.6px),
+    radial-gradient(circle at 96px 40px, var(--hd3) 1px, transparent 1.6px),
+    radial-gradient(circle at 142px 8px, var(--on) 0.8px, transparent 1.4px);
+  background-size: 170px 58px;
+}
+[data-langit='malam'] .ha-k {
+  fill: color-mix(in srgb, var(--yel) 80%, transparent);
+}
 /* Siluet KA di header: ukurannya tetap, kelebihannya terpotong di kiri. */
 .ha {
   position: absolute;
@@ -165,8 +205,15 @@ select {
   bottom: 0;
   width: 643px;
   height: 60px;
+  animation: datang 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; /* meluncur masuk sekali saat aplikasi dibuka */
   /* badan KA memudar sebelum mencapai judul */
   mask-image: linear-gradient(90deg, transparent 79%, var(--tx) 91%);
+}
+@keyframes datang {
+  from {
+    opacity: 0;
+    transform: translateX(-72px);
+  }
 }
 .ha-w {
   stroke: color-mix(in srgb, var(--on) 40%, transparent);
@@ -242,7 +289,7 @@ select {
   letter-spacing: -0.01em;
 }
 .hi small {
-  /* tagline; tinggi kepala tetap sama */
+  /* tagline, lalu sapaan menurut waktu; tinggi kepala tetap sama */
   font-size: var(--f-xs);
   line-height: var(--l-rapat);
 }

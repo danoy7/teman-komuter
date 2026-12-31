@@ -259,7 +259,10 @@ function favNext() {
       }
       e.textContent =
         z.h + (z.v ? (z.x > n ? ` · Berangkat ${dm(z.x - n)} lagi` : ' · Berangkat sekarang') : '');
+      // Rute yang KA berikutnya sudah tampil di bawah formulir tidak diulang di sini
+      e.closest('li').hidden = !$('aw').hidden && favAt(ca(), cb()) == k;
     });
+  $('favs').hidden = !$('favl').querySelector('li:not([hidden])');
 }
 $('fav').onclick = () => {
   const n = favAt(ca(), cb());
@@ -493,6 +496,18 @@ function upcoming(a, b, n, max = 3) {
 let AWR = null; // KA teratas di KA Berikutnya
 // Rute pada kartu hasil nomor k, atau pada kartu teratas KA Berikutnya
 const awTop = (k) => (k ? SHOWN[k] : AWR && (AWR.jn?.legs || [AWR]));
+const ringkasRow = (x, y) =>
+  `<div class="rkj"><b><span class="kjt"><span class="sr">Berangkat </span>${fm(x)}</span><span class="sr">, ${durTxt(x, y)}, </span><span aria-hidden="true">–</span><span class="kjt"><span class="sr">tiba </span>${fm(y)}</span></b><span class="cdn cd" data-x="${x}"></span></div>`;
+// Satu baris kabar, hanya bila perlu: malam hari KA terakhir, atau sejak siang jadwal besok yang berbeda.
+function kabar(a, b, R) {
+  const n = opMin(nowMin());
+  const akhir = n < 20 * 60 ? '' : lastRow(a, b, directOf(a, b, TK, TCK), R[R.length - 1].x);
+  if (akhir || !DAYAUTO || n < 720 || n >= 1440) return akhir;
+  const besok = addDays(opDate(), 1);
+  if (typeOf(besok) == DAY) return '';
+  const why = reasonOf(besok);
+  return `<div class="hidn">${IC.cal}<span>Besok <b>${esc(why || 'hari kerja')}</b>, jadwalnya berbeda.</span></div>`;
+}
 let SEPI = {}; // isi layar awal saat tidak ada KA dalam 1 jam
 function awUi() {
   const [a, b] = [ca(), cb()];
@@ -501,10 +516,16 @@ function awUi() {
   $('aw').hidden = !on;
   AWR = R[0];
   if (!LZ) $('s').textContent = on ? '' : 'Pilih stasiun asal dan tujuan, lalu tekan Lihat Jadwal.';
-  let h = R.map(
-    (z) =>
-      `<button type="button" class="r">${times(z.x, z.y)}${infoRow(z.jn ? journeyInfo(z.jn) : directInfo(z), z)}${altNote(z)}</button>`,
-  ).join('');
+  const info = (z) => infoRow(z.jn ? journeyInfo(z.jn) : directInfo(z), z) + altNote(z);
+  // KA terdekat menjadi kartu utama; sesudahnya cukup baris ringkas.
+  const [z0, ...lain] = R;
+  let h = z0
+    ? `<button type="button" class="r uta" style="--lc:${lc((z0.jn ? z0.jn.legs[0] : z0).t.line)}">${times(z0.x, z0.y)}${info(z0)}</button>` +
+      (lain.length
+        ? `<div class="rks">${lain.map((z) => `<button type="button" class="r">${ringkasRow(z.x, z.y)}${info(z)}</button>`).join('')}</div>`
+        : '') +
+      kabar(a, b, R)
+    : '';
   if (on && !h) {
     const n = opMin(nowMin());
     // awUi dipanggil tiap 20 detik, sedangkan jawabannya tetap sama selama jam ini.
@@ -519,7 +540,10 @@ function awUi() {
     }
     h = SEPI.h;
   }
-  if ($('aw')._h !== h) $('aw').innerHTML = ($('aw')._h = h) && `<h2>KA Berikutnya</h2>${h}`;
+  if ($('aw')._h !== h)
+    $('aw').innerHTML =
+      ($('aw')._h = h) &&
+      `<h2>KA Berikutnya${favAt(a, b) < 0 ? '' : ' <small>★ Rute Favorit</small>'}</h2>${h}`;
   tick();
 }
 $('aw').onclick = (e) => {

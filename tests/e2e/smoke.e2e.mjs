@@ -764,7 +764,14 @@ await check('rute favorit: simpan, buka dari sekarang, arah pulang, hapus', asyn
   assert.equal(await q.getAttribute('#fav', 'aria-pressed'), 'true');
   await q.goto('about:blank'); // kunjungan baru, bukan muat ulang
   await q.goto(server.url);
+  // Rute yang sama dengan formulir tidak diulang; muncul lagi begitu tujuannya diganti
+  await q.waitForSelector('#aw .uta');
+  assert.equal(await q.isHidden('#favs'), true);
+  assert.match(await q.textContent('#aw h2'), /Rute Favorit/);
+  await q.click('#b');
+  await q.locator('#pkl [data-c="MRI"]').click();
   await q.waitForSelector('#favs:not([hidden])');
+  assert.doesNotMatch(await q.textContent('#aw h2'), /Rute Favorit/);
   await jam(q);
   await q.fill('#t1', '12:00');
   await q.click('#favl .fvr');
@@ -1893,6 +1900,47 @@ await check('KA terakhir untuk rute ini disebut di bawah hasil dan bisa dibuka',
   await p.context().close();
 });
 
+await check('layar awal: kepala menurut waktu, kartu utama, dan satu baris kabar', async () => {
+  // [waktu, tanggal, langit, sapaan, kabar]
+  for (const [t, d, langit, sapa, kabar] of [
+    ['05:20:00', '2026-12-29', 'fajar', 'Selamat pagi', null],
+    ['13:05:00', '2026-12-31', 'siang', 'Selamat siang', /^Besok libur nasional Tahun Baru 2027, /],
+    ['17:20:00', '2027-01-03', 'senja', 'Selamat sore', /^Besok hari kerja, /],
+    [
+      '20:40:00',
+      '2026-12-29',
+      'malam',
+      'Selamat malam',
+      /^KA terakhir .*berangkat pukul \d\d\.\d\d/,
+    ],
+  ]) {
+    const p = await fresh(t, d);
+    await p.waitForSelector('#aw .uta');
+    assert.equal(await p.getAttribute('html', 'data-langit'), langit);
+    assert.equal(await p.textContent('.hi small'), sapa);
+    assert.equal(
+      await p.getAttribute('meta[name="theme-color"]', 'content'),
+      await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--hd1')),
+    );
+    const k = p.locator('#aw .hidn');
+    assert.equal(await k.count(), kabar ? 1 : 0, t);
+    if (kabar) assert.match(await k.locator('span').textContent(), kabar);
+    // Sisa waktu di kartu utama paling besar; KA sesudahnya lebih ringkas
+    const [besar, jam, utama, baris] = await p.evaluate(() => {
+      const q = (x) => document.querySelector(x);
+      const px = (x) => parseFloat(getComputedStyle(q(x)).fontSize);
+      return [
+        px('#aw .uta .cdn'),
+        px('#aw .uta .kjt'),
+        q('#aw .uta').offsetHeight,
+        q('#aw .rks .r').offsetHeight,
+      ];
+    });
+    assert.ok(besar > jam && utama > baris * 1.5, [besar, jam, utama, baris].join());
+    await p.context().close();
+  }
+});
+
 await check('layar awal menandai KA terakhir', async () => {
   const p = await fresh('23:38:00', '2026-12-28');
   assert.match(await p.innerText('#aw .r'), /00\.17[\s\S]*KA Terakhir/);
@@ -2259,7 +2307,7 @@ await check('rute favorit: KA berikutnya tampil dan berganti setelah berangkat',
   await p.click('#fav');
   await p.reload();
   await p.click('#fsm'); // hasil dipulihkan, jadi formulirnya menciut
-  await p.waitForSelector('#favl small');
+  await p.waitForSelector('#favl small', { state: 'attached' });
   const isi = () => p.textContent('#favl small');
   const awal = await isi();
   assert.match(awal, /^17\.\d\d–17\.\d\d · Berangkat (\d+ menit lagi|sekarang)$/);
@@ -2272,7 +2320,7 @@ await check('rute favorit: KA berikutnya tampil dan berganti setelah berangkat',
     () => (localStorage.jkrl_rute = '[{"a":"MRI","b":"BKS"},{"a":"BKS","b":"MRI"}]'),
   );
   await q.reload();
-  await q.waitForSelector('#favl small');
+  await q.waitForSelector('#favl small', { state: 'attached' });
   assert.match(
     await q.locator('#favl small').first().textContent(),
     /^KA pertama Rabu, 9 Desember: \d\d\.\d\d$/,

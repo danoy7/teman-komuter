@@ -90,6 +90,11 @@ if (LS.get('baru', '') != BARU) {
     e.querySelector('details').addEventListener('toggle', sudah);
   } else sudah();
 }
+// Ikon tombol sambutan: lokasi (sama dengan di pemilih stasiun) dan penanda stasiun
+const IKS = [
+  '<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  '<path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.2"/>',
+].map((d) => `<svg class="si" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
 if (
   !LS.get('last', null) &&
   !daftar('rute').length &&
@@ -98,7 +103,7 @@ if (
 ) {
   $('form').insertAdjacentHTML(
     'afterbegin',
-    `<div class="sapa"><b>Biasanya naik dari mana?</b><button type="button" data-tutup aria-label="Tutup sambutan">✕</button><div><button type="button" class="ghost" id="sp1">Stasiun Terdekat</button><button type="button" class="ghost" id="sp2">Pilih Stasiun</button></div></div>`,
+    `<div class="sapa"><b>Biasanya naik dari mana?</b><small>Rute Anda diingat di perangkat ini.</small><button type="button" data-tutup aria-label="Tutup sambutan">✕</button><div><button type="button" id="sp1">${IKS[0]}Stasiun Terdekat</button><button type="button" id="sp2">${IKS[1]}Pilih Stasiun</button></div></div>`,
   );
   const sapa = document.querySelector('.sapa');
   const selesai = () => {
@@ -118,7 +123,7 @@ if (
       refresh();
       sapa.querySelector('b').textContent = `Dari ${N[c]} mau ke mana?`;
       sapa.querySelector('div').innerHTML =
-        '<button type="button" class="ghost" id="sp3">Pilih Tujuan</button>';
+        `<button type="button" id="sp3">${IKS[1]}Pilih Tujuan</button>`;
       $('sp3').onclick = tujuan;
     });
   $('sp2').onclick = asal;

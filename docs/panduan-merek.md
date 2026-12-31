@@ -3,7 +3,8 @@
 ## Nama dan janji
 
 - Nama: **Teman Komuter**, juga di bawah ikon ponsel (keputusan pemilik, 30 Desember 2026; sebelumnya "Jadwal Commuter Line").
-- Tagline: **Teman perjalanan Anda**. Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar.
+- Tagline: **Teman perjalanan Anda**. Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar;
+  begitu aplikasi siap, diganti sapaan menurut waktu ("Selamat pagi"). Pratinjau tautan tetap memakai tagline.
 - Deskripsi (sama di `index.html` dan `manifest.webmanifest`): "Teman perjalanan Anda: jadwal KRL delapan lin menurut Gapeka 2026, rute dengan pindah KA, panduan hingga tiba, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
 - Keterangan wajib di Bantuan dan pratinjau tautan: "Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter."
 - Jangan memakai logo KAI atau KAI Commuter. "Commuter Line" hanya ditulis untuk nama layanan, bukan
@@ -44,7 +45,7 @@ langsung, token mati, dan pasangan warna yang kontrasnya kurang.
 | `--yel`           | `#ffb800`             | Posisi KA, bintang, angka baru; teks di atasnya selalu `--tx`      |
 | `--yel-m`         | `#ffe38f`             | Awal gradasi baris pengumuman (ke `--yel`); teks di atasnya `--tx` |
 | `--ungu`          | `#6a4cc7`             | Lencana "Paling dekat" dengan jam tiba                             |
-| `--ac`            | `#14b4c8`             | Campuran tipis untuk latar sambutan dan saran; bukan untuk teks    |
+| `--ac`            | `#14b4c8`             | Campuran tipis untuk latar Hal Baru dan saran; bukan untuk teks    |
 | `--okbg`          | campuran `--ok` 10%   | Latar KA berikutnya                                                |
 | `--warnbg`        | campuran `--warn` 12% | Latar KA terakhir, "Segera", dan peringatan; teksnya `--warn`      |
 
@@ -54,6 +55,10 @@ Pengumuman bertema: isi `"theme": "bts"` di `pemberitahuan.json` untuk warna ung
 (`--bts-1` `#b37eb5`, `--bts-2` `#a27eac`, `--bts-3` `#9b6c9a`, `--bts-4` `#87588e`, `--bts-5` `#5f2568`). Teks hanya
 memakai atau berada di atas `--bts-4` dan `--bts-5`; tiga warna yang lebih muda untuk hiasan.
 Tema `tahunbaru` (merah, `--thb-1` sampai `--thb-5`) mengikuti aturan yang sama.
+
+Kepala aplikasi mengikuti waktu Jakarta: fajar 04.30, siang 06.30, senja 17.00, malam 18.30. Tiap waktu punya tiga
+token (`--fajar-1` sampai `-3`, `--senja-…`, `--malam-…`; siang `--hd1` sampai `--hd3`): kiri, kanan, dan cahaya. Teks
+putih di atas dua yang pertama harus berkontras minimal 4,5:1. Isi halaman selalu terang.
 
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
 Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`, Bandara `#262262`, Merak `#00A651`,
@@ -114,6 +119,10 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Di daftar KA, hanya KA terdekat yang hitung mundurnya `--hl` tebal; yang lain `--mu` biasa.
 - Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk
   satu tombol utama per layar, jadi tombol tukar (`.sw`) juga memakai `--pilih`.
+- Layar awal: KA terdekat adalah kartu utama (`#aw .uta`), dengan sisa waktu 24 px di atas campuran tipis warna linnya
+  (paling banyak 12%). KA sesudahnya baris ringkas. Rute yang sama tidak ditampilkan dua kali.
+- Satu baris kabar, dan hanya bila perlu: KA terakhir sejak pukul 20.00, atau jadwal besok yang berbeda sejak pukul 12.00.
+- Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Paling banyak dua hal bergerak dalam satu layar.
 - Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).
 
 ## Logo dan ikon

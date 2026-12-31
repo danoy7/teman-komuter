@@ -24,10 +24,10 @@ const hash = (buf) => createHash('sha1').update(buf).digest('hex').slice(0, 8);
 // Urutan modul = urutan dependensi (boot dan inti dulu, lalu UI sesuai urutan eksekusi semula).
 export const MODULES = [
   'js/core/validate.js',
+  'js/core/time.js',
   'js/boot.js',
   'js/core/escape.js',
   'js/core/data.js',
-  'js/core/time.js',
   'js/core/trips.js',
   'js/core/route.js',
   'js/core/board.js',
@@ -98,7 +98,7 @@ export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
   const prelude = `/* pemuat */\n`;
   const loader =
-    'installErrorBanner();\nprivateVisits();\nrequestNotices();\nlet jadwal;\nconst slow = bootSlow();\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n} finally {\n  clearTimeout(slow);\n}\n';
+    'installErrorBanner();\nkepala();\nprivateVisits();\nrequestNotices();\nlet jadwal;\nconst slow = bootSlow();\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n} finally {\n  clearTimeout(slow);\n}\n';
   const first = body.indexOf('/* js/core/data.js */');
   return (
     '(async () => {\n' +
