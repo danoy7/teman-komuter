@@ -158,6 +158,21 @@ test('warna dan skala: kode warna hanya di daftar token, dan semua token terdefi
     );
     for (const [, v] of body.matchAll(/[\s;{]opacity:\s*([^;]+);/g))
       assert.match(v, /^([01]$|var\(--o-)/, `${f}: opacity ${v}`);
+    // Transparansi menurunkan kontras: hanya untuk yang nonaktif, titik peta, grafik, ikon, dan animasi sesaat.
+    for (const [, sel] of body.matchAll(
+      /([^{};]+)\{[^{}]*[\s;]opacity:\s*var\(--o-(?:mati|redup)\)/g,
+    ))
+      assert.match(
+        sel,
+        /:disabled|\.ms\.fd|\.k-st\.fd|\.hb|\.ic\s*$|:active|from/,
+        `${f}: ${sel.trim()}`,
+      );
+    for (const [, v] of body.matchAll(/line-height:\s*([^;]+);/g))
+      assert.match(v, /^var\(--l-/, `${f}: line-height ${v}`);
+    for (const [, v] of body.matchAll(
+      /border(?:-(?:top|right|bottom|left))?:\s*([\d.]+px) (?:solid|dashed) var\(--bd\)/g,
+    ))
+      assert.match(v, /^[12]px$/, `${f}: garis ${v}`);
     for (const [, v] of body.matchAll(/font-weight:\s*([^;]+);/g))
       assert.match(v, /^[4-7]00$/, `${f}: font-weight ${v}`);
     for (const [, v] of body.matchAll(/z-index:\s*([^;]+);/g))

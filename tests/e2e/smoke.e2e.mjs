@@ -2559,6 +2559,38 @@ await check('Per Stasiun: sisa waktu dan lencana satu baris di ponsel', async ()
   await q.context().close();
 });
 
+await check(
+  'Jadwal Seharian: KA yang sudah lewat diredupkan dengan warna yang terbaca',
+  async () => {
+    const p = await fresh('07:20:00', '2026-12-08');
+    await p.click('#mn [data-m="vs"]');
+    await p.click('#pm [data-pm="L"]');
+    await p.click('.pxb');
+    const gaya = await p
+      .locator('.tr.gone')
+      .first()
+      .evaluate((e) => {
+        const w = getComputedStyle(document.documentElement).getPropertyValue('--mu').trim();
+        const c = document.createElement('i');
+        c.style.color = w;
+        document.body.append(c);
+        const mu = getComputedStyle(c).color;
+        c.remove();
+        const teks = [
+          ...e.querySelectorAll('summary b, summary small, summary > span:nth-child(3)'),
+        ];
+        return [
+          getComputedStyle(e).opacity,
+          teks.length,
+          teks.every((x) => getComputedStyle(x).color == mu),
+        ];
+      });
+    assert.equal(gaya[0], '1');
+    assert.ok(gaya[1] >= 3 && gaya[2]);
+    await p.context().close();
+  },
+);
+
 await check('kartu dan peta web: Tersingkat dan nama lin tertulis', async () => {
   const p = await fresh('07:20:00', '2026-12-08', {
     hash: '#r=BKS-SUD',

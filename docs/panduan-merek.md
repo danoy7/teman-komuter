@@ -44,6 +44,9 @@ langsung, token mati, dan pasangan warna yang kontrasnya kurang.
 | `--yel`           | `#ffb800`             | Posisi KA, bintang, angka baru; teks di atasnya selalu `--tx`      |
 | `--yel-m`         | `#ffe38f`             | Awal gradasi baris pengumuman (ke `--yel`); teks di atasnya `--tx` |
 | `--ungu`          | `#6a4cc7`             | Lencana "Paling dekat" dengan jam tiba                             |
+| `--ac`            | `#14b4c8`             | Campuran tipis untuk latar sambutan dan saran; bukan untuk teks    |
+| `--okbg`          | campuran `--ok` 10%   | Latar KA berikutnya                                                |
+| `--warnbg`        | campuran `--warn` 12% | Latar KA terakhir, "Segera", dan peringatan; teksnya `--warn`      |
 
 Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di daftarnya; baris pengumuman di Cari Jadwal selalu kuning.
 
@@ -53,7 +56,8 @@ memakai atau berada di atas `--bts-4` dan `--bts-5`; tiga warna yang lebih muda 
 Tema `tahunbaru` (merah, `--thb-1` sampai `--thb-5`) mengikuti aturan yang sama.
 
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
-Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`. Sebagian terlalu terang untuk
+Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`, Bandara `#262262`, Merak `#00A651`,
+Walahar `#7A3E9D`. Sebagian terlalu terang untuk
 teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang; huruf di dalam ikon memakai `--tx`. Kontras teks minimal 4,5:1. Tema selalu terang.
 
 ## Huruf dan sudut
@@ -62,18 +66,22 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
 
 - Huruf: 13 (keterangan pendek), 15 (teks isi), 16, 18, 20, 24 px, ditulis dalam rem agar mengikuti setelan huruf
   browser. Ukuran 12 px hanya di dalam grafik, lencana kecil, dan atribusi peta.
-- Tebal (700) hanya untuk jam, nama stasiun, judul, dan tombol utama.
-- Sudut: 4 (elemen kecil), 12 (tombol dan kolom), 16 (kartu), 999 (pil).
+- Tebal (700) hanya untuk jam, nama stasiun, judul, dan tombol utama. Tombol lain, lencana, label, dan menu aktif 600.
+- Jarak antarbaris: `--l-rapat` 1,2 (judul, jam, tombol), `--l-sedang` 1,4 (teks umum), `--l-isi` 1,5 (paragraf).
+- Sudut: 4 (elemen kecil), 12 (tombol sekunder dan kolom), 16 (kartu dan tombol biru penuh bertulisan), 999 (pil).
+- Garis pemisah 1 px; panah buka/tutup 2 px.
 
 - Jarak: 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28 px.
-- Bayangan: `--lift` untuk kartu, `--lift-btn` untuk tombol utama.
+- Bayangan: `--lift` untuk kartu, `--lift-2` untuk kartu yang terbuka, `--lift-btn` untuk tombol utama, `--lift-nav`
+  untuk menu bawah.
 - Garis batas kolom isian: `--bdk` (`#6f8aa1`), kontras minimal 3:1. Garis batas lain: `--bd`.
 - Fokus keyboard: garis 3 px `--fokus`, biru tua di latar terang dan putih di kepala.
 - Respons: semua tombol menggelap tipis saat disorot mouse dan lebih gelap saat ditekan. Aturannya satu, di
   `base.css`; jangan membuat gaya tekan sendiri per tombol.
 
 - Ketebalan huruf: 400, 500, 600, 700.
-- Transparansi: `--o-mati` (tidak tersedia, sudah lewat), `--o-redup` (diredupkan), `--o-samar` (teks pendamping).
+- Transparansi: `--o-mati` (tombol dan ikon nonaktif), `--o-redup` (titik peta, saat ditekan), `--o-samar` (stasiun di
+  luar perjalanan). Yang sudah lewat tetapi perlu dibaca memakai teks `--mu`, bukan transparansi.
 - Lapisan: `--z-…`. Angka 1 sampai 5 hanya untuk urutan di dalam satu komponen.
 
 ## Komponen

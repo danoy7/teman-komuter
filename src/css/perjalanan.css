@@ -18,7 +18,7 @@ p.jt {
   margin-bottom: 10px;
   padding: 10px 14px;
   border: 0;
-  border-radius: var(--r-m);
+  border-radius: var(--r-l);
   background: var(--pri);
   color: var(--on);
   font-size: var(--f-md);
@@ -37,7 +37,7 @@ p.jt {
 }
 .jp > b {
   font-size: var(--f-xl);
-  line-height: 1.25;
+  line-height: var(--l-rapat);
 }
 .jp p {
   display: flex;
@@ -74,7 +74,7 @@ p.jt {
   border-radius: var(--r-m);
   background: var(--card);
   font-size: var(--f-md);
-  line-height: 1.5;
+  line-height: var(--l-isi);
 }
 .jg.warn {
   background: var(--card) linear-gradient(var(--warnbg), var(--warnbg));
@@ -401,7 +401,7 @@ p.jt {
 .ca b {
   display: block;
   font-size: var(--f-2xl);
-  line-height: 1.2;
+  line-height: var(--l-rapat);
 }
 .ca i {
   font-size: var(--f-xs);

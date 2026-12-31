@@ -2,7 +2,6 @@
 .lnc {
   position: relative;
   background: var(--card);
-  border-radius: var(--r-l);
   box-shadow: var(--lift);
   padding: 12px 14px;
   margin-bottom: 12px;
@@ -21,7 +20,7 @@
   align-items: center;
   gap: 10px;
   padding-bottom: 10px;
-  border-bottom: 1.5px dashed var(--bd);
+  border-bottom: 1px dashed var(--bd);
 }
 .hd2 {
   padding: 10px 0 2px;
@@ -99,7 +98,7 @@
 }
 .lsd {
   margin-top: 10px;
-  border-top: 1.5px dashed var(--bd);
+  border-top: 1px dashed var(--bd);
 }
 .lsd > summary {
   justify-content: space-between;
@@ -159,7 +158,7 @@
   font-size: var(--f-xs);
   margin-top: 1px;
   white-space: normal;
-  line-height: 1.25;
+  line-height: var(--l-rapat);
 }
 .rel {
   margin-top: 10px;
@@ -189,8 +188,10 @@
   font-size: var(--f-xs);
   font-variant-numeric: tabular-nums;
 }
+/* Tidak ikut dihitung: teks dan batangnya abu-abu */
 .rel li.nv {
-  opacity: var(--o-redup);
+  --lc: var(--bdk);
+  color: var(--mu);
 }
 .rn {
   white-space: nowrap;
@@ -222,15 +223,11 @@
 
 /* ===== Daftar Lin ===== */
 #lday {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
   margin-bottom: 8px;
 }
 #lday button {
   white-space: normal;
-  line-height: 1.2;
-  min-height: 40px;
+  line-height: var(--l-rapat);
 }
 
 /* Kartu lin dilipat */
@@ -288,8 +285,7 @@ details.lnc[open] > summary .chev {
 }
 .ldir button {
   white-space: normal;
-  line-height: 1.2;
-  min-height: 40px;
+  line-height: var(--l-rapat);
 }
 .hd2 + .hd2 {
   border-top: 0;
@@ -424,7 +420,7 @@ details.lnc[open] > summary .chev {
   text-align: right;
 }
 .lst button:hover .nm {
-  color: var(--pri);
+  color: var(--hl);
 }
 
 /* Huruf browser yang besar; lihat huruf-besar.css */

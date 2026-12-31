@@ -9,14 +9,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 8px 8px 14px;
-  border-bottom: 0.5px solid var(--bd);
+  border-bottom: 1px solid var(--bd);
 }
 .mpc {
   font-size: var(--f-xs);
   color: var(--mu);
   font-variant-numeric: tabular-nums;
   display: grid;
-  line-height: 1.25;
+  line-height: var(--l-rapat);
 }
 .zm {
   display: flex;
@@ -27,13 +27,13 @@
   border: 0;
   background: none;
   font-size: var(--f-2xl);
-  line-height: 1;
+  line-height: var(--l-rapat);
   color: var(--tx);
   width: 44px;
   height: 44px;
 }
 .zm button + button {
-  box-shadow: -0.5px 0 0 var(--bd);
+  box-shadow: -1px 0 0 var(--bd);
 }
 
 .mic {
@@ -103,7 +103,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--r-m);
+  border-radius: var(--r-l);
   background: var(--pri);
   color: var(--on);
   font-weight: 700;

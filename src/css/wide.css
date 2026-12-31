@@ -105,7 +105,7 @@
     }
     #vp #mpf .nl {
       display: block;
-      line-height: 1.2;
+      line-height: var(--l-rapat);
     }
     #mpn {
       display: none;

@@ -92,8 +92,8 @@ summary .uj::after {
   width: 7px;
   height: 7px;
   margin: 0 2px 2px 8px;
-  border-right: 1.6px solid var(--mu);
-  border-bottom: 1.6px solid var(--mu);
+  border-right: 2px solid var(--mu);
+  border-bottom: 2px solid var(--mu);
   transform: rotate(45deg);
 }
 details[open] > summary .uj::after {
@@ -132,7 +132,7 @@ details[open] > summary .uj::after {
 .dn small {
   font-size: var(--f-xs);
   color: var(--mu);
-  line-height: 1.35;
+  line-height: var(--l-sedang);
   display: block;
   margin-top: 1px;
 }
@@ -182,7 +182,6 @@ details[open] > summary .uj::after {
   display: grid;
   gap: 6px;
   padding: 10px 12px;
-  font-size: var(--f-lg);
   align-items: start;
   grid-template-columns: 3.5rem minmax(0, 1fr) auto;
 }
@@ -193,10 +192,13 @@ details[open] > summary .uj::after {
 .tb > div {
   background: var(--soft);
   color: var(--hl);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--f-xs);
 }
 
+.tr > summary {
+  font-size: var(--f-lg);
+}
 .tr > summary > b {
   color: var(--hl);
   font-variant-numeric: tabular-nums;
@@ -211,8 +213,13 @@ details[open] > summary .uj::after {
   display: table;
   margin-top: 4px;
 }
+/* Sudah lewat: diredupkan lewat warna, bukan opacity, agar tetap terbaca (sama dengan .r.gone) */
 .tr.gone {
-  opacity: var(--o-redup);
+  background: color-mix(in srgb, var(--card) 70%, var(--bg));
+}
+.tr.gone > summary,
+.tr.gone > summary :is(b, .thx) {
+  color: var(--mu);
 }
 .tr.nxt {
   background: var(--okbg);

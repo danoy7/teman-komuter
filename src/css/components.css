@@ -281,7 +281,7 @@ details.pre .d {
 .d em {
   font-style: normal;
   font-size: var(--f-xs);
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 10px;
   border-radius: var(--r-p);
   white-space: nowrap;
@@ -567,7 +567,7 @@ details.pre .d {
   color: var(--mu);
 }
 #pkl li[aria-selected='true'] .nm b {
-  color: var(--pri);
+  color: var(--hl);
   font-weight: 700;
 }
 #pkl .pk0 {
