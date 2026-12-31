@@ -1,6 +1,18 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "items": [
+    {
+      "id": "ka-tambahan-tahun-baru-2027",
+      "level": "penting",
+      "title": "KA Tambahan Malam Tahun Baru",
+      "short": "KA Tambahan",
+      "body": "KA tambahan beroperasi pada 31 Desember 2026 malam hingga 1 Januari 2027 dini hari di lima lin.\nKA dari Cikarang pukul 23.41 serta dari Manggarai pukul 00.06 dan 01.30 berlanjut dari Kampung Bandan ke Cikarang atau Bekasi tanpa pindah kereta.\nKA tambahan juga tampil di hasil pencarian, Per Stasiun, dan Peta.\nSumber: KAI Commuter.",
+      "event": "KA Tambahan Tahun Baru",
+      "theme": "tahunbaru",
+      "lines": ["B", "K", "R", "T", "P"],
+      "from": "2026-12-31",
+      "until": "2027-01-01T03:30"
+    },
     {
       "id": "tarif-rp1-tahun-baru-2027",
       "level": "penting",

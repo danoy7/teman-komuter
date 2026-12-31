@@ -51,6 +51,7 @@ export function buildCombined(trips) {
       dir: A.dir,
       wd: A.wd || B.wd,
       fr: A.fr || B.fr,
+      ev: A.ev || B.ev, // KLB yang berganti nomor juga hanya tampil pada tanggalnya
       st: [...A.st, [...B.st[0], 'dep'], ...B.st.slice(1)],
     });
   }

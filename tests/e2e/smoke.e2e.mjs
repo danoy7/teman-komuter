@@ -377,6 +377,30 @@ await check('KLB konser tampil pada malam acara saja, termasuk lewat tengah mala
   }
 });
 
+await check('KA tambahan Tahun Baru: hanya semalam, juga yang berganti nomor', async () => {
+  const lihat = async (d, t, r) => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await fakeTiles(c);
+    const p = await c.newPage();
+    await p.clock.install({ time: at(t, d) });
+    await p.goto(server.url + '#r=' + r);
+    await p.waitForSelector('main:not(.booting)');
+    if (!(await p.locator('#o .r').count())) await p.click('#go');
+    const s = await p.textContent('#o');
+    await c.close();
+    return s;
+  };
+  assert.match(await lihat('2026-12-31', '23:55:00', 'JAKK-BOO'), /D1\/10008/);
+  assert.match(await lihat('2027-01-01', '00:20:00', 'JAKK-BOO'), /D1\/10008/);
+  assert.match(await lihat('2027-01-01', '01:05:00', 'MRI-CKR'), /D1\/10024/);
+  for (const [d, r] of [
+    ['2026-12-30', 'JAKK-BOO'],
+    ['2027-01-01', 'JAKK-BOO'],
+    ['2027-01-01', 'CKR-MRI'],
+  ])
+    assert.doesNotMatch(await lihat(d, '23:35:00', r), /D1\//, d + r);
+});
+
 await check('rentang jam paling lama 1 jam', async () => {
   await page.click('#mn [data-m="vc"]');
   await openForm();

@@ -19,8 +19,10 @@ import {
 import { T, TC, forDay, ALFA, STL } from '../src/js/core/trips.js';
 
 test('data: jumlah perjalanan per tabel PDF (berkas 26 Desember 2026)', () => {
-  assert.equal(ROWS.length, 1284);
-  const cnt = (line, dir) => T.filter((t) => t.line == line && t.dir == dir).length;
+  assert.equal(ROWS.length, 1317);
+  // KA tambahan Tahun Baru berasal dari PDF lain, jadi tidak dihitung di sini.
+  const cnt = (line, dir) =>
+    T.filter((t) => t.line == line && t.dir == dir && t.ev != EV[1]).length;
   assert.equal(cnt('B', 'Jakarta Kota'), 199);
   assert.equal(cnt('B', 'Bogor/Nambo'), 196);
   assert.equal(cnt('K', 'Kampung Bandan/Jakarta Kota'), 195);
@@ -110,24 +112,48 @@ test('data: KA batal Sabtu/Minggu ditandai, Full Racket dan lanjutan merujuk KA 
 });
 
 test('data: KLB konser hanya ikut pada tanggalnya, dan yang lewat tengah malam ikut malam itu', () => {
-  assert.equal(EV.length, 1);
+  assert.equal(EV.length, 2);
   assert.deepEqual(EV[0].dates, ['2026-12-26', '2026-12-27', '2026-12-29']);
-  const klb = T.filter((t) => t.ev);
+  const klb = T.filter((t) => t.ev == EV[0]);
   assert.equal(klb.length, 13);
   assert.ok(klb.every((t) => t.no.startsWith('D1/')));
-  assert.equal(T.filter((t) => t.no.startsWith('D1/')).length, 13);
+  assert.equal(T.filter((t) => t.no.startsWith('D1/')).length, 13 + 33);
   const n = (day, date) => forDay(T, day, date).filter((t) => t.ev).length;
   assert.equal(n('K', '2026-12-29'), 13);
   assert.equal(n('L', '2026-12-27'), 13);
   assert.equal(n('K', '2026-12-28'), 0);
   assert.equal(n('K', '2026-12-30'), 0);
   assert.equal(n('K'), 0); // tanpa tanggal (melihat jenis hari lain): tidak tampil
-  assert.equal(forDay(T, 'K').length, 1284 - 13);
-  assert.equal(forDay(T, 'L').length, 1284 - 13 - 35);
+  assert.equal(forDay(T, 'K').length, 1317 - 46);
+  assert.equal(forDay(T, 'L').length, 1317 - 46 - 35);
   assert.equal(T.find((t) => t.no == 'D1/10436').st[0][1], 1440 + 20);
   assert.equal(T.find((t) => t.no == 'D1/10422').st.at(-1)[1], 1440 + 86);
   for (const t of T)
     assert.ok(t.st[0][1] >= 180, `KA ${t.no} berangkat sebelum hari operasi mulai`);
+});
+
+test('data: KA tambahan Tahun Baru hanya pada malam 31 Desember 2026, termasuk yang berganti nomor', () => {
+  const ev = EV.find((e) => e.name == 'KA Tambahan Tahun Baru');
+  assert.deepEqual(ev.dates, ['2026-12-31']);
+  const n = (trips, day, date) => forDay(trips, day, date).filter((t) => t.ev == ev).length;
+  assert.equal(n(T, 'K', '2026-12-31'), 33);
+  assert.equal(n(TC, 'K', '2026-12-31'), 3);
+  for (const d of ['2026-12-30', '2027-01-01', '2027-12-31', '']) {
+    assert.equal(n(T, 'L', d), 0, d);
+    assert.equal(n(TC, 'L', d), 0, d);
+  }
+  // Berangkat dan tiba menurut poster KAI Commuter (Cikarang-Kampung Bandan-Cikarang 23.41-02.21).
+  const c = TC.find((t) => t.no == 'D1/10023 → D1/10022');
+  assert.deepEqual(
+    [c.st[0], c.st.at(-1)],
+    [
+      ['CKR', 1421],
+      ['CKR', 1440 + 141],
+    ],
+  );
+  const jam = (no) => T.find((t) => t.no == 'D1/' + no).st.flatMap((s) => s[1] ?? []);
+  assert.deepEqual([jam(10003)[0], jam(10003).at(-1)], [1401, 1440 + 52]);
+  assert.deepEqual([jam(10016)[0], jam(10016).at(-1)], [1440 + 102, 1440 + 206]);
 });
 
 test('data: jaringan, jarak, peta, dan transit lengkap', () => {
