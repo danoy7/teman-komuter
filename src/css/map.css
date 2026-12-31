@@ -4,6 +4,15 @@
   overflow: hidden;
   border: 1px solid var(--bd);
 }
+/* Layar 351–385 px: melebar sedikit supaya kedelapan tombol lin tetap 44 px */
+@media (min-width: 351px) and (max-width: 385px) {
+  .mpw {
+    margin: 0 -14px;
+  }
+  #vp {
+    --arah: 0 !important; /* sudah selebar layar: masuk tanpa bergeser */
+  }
+}
 .mpbar {
   display: flex;
   align-items: center;
@@ -154,6 +163,10 @@
   margin: -20px -16px 0;
   background: var(--soft);
 }
+/* Tablet: peta dan lembar formulirnya selebar layar, isinya tetap selebar 640 px */
+main:has(#vc:not([hidden]) .lbr) {
+  max-width: none;
+}
 #vc:has(#nban > *) .pta {
   --atas: 622px; /* ada bilah pemberitahuan */
 }
@@ -207,7 +220,7 @@
   z-index: 3;
   min-height: calc(100svh - var(--mnh)); /* cukup untuk menutupi peta seluruhnya */
   margin: -16px -16px 0;
-  padding: 28px 16px 0;
+  padding: 28px max(16px, calc(50% - 288px)) 0;
   border-radius: var(--r-l) var(--r-l) 0 0;
   background: var(--bg);
   box-shadow: var(--lift-2);

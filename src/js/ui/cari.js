@@ -114,7 +114,13 @@ function timeLine() {
       : `${jam(t1)}–${jam(t2)}`;
   const lain =
     DAY == autoDay() ? '' : DAY == 'L' ? ' · Jadwal Akhir Pekan/Libur' : ' · Jadwal Hari Kerja';
-  $('tmr').textContent = `${kapan} · ${dateShort(viewDate())}${lain}`;
+  const [kini, nanti] = dayNames();
+  // Pukul 00.00–02.59 tanggalnya masih tanggal kemarin, jadi disebut malamnya
+  const hari =
+    VDATE || nanti == 'Besok'
+      ? dateShort(viewDate())
+      : `${kini} (jadwal ${dateShort(opDate()).split(', ')[1]})`;
+  $('tmr').textContent = `${kapan} · ${hari}${lain}`;
 }
 [t1, t2, t3].forEach((x) => x.addEventListener('input', timeLine));
 $('tmk').onclick = (e) => {
@@ -183,11 +189,13 @@ $('fsm').onclick = () => {
 // Cari, ciutkan formulir bila ada hasil, lalu gulir ke hasilnya.
 function submit() {
   PTA.ubah = false;
+  if (!LZ && ca() != cb()) histPush(); // Kembali membuka formulirnya lagi
   go();
   if ($('o').querySelector('.r')) {
     foldForm(true);
     $('fsm').focus({ preventScroll: true });
-    $('fsr').scrollIntoView({ block: 'start' });
+    // Pemberitahuan ikut terlihat utuh, tidak terpotong di balik jam iPhone
+    ($('nban').firstChild ? $('nban') : $('fsr')).scrollIntoView();
   } else if ($('s').getBoundingClientRect().top > window.innerHeight * 0.6)
     $('s').scrollIntoView({ block: 'center' });
 }
@@ -503,9 +511,9 @@ function upcoming(a, b, n, max = 3) {
     z.badge = ['lo', 'KA Terakhir'];
   return R.slice(0, max);
 }
-let AWR = null; // KA teratas di KA Berikutnya
+let AWR = []; // KA Berikutnya, yang teratas lebih dulu
 // Rute pada kartu hasil nomor k, atau pada kartu teratas KA Berikutnya
-const awTop = (k) => (k ? SHOWN[k] : AWR && (AWR.jn?.legs || [AWR]));
+const awTop = (k, z = AWR[0]) => (k ? SHOWN[k] : z && (z.jn?.legs || [z]));
 const ringkasRow = (x, y) =>
   `<div class="rkj"><b><span class="kjt"><span class="sr">Berangkat </span>${fm(x)}</span><span class="sr">, ${durTxt(x, y)}, </span><span aria-hidden="true">–</span><span class="kjt"><span class="sr">tiba </span>${fm(y)}</span></b><span class="cdn cd" data-x="${x}"></span></div>`;
 // Satu baris kabar, hanya bila perlu: malam hari KA terakhir, atau sejak siang jadwal besok yang berbeda.
@@ -525,7 +533,7 @@ function awUi() {
   const on = !LZ && a && b && a != b && isToday() && $('tmd').hidden && $('tma').hidden;
   const R = on ? upcoming(a, b, opMin(nowMin())) : [];
   $('aw').hidden = !on;
-  AWR = R[0];
+  AWR = R;
   if (!LZ) $('s').textContent = on ? '' : 'Pilih stasiun asal dan tujuan, lalu tekan Lihat Jadwal.';
   const info = (z) => infoRow(z.jn ? journeyInfo(z.jn) : directInfo(z), z) + altNote(z);
   // KA terdekat menjadi kartu utama; sesudahnya cukup baris ringkas.
@@ -559,7 +567,18 @@ function awUi() {
 }
 $('aw').onclick = (e) => {
   const x = e.target.closest('button');
-  if (x) x.dataset.at ? jumpTo(x) : submit();
+  if (!x) return;
+  if (x.dataset.at) return jumpTo(x);
+  // KA yang diketuk langsung terbuka di hasilnya
+  const nos = (l) => l.map((z) => z.t.no).join();
+  const no = nos(awTop('', AWR[[...$('aw').querySelectorAll('.r')].indexOf(x)]));
+  submit();
+  const d = [...$('o').querySelectorAll('.r')].find((q) => nos(SHOWN[q.dataset.k]) == no);
+  if (!d) return;
+  d.open = true;
+  const s = d.firstElementChild;
+  s.focus({ preventScroll: true });
+  if (s.getBoundingClientRect().bottom > window.innerHeight / 2) d.scrollIntoView();
 };
 
 // Ikon petir (waktu tempuh paling singkat) bila durasi berbeda-beda.
@@ -571,14 +590,64 @@ function markFastest(R, dep, arr) {
     R.forEach((r, n) => (r.fast = d[n] == md));
 }
 
-// Rute disimpan di entri riwayat, bukan di alamat: alamat tetap bersih dan muat ulang tetap menampilkan hasilnya.
+// Rute (r) dan waktunya (w) disimpan di entri riwayat, bukan di alamat: alamat tetap bersih, dan muat ulang tetap
+// menampilkan hasil yang sama. w kosong berarti "Sekarang". Entri tanpa r adalah formulir sebelum mencari.
 const cleanUrl = () => location.pathname + location.search;
+const rencana = () =>
+  LZ && {
+    r: [ca(), cb()],
+    w:
+      AUTO && !t3.value && !VDATE && DAYAUTO
+        ? 0
+        : [
+            t3.value ? 'a' : AUTO ? 'n' : 'd',
+            t1.value,
+            t2.value,
+            t3.value,
+            viewDate(),
+            DAYAUTO ? '' : DAY,
+          ],
+  };
 function saveRoute() {
   try {
-    history.replaceState({ ...(history.state || { v: VIEW }), r: [ca(), cb()] }, '', cleanUrl());
+    history.replaceState({ v: VIEW, ...history.state, ...rencana() }, '', cleanUrl());
   } catch (e) {
     /* bingkai tertentu menolak perubahan alamat; pencarian tetap jalan */
   }
+}
+
+// Menampilkan lagi hasil dari entri riwayat. Rencana untuk tanggal yang sudah lewat diganti "Sekarang".
+function pulihkan({ r, w }) {
+  setRoute(...r);
+  setMode('n');
+  if (w && w[4] >= opDate()) {
+    setMode(w[0]);
+    if (w[0] == 'd') {
+      AUTO = false;
+      [t1.value, t2.value] = [w[1], w[2]];
+    }
+    t3.value = w[3];
+    setDate(w[4]);
+    if (w[5]) setDay(w[5]);
+  }
+  go();
+  foldForm(!!$('o').querySelector('.r'));
+}
+// Kembali dari hasil: formulirnya terbuka lagi dengan isian terakhir.
+function tutupHasil() {
+  clearTimeout(RERUN);
+  LZ = null;
+  SHOWN = [];
+  $('o').innerHTML = $('w').textContent = '';
+  $('s').className = 'n';
+  $('g').hidden = true;
+  setGv('');
+  foldForm(false);
+  mapRoute();
+  awUi();
+  favUi();
+  $('go').focus({ preventScroll: true });
+  scroller().scrollTo(0, 0);
 }
 
 function go() {
@@ -718,8 +787,10 @@ function go() {
     o.innerHTML = listHead + cards.join('') + (J.some((x) => x.late && isEnd(x.late)) ? '' : akhir);
   } else {
     const { text, act } = AR
-      ? { act: '<button type="button" class="go" data-noar>Cari Tanpa Batas Waktu Tiba</button>' }
-      : nextInfo(a, b, LT, hi, true);
+      ? {
+          act: '<button type="button" class="ghost" data-noar>Cari Tanpa Batas Waktu Tiba</button>',
+        }
+      : nextInfo(a, b, LT, hi);
     S.textContent = AR
       ? `Tidak ada perjalanan yang tiba sebelum pukul ${fm(T3)}.`
       : 'Tidak ada jadwal pada rentang waktu ini.' + text;
@@ -732,9 +803,9 @@ function go() {
   tick();
 }
 
-// Tombol yang mencari ulang mulai jam m.
-const atBtn = (label, m, main, date = '') =>
-  `<button type="button" class="${main ? 'go' : 'ghost'}" data-at="${m}" data-date="${date}">${label} ${fm(m)}</button>`;
+// Tombol yang mencari ulang mulai jam m. Yang biru penuh hanya Lihat Jadwal.
+const atBtn = (label, m, date = '') =>
+  `<button type="button" class="ghost" data-at="${m}" data-date="${date}">${label} ${fm(m)}</button>`;
 // Semua keberangkatan sehari untuk rute ini.
 const departuresOf = (a, b, net) => journeys(net, a, b, 0, 1440 + DAY_CUT, legsFor(a, b));
 // Sesudah KA terakhir: KA pertama pada hari operasi berikutnya. Bila jenis hari dipilih sendiri, jadwal
@@ -748,14 +819,14 @@ function nextFirst(a, b) {
 }
 // Tidak ada KA sampai menit hi: kalimat dan tombol menuju KA berikutnya, atau KA pertama hari berikutnya
 // bila sudah habis. Tombol KA terakhir hanya ada selama KA itu belum berangkat.
-function nextInfo(a, b, late, hi, main) {
+function nextInfo(a, b, late, hi) {
   const deps = [...departuresOf(a, b, netOf(a, b)), ...late];
   if (!deps.length) return { text: '', act: '' };
   const nx = deps.find((x) => x.dep > hi);
   if (nx)
     return {
       text: ` Perjalanan berikutnya berangkat pukul ${fm(nx.dep)} (tiba pukul ${fm(nx.arr)}).`,
-      act: atBtn('Lihat KA Berikutnya', nx.dep, main),
+      act: atBtn('Lihat KA Berikutnya', nx.dep),
     };
   const last = deps[deps.length - 1].dep;
   const gone = isToday() && last < opMin(nowMin());
@@ -765,7 +836,7 @@ function nextInfo(a, b, late, hi, main) {
       ` KA terakhir ${gone ? 'sudah ' : ''}berangkat pukul ${fm(last)}.` +
       (ed ? ` KA pertama ${ed.day} berangkat pukul ${fm(ed.dep)}.` : ''),
     act:
-      (ed ? atBtn('Lihat KA Pertama', ed.dep, main, ed.date) : '') +
+      (ed ? atBtn('Lihat KA Pertama', ed.dep, ed.date) : '') +
       (gone ? '' : atBtn('KA Terakhir', last)),
   };
 }

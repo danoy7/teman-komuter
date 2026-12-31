@@ -353,6 +353,10 @@
   display: flex;
   gap: 8px;
   margin-bottom: 12px;
+}
+.fsr,
+#nban,
+#o .r {
   scroll-margin-top: 12px;
 }
 .star {

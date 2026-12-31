@@ -61,7 +61,7 @@ test('bundel JavaScript valid dan tanpa import/export tersisa', () => {
   assert.ok(!/^\s*(import|export)\s/m.test(js));
 });
 
-test('anggaran kuota: kunjungan pertama < 90 KB terkompresi, tanpa service worker', () => {
+test('anggaran kuota: kunjungan pertama < 90 KB terkompresi; service worker kecil dan lengkap', () => {
   const wire = (f, text = true) => {
     const b = readFileSync(dist(f));
     return text ? gzipSync(b).length : b.length;
@@ -74,9 +74,16 @@ test('anggaran kuota: kunjungan pertama < 90 KB terkompresi, tanpa service worke
   ].reduce((a, b) => a + b, 0);
   assert.ok(total < 90_000, `total ${total} byte`);
   const sw = readFileSync(dist('sw.js'), 'utf8');
-  assert.ok(!sw.includes('addAll') && sw.includes('unregister'), 'sw.js harus kill-switch');
-  const js = readFileSync(dist(r.name.js), 'utf8');
-  assert.ok(!js.includes('serviceWorker.register'));
+  assert.ok(wire('sw.js') < 1_500, 'sw.js');
+  assert.ok(!sw.includes('{{'));
+  const files = sw
+    .match(/"\.\/ [^"]+"/)[0]
+    .slice(4, -1)
+    .split(' ');
+  for (const f of files) assert.ok(existsSync(dist(f)), f);
+  for (const f of [r.name.css, r.name.js, 'data/' + r.name.data, 'data/version.json'])
+    assert.ok(files.includes(f), f);
+  assert.equal(files.filter((f) => /jalan\./.test(f)).length, 2);
 });
 
 test('pemberitahuan.json ikut ke dist dengan nama tetap dan tidak di-cache lama', async () => {

@@ -98,7 +98,7 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
 
 | Komponen         | Kelas                        | Kapan dipakai                                                                                                                                  |
 | ---------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tombol utama     | `.go`                        | Satu per layar, untuk aksi terpenting. Biru penuh, sudut 16                                                                                    |
+| Tombol utama     | `.go`                        | Satu per layar, untuk aksi terpenting. Biru penuh, sudut 16; di Cari Jadwal hanya Lihat Jadwal                                                 |
 | Tombol sekunder  | `.ghost`                     | Aksi pendamping. Latar putih, teks `--hl`, bergaris                                                                                            |
 | Tombol teks      | `.lnk`                       | Pindah halaman atau bantuan; tinggi sentuh tetap 44 px                                                                                         |
 | Pilihan          | `.seg` + `.on`               | Memilih satu dari beberapa. Yang aktif `--pilih` dan teks `--hl` tebal                                                                         |
@@ -138,6 +138,7 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Layar awal: KA sesudah kartu utama cukup baris ringkas. Rute yang sama tidak ditampilkan dua kali.
 - Satu baris kabar, dan hanya bila perlu: KA terakhir sejak pukul 20.00, atau jadwal besok yang berbeda sejak pukul 12.00.
 - Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Paling banyak dua hal bergerak dalam satu layar.
+- Penanda Mode Perjalanan (`#jb`) di semua menu memakai latar `--pilih`, bukan biru penuh.
 - Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).
 
 ## Logo dan ikon

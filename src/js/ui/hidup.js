@@ -6,6 +6,22 @@ const daftar = (k) => {
   return Array.isArray(v) ? v : [];
 };
 
+// ---- Dibuka tanpa sinyal: jadwalnya dari salinan (src/sw.js) ----
+if (salinan) {
+  $('mn').insertAdjacentHTML(
+    'afterend',
+    '<p class="lur" role="status"><b>Tidak ada sinyal.</b> Jadwal ini salinan terakhir di perangkat Anda.</p>',
+  );
+  const cek = async () => {
+    if (document.hidden || !(await cekVersi().catch(() => 0))) return;
+    clearInterval(ulang);
+    document.querySelector('.lur')?.remove();
+  };
+  const ulang = setInterval(cek, 10000); // sinyal yang baru kembali sering belum langsung bisa dipakai
+  window.addEventListener('online', cek);
+  document.addEventListener('visibilitychange', cek);
+}
+
 // ---- Petunjuk: tiap petunjuk hanya muncul sekali ----
 function petunjuk(id, teks) {
   const l = daftar('tips');
@@ -79,6 +95,7 @@ if (LS.get('baru', '') != BARU) {
 <li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu tekan Mulai Perjalanan.</li>
 <li><b>Posisi KA</b> yang akan datang tampil di kartu jadwal terdekat.</li>
 <li><b>Arah pulang otomatis</b>: rute yang biasa Anda cari berbalik sendiri pagi dan sore.</li>
+<li><b>Tanpa sinyal</b>: jadwal terakhir tetap bisa dibuka.</li>
 <li><b>Jika tertinggal</b>: KA penggantinya ada di setiap tempat pindah.</li>
 </ul></details><button type="button" data-tutup aria-label="Tutup Hal Baru pada Aplikasi">✕</button></div>`,
     );
@@ -125,6 +142,9 @@ if (
       sapa.querySelector('div').innerHTML =
         `<button type="button" id="sp3">${IKS[1]}Pilih Tujuan</button>`;
       $('sp3').onclick = tujuan;
+      // Tujuan langsung ditanyakan, sesudah entri riwayat pemilih asal selesai ditutup
+      if (HOK) window.addEventListener('popstate', tujuan, { once: true });
+      else tujuan();
     });
   $('sp2').onclick = asal;
   $('sp1').onclick = () => {

@@ -15,6 +15,9 @@ const server = await startServer();
 const at = (t, d = '2026-12-07') => new Date(`${d}T${t}+07:00`); // Senin
 
 const browser = await pw.chromium.launch();
+// Permintaan lewat service worker tidak bisa dipalsukan; hanya uji "tanpa sinyal" yang mengizinkannya.
+const newContext = browser.newContext.bind(browser);
+browser.newContext = (o) => newContext({ serviceWorkers: 'block', ...o });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
 // Ubin peta dipalsukan: uji tidak bergantung pada, dan tidak membebani, server OpenStreetMap.
 const tiles = []; // Referer tiap permintaan ubin
@@ -481,7 +484,7 @@ await check('tombol utama selalu terlihat dan hasil kosong punya jalan keluar', 
   await p.fill('#t1', '02:00');
   await p.click('#go');
   assert.match(await p.textContent('#s'), /Tidak ada jadwal/);
-  await p.click('.nila .go');
+  await p.click('.nila [data-at]');
   assert.match(await p.locator('#o details.r .kjt').first().textContent(), /04\.25/);
   assert.equal(await p.locator('#form').isVisible(), false);
   // jam tiba yang mustahil: tombol melepas batasnya
@@ -1408,7 +1411,7 @@ await check(
       1,
       'KA terakhir sudah tidak bisa dinaiki',
     );
-    await p.click('.nila .go');
+    await p.click('.nila [data-at]');
     assert.match(await p.locator('#o .kjt').first().textContent(), /04\.25/);
     assert.match(await p.textContent('#fsmt'), /Hari Ini, 29 Desember · 04\.25–05\.25/);
     assert.equal((await p.locator('#o .cd').allTextContents()).join(''), '', 'tanpa hitung mundur');
@@ -2322,7 +2325,7 @@ await check('jenis hari di Daftar Lin tidak mengubah pencarian, papan, dan peta'
 await check(
   'browser terlalu lama: ada penjelasan, tidak berhenti di "Memuat jadwal…"',
   async () => {
-    const c = await browser.newContext({ serviceWorkers: 'block' });
+    const c = await browser.newContext();
     await c.addInitScript('delete Array.prototype.flatMap');
     const p = await c.newPage();
     await p.goto(server.url);
@@ -2533,6 +2536,10 @@ await check('sambutan: hanya untuk pengguna baru, dan hilang setelah ditutup', a
   assert.equal(await p.locator('.baru').count(), 0);
   await p.click('#sp2');
   await p.click('#pkl li[data-c="TB"]');
+  // Tujuan langsung ditanyakan; bila ditutup, sambutannya menawarkan lagi
+  await p.waitForFunction(() => document.getElementById('pkt').textContent == 'Stasiun Tujuan');
+  assert.equal(await p.isVisible('#pk'), true);
+  await p.click('#pkx');
   assert.equal(await p.textContent('.sapa b'), 'Dari Tambun mau ke mana?');
   await p.click('#sp3');
   assert.equal(await p.locator('#pkl li[data-c="TB"]').count(), 0);
@@ -2893,6 +2900,245 @@ await check(
     await p.click('#mpf [data-l=""]');
     assert.equal(await semua(), 'true');
     assert.equal((await redup()) + (await p.locator('.ml.rt').count()), 0);
+    await c.close();
+  },
+);
+
+// Rute BKS–SUD milik pengguna lama, dengan formulir terbuka
+const lama = (t = '07:20:00', d = '2026-12-08', isi = {}) =>
+  buka(t, d, { last: { a: 'BKS', b: 'SUD' }, baru: '2026-12-31', sapa: 1, ...isi });
+const muatUlang = async (p) => {
+  await p.reload();
+  await p.waitForSelector('main:not(.booting)');
+};
+
+await check('muat ulang mempertahankan waktu, tanggal, dan jenis hari yang dicari', async () => {
+  const p = await lama();
+  await waktu(p);
+  await p.click('#dyd summary');
+  await p.click('#dts [data-t="b"]');
+  await p.fill('#t1', '06:00');
+  await p.click('#go');
+  const besok = await p.textContent('#fsmt');
+  assert.match(besok, /Besok, 9 Desember · 06\.00–07\.00/);
+  const kartu = await p.locator('#o .kjt').allTextContents();
+  await muatUlang(p);
+  assert.equal(await p.textContent('#fsmt'), besok);
+  assert.deepEqual(await p.locator('#o .kjt').allTextContents(), kartu);
+  // Tiba Sebelum, dengan jenis hari pilihan sendiri
+  await p.click('#fsm');
+  await p.click('#tmk [data-k="a"]');
+  await p.fill('#t3', '09:30');
+  await p.click('#day [data-d="L"]');
+  await p.click('#go');
+  const tiba = await p.textContent('#fsmt');
+  assert.match(tiba, /Tiba paling lambat pukul 09\.30 · Bukan jadwal .*Akhir Pekan/);
+  await muatUlang(p);
+  assert.equal(await p.textContent('#fsmt'), tiba);
+  // Rencana untuk tanggal yang sudah lewat tidak dipakai lagi
+  await p.evaluate(() => {
+    const s = history.state;
+    s.w[4] = '2026-12-07';
+    history.replaceState(s, '');
+  });
+  await muatUlang(p);
+  assert.match(await p.textContent('#fsmt'), /^Bekasi → Sudirman07\.2\d–08\.2\d · Hari Kerja$/);
+  await p.context().close();
+});
+
+await check('Kembali dari hasil membuka formulirnya; Maju menampilkan hasilnya lagi', async () => {
+  const p = await lama();
+  await p.click('#go');
+  assert.equal(await p.isVisible('#fsr'), true);
+  const hasil = await p.locator('#o .kjt').allTextContents();
+  await p.click('#mn [data-m="vs"]');
+  await p.goBack();
+  assert.equal(await p.isVisible('#fsr'), true, 'dari menu lain kembali ke hasil');
+  await p.goBack();
+  await p.waitForSelector('#form', { state: 'visible' });
+  assert.equal(await p.locator('#o .r').count(), 0);
+  assert.equal(await p.locator('#aw .r').count(), 3);
+  assert.equal(await p.isVisible('#fsr'), false);
+  assert.equal(await p.evaluate(() => scrollY), 0);
+  await p.goForward();
+  await p.waitForSelector('#o .r');
+  assert.deepEqual(await p.locator('#o .kjt').allTextContents(), hasil);
+  assert.equal(await p.isVisible('#form'), false);
+  await p.context().close();
+});
+
+await check('KA Berikutnya: KA yang diketuk langsung terbuka di hasil', async () => {
+  for (const n of [0, 2]) {
+    const p = await lama();
+    const jam = await p.locator('#aw .r').nth(n).locator('.kjt').allTextContents();
+    await p.locator('#aw .r').nth(n).click();
+    const d = p.locator('#o .r[open]');
+    assert.equal(await d.count(), 1);
+    const ada = await d.locator('summary').first().locator('.kjt').allTextContents();
+    assert.deepEqual(
+      ada.map((x) => x.replace(/\D+/, '')),
+      jam.map((x) => x.replace(/\D+/, '')),
+    );
+    const k = await d.locator('summary').first().boundingBox();
+    assert.ok(k.y >= 0 && k.y + k.height < 780, 'kartunya terlihat');
+    await p.context().close();
+  }
+});
+
+await check('peta: ketukan tepat di titik stasiun membuka stasiunnya, walau ada KA', async () => {
+  const p = await lama();
+  await p.click('#mn [data-m="vp"]');
+  await p.waitForSelector('.mt', { state: 'attached' });
+  await p.waitForTimeout(400);
+  // Stasiun yang titiknya tertutup sasaran ketuk sebuah KA
+  const st = await p.evaluate(() => {
+    const box = document.getElementById('mpbox').getBoundingClientRect();
+    return [...document.querySelectorAll('.ms[tabindex]')]
+      .map((e) => {
+        const r = e.getBoundingClientRect();
+        return [e.getAttribute('aria-label').slice(8), r.x + r.width / 2, r.y + r.height / 2];
+      })
+      .filter(
+        ([, x, y]) =>
+          y > box.top + 10 &&
+          y < box.bottom - 30 &&
+          document.elementFromPoint(x, y)?.classList.contains('mt'),
+      );
+  });
+  assert.ok(st.length > 3, 'ada stasiun yang tertutup KA');
+  for (const [nama, x, y] of st.slice(0, 3)) {
+    await p.mouse.click(x, y);
+    assert.equal(await p.textContent('#ps b'), nama);
+    assert.equal(await p.isVisible('#vs'), true);
+    await p.goBack();
+    await p.waitForSelector('#vp:not([hidden])');
+    await p.waitForTimeout(350);
+  }
+  await p.context().close();
+});
+
+await check(
+  'Mode Perjalanan: penandanya di semua menu; terlambat bisa diisi setelah tiba',
+  async () => {
+    const p = await lama();
+    await p.locator('#aw .r').first().click();
+    await p.click('.jm');
+    await p.waitForSelector('#vj:not([hidden])');
+    assert.equal(await p.isVisible('#jb'), false, 'halamannya sendiri sedang terbuka');
+    for (const m of ['vc', 'vs', 'vp', 'vl']) {
+      await p.click(`#mn [data-m="${m}"]`);
+      assert.equal(await p.isVisible('#jb'), true, m);
+    }
+    await p.click('#jb');
+    await maju(p, 75);
+    assert.match(await p.textContent('#jt'), /^Anda sudah tiba di Sudirman$/);
+    assert.match(await p.textContent('#jq'), /^Belum sampai/);
+    await p.click('#jl [data-n="1"]');
+    assert.match(await p.textContent('#jt'), /Sudirman/);
+    assert.doesNotMatch(await p.textContent('#jt'), /sudah tiba/);
+    assert.match(await p.textContent('#jn'), /^\d+ menit$/);
+    await p.context().close();
+  },
+);
+
+await check(
+  'satu tombol biru penuh saat tidak ada jadwal; dini hari disebut malamnya',
+  async () => {
+    const p = await lama('00:30:00', '2026-12-09');
+    assert.equal(await p.textContent('#tmr'), 'Sekarang · Malam Ini (jadwal 8 Desember)');
+    await p.click('#go');
+    await p.waitForSelector('.nila button');
+    const biru = await p.evaluate(() => {
+      const pri = getComputedStyle(document.getElementById('go')).backgroundColor;
+      return [...document.querySelectorAll('#vc button')].filter(
+        (e) => e.checkVisibility() && getComputedStyle(e).backgroundColor == pri,
+      ).length;
+    });
+    assert.equal(biru, 1);
+    await p.context().close();
+  },
+);
+
+await check('papan ketik: yang difokus tidak tertutup menu bawah', async () => {
+  const p = await lama();
+  await p.click('#go');
+  for (const m of ['vc', 'vs']) {
+    await p.click(`#mn [data-m="${m}"]`);
+    for (let i = 0; i < 18; i++) {
+      await p.keyboard.press('Tab');
+      const [nama, bawah, menu] = await p.evaluate(() => {
+        const e = document.activeElement;
+        const mn = document.getElementById('mn');
+        if (e == document.body || mn.contains(e)) return ['', 0, 0];
+        const r = e.getBoundingClientRect();
+        return [
+          e.textContent.slice(0, 30),
+          Math.min(r.bottom, r.top + 60),
+          mn.getBoundingClientRect().top,
+        ];
+      });
+      assert.ok(bawah <= menu + 1, `${m}: ${nama} ${bawah} > ${menu}`);
+    }
+  }
+  await p.context().close();
+});
+
+await check(
+  'peta di atas formulir: selebar layar di tablet, dan tidak dimuat di ruang sempit',
+  async () => {
+    const t = await lama();
+    await t.setViewportSize({ width: 768, height: 1024 });
+    const k = await t.locator('#pta').boundingBox();
+    assert.deepEqual([k.x, k.width], [0, 768]);
+    assert.equal(await t.evaluate(() => document.documentElement.scrollWidth), 768);
+    const f = await t.locator('#go').boundingBox();
+    assert.deepEqual([f.x, f.width], [80, 608]);
+    await t.context().close();
+    // Layar kecil yang juga memuat pemberitahuan
+    const p = await fresh('07:20:00', '2026-12-31', { viewport: { width: 390, height: 664 } });
+    const minta = [];
+    p.on('request', (r) => minta.push(r.url()));
+    await p.evaluate(() => localStorage.setItem('jkrl_last', '{"a":"BKS","b":"SUD"}'));
+    await muatUlang(p);
+    await p.waitForSelector('.nbn');
+    await p.clock.fastForward(2000);
+    await p.waitForTimeout(300);
+    assert.equal(await p.isVisible('#pta'), false);
+    assert.ok(!minta.some((u) => /leaflet|geo\.|openstreetmap/.test(u)), 'peta tidak diunduh');
+    // Tombol lin di menu Peta tetap 44 px di layar 360 px
+    await p.setViewportSize({ width: 360, height: 740 });
+    await p.click('#mn [data-m="vp"]');
+    for (const e of await p.locator('#mpf button:visible').all())
+      assert.ok((await e.boundingBox()).width >= 44);
+    await p.context().close();
+  },
+);
+
+await check(
+  'tanpa sinyal: aplikasi terbuka dari salinan, lalu kembali normal saat tersambung',
+  async () => {
+    const c = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      serviceWorkers: 'allow',
+    });
+    const p = await c.newPage();
+    p.on('pageerror', (e) => errors.push(String(e)));
+    await p.goto(server.url);
+    await p.waitForSelector('main:not(.booting)');
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.waitForFunction(() => navigator.serviceWorker.controller);
+    assert.equal(await p.locator('.lur').count(), 0);
+    await c.setOffline(true);
+    await muatUlang(p);
+    await p.waitForSelector('.lur');
+    await jam(p);
+    await p.fill('#t1', '07:00');
+    await p.click('#go');
+    assert.ok((await p.locator('#o .r').count()) > 3);
+    await p.locator('#o .r summary').first().click();
+    assert.ok(await p.locator('#o .r[open] ol.d li').count());
+    await c.setOffline(false);
+    await p.waitForSelector('.lur', { state: 'detached' });
     await c.close();
   },
 );

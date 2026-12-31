@@ -43,6 +43,7 @@ const browser = Object.fromEntries(
     'history',
   ].map((k) => [k, 'readonly']),
 );
+const pekerja = ['self', 'Headers', 'Response'].map((k) => [k, 'readonly']);
 const node = Object.fromEntries(
   [
     'process',
@@ -140,6 +141,8 @@ const core = [
   'LEVELS',
   'THEMES',
   'noticeReq',
+  'salinan',
+  'cekVersi',
   'norm',
   'matchName',
   'nearest',
@@ -182,6 +185,15 @@ export default [
       'no-unused-vars': ['error', { args: 'none' }],
       'no-redeclare': 'error',
     },
+  },
+  {
+    files: ['src/sw.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'script',
+      globals: { ...browser, ...Object.fromEntries(pekerja) },
+    },
+    rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { args: 'none' }] },
   },
   {
     files: ['src/js/core/**/*.js', 'tests/**/*.js'],

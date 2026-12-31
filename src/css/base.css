@@ -115,6 +115,9 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: calc(
+    var(--mnh) * 1.15
+  ); /* yang difokus papan ketik tidak tertutup menu bawah */
 }
 body {
   margin: 0;

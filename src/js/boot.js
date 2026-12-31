@@ -1,12 +1,13 @@
 // Pemuatan data jadwal. Data dipisah dari aplikasi supaya Gapeka bisa diperbarui tanpa build ulang.
-// Aplikasi sengaja TIDAK bisa dipakai offline: setiap dibuka, version.json (puluhan byte, tanpa cache)
-// diminta lebih dulu. Berkas data bernama berhash sehingga di-cache lama oleh peramban dan hanya
+// Setiap dibuka, version.json (puluhan byte, tanpa cache) diminta lebih dulu, supaya jadwalnya selalu yang terbaru.
+// Tanpa sinyal, service worker (src/sw.js) menjawab dengan salinan terakhir. Berkas data bernama berhash sehingga di-cache lama oleh peramban dan hanya
 // diunduh lagi ketika Gapeka berubah. Hemat kuota: kunjungan berikutnya hanya ~100 byte untuk data.
 
 import { validateJadwal } from './core/validate.js';
 import { nowMin } from './core/time.js';
 
 let loadedFile = null;
+export let salinan = false; // jadwalnya dari salinan di perangkat karena tidak ada sinyal
 
 // Pemberitahuan (kecil) diminta bersamaan dengan jadwal, supaya sudah siap saat halaman tampil.
 export let noticeReq = null;
@@ -63,6 +64,7 @@ export const sha256 = async (buf) => hex(await crypto.subtle.digest('SHA-256', b
 export async function loadJadwal(fetchImpl = fetch, base = 'data/', digest = sha256) {
   const v = await fetchImpl(base + 'version.json', { cache: 'no-cache' });
   if (!v.ok) throw new Error('version.json ' + v.status);
+  salinan = !!v.headers?.get('X-Salinan');
   const ver = await v.json();
   if (!ver || typeof ver.file !== 'string' || !/^jadwal\.[0-9a-z-]{4,32}\.json$/.test(ver.file)) {
     throw new Error('version.json tidak valid');
@@ -103,9 +105,18 @@ export function showBootError(err) {
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   bootMsg(
     offline ? 'Tidak ada koneksi internet' : 'Jadwal belum bisa dimuat',
-    'Aplikasi ini memerlukan internet untuk memuat jadwal terbaru. Sambungkan ke internet, lalu coba lagi.',
+    'Sambungkan ke internet, lalu coba lagi. Sesudah terbuka sekali, jadwal bisa dilihat tanpa sinyal.',
   );
   if (typeof console !== 'undefined') console.warn('Gagal memuat data:', err && err.message);
+}
+
+// Memuat ulang halaman bila Gapeka sudah berganti. true: jadwalnya sudah dipastikan terbaru.
+export async function cekVersi() {
+  const v = await fetch('data/version.json', { cache: 'no-cache' });
+  const { file } = await v.json();
+  if (v.headers.get('X-Salinan') || !file) return false;
+  if (file != loadedFile) location.reload();
+  return true;
 }
 
 // Dipanggil setelah seluruh antarmuka siap.
@@ -119,12 +130,6 @@ export function bootDone() {
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState !== 'visible' || Date.now() - last < 30 * 60 * 1000) return;
     last = Date.now();
-    try {
-      const v = await fetch('data/version.json', { cache: 'no-cache' });
-      const ver = await v.json();
-      if (ver.file && ver.file !== loadedFile) location.reload();
-    } catch {
-      /* offline: biarkan */
-    }
+    await cekVersi().catch(() => {}); // tanpa sinyal: biarkan
   });
 }

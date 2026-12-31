@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Teman Komuter, teman perjalanan Anda: jadwal KRL delapan lin (Gapeka 2026), rute dengan pindah KA, Mode Perjalanan, papan per stasiun, peta posisi KA. Hemat kuota, perlu internet",
+  "description": "Teman Komuter, teman perjalanan Anda: jadwal KRL delapan lin (Gapeka 2026), rute dengan pindah KA, Mode Perjalanan, papan per stasiun, peta posisi KA. Hemat kuota, bisa dibuka tanpa sinyal",
   "scripts": {
     "build": "node scripts/build.js",
     "test": "node --test --test-concurrency=1",

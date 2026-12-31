@@ -756,9 +756,6 @@ li.more .si {
 #dt {
   margin-top: 4px;
 }
-#dte {
-  scroll-margin-bottom: calc(var(--mnh) + 10px);
-}
 #dts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

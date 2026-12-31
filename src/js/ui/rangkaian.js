@@ -246,9 +246,7 @@ function trainLayer() {
         const d = Math.hypot(x - e.containerPoint.x, y - e.containerPoint.y);
         if (d < best) [best, no] = [d, n];
       }
-    if (no == null) return;
-    MSEL = no;
-    mapUpd();
+    if (no != null) tapKa(no);
   });
 }
 

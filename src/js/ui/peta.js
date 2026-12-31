@@ -176,7 +176,7 @@ function drawMap() {
       [-5.75, 107.85],
     ],
     maxBoundsViscosity: 0.8,
-  }).setView([-6.2, 106.835], tight ? 12 : 13);
+  }).setView(PTA.di ? MGEO.stations[ca()] : [-6.2, 106.835], tight ? 12 : 13);
   MAP.attributionControl.setPrefix(false);
   // Hanya ubin peta yang mengirim nama situs (bukan alamat lengkap); diwajibkan oleh OpenStreetMap.
   const tiles = L.tileLayer(OSM, {
@@ -211,12 +211,7 @@ function drawMap() {
   for (const [c, at] of Object.entries(MGEO.stations)) {
     const on = STL[c] || [];
     const own = on.length > 1 ? on.filter((k) => MOWN.includes(k)).map((k) => ico(k, 'xs')) : [];
-    const open = on.length
-      ? () => {
-          showStation(c);
-          showV('vs');
-        }
-      : null;
+    const open = on.length ? (e) => viaStasiun(e) || bukaStasiun(c) : null;
     const pin = mapPin(
       at,
       `ms${on.length > 1 ? ' tr2' : ''}${on.length ? '' : ' fd'}`,
@@ -406,6 +401,28 @@ function followPan(x, y, part) {
   if (d.x || d.y) MAP.panBy(d, { animate: false });
 }
 
+const tapKa = (no) => {
+  MSEL = no;
+  mapUpd();
+};
+// Ketukan tepat di titik stasiun (12 px) membuka stasiunnya, walau di atasnya sedang ada KA.
+function viaStasiun(e) {
+  if (!e?.originalEvent.detail) return false; // papan ketik atau pembaca layar
+  const p = MAP.mouseEventToContainerPoint(e.originalEvent);
+  let best = 12;
+  let c = null;
+  for (const k in STL) {
+    const d = MAP.latLngToContainerPoint(MGEO.stations[k]).distanceTo(p);
+    if (d <= best) [best, c] = [d, k];
+  }
+  if (c) bukaStasiun(c);
+  return !!c;
+}
+const bukaStasiun = (c) => {
+  showStation(c);
+  showV('vs');
+};
+
 async function mapUpd() {
   if (petaMati()) return;
   try {
@@ -438,9 +455,8 @@ async function mapUpd() {
     const at = MAP.layerPointToLatLng([mid[0], mid[1]]);
     let m = MTRN.get(no);
     if (!m) {
-      m = mapPin(at, 'mt', '', `KA ${no} tujuan ${dst(p.t)}`, 34, () => {
-        MSEL = no;
-        mapUpd();
+      m = mapPin(at, 'mt', '', `KA ${no} tujuan ${dst(p.t)}`, 34, (e) => {
+        if (!viaStasiun(e)) tapKa(no);
       });
       m.getElement().dataset.no = no;
       m.getElement().dataset.l = p.t.line;
@@ -526,15 +542,21 @@ setInterval(() => MAP && !document.hidden && mapUpd(), 1000);
 
 // ===== Peta di atas formulir (ponsel tegak) =====
 // Peta yang sama dengan menu Peta dipinjam ke atas formulir sampai jadwal dicari, dan lagi saat formulirnya dibuka. Formulir menutupinya saat halaman
-// digulir. Tidak tampil untuk pengguna baru dan pemilik rute favorit (kartunya didahulukan), di layar pendek, saat
-// luring, dan dalam mode hemat data.
+// digulir. Tidak tampil untuk pengguna baru dan pemilik rute favorit (kartunya didahulukan), selama Mode Perjalanan,
+// bila ruangnya sempit, saat luring, di jaringan lambat, dan dalam mode hemat data.
 const RUANG = matchMedia('(min-height: 600px) and (orientation: portrait)');
 const PTA = {
-  boleh: navigator.onLine && !navigator.connection?.saveData,
+  boleh:
+    navigator.onLine &&
+    !navigator.connection?.saveData &&
+    !/[23]g/.test(navigator.connection?.effectiveType),
   siap: false, // formulir dan jadwal dahulu, baru peta
   ubah: false, // formulir dibuka lagi sesudah mencari
   di: false, // peta sedang dipinjam
   pusat: '', // stasiun asal yang ditampilkan
+  // Dengan bilah pemberitahuan, sisa ruangnya kurang dari 140 px (css/map.css). Diukur sekali: tinggi layar di iPhone
+  // berubah saat digulir.
+  sempit: window.innerHeight < 762,
 };
 function petaAtas() {
   const ada =
@@ -543,7 +565,9 @@ function petaAtas() {
     !WIDE.matches &&
     (!LZ || PTA.ubah) &&
     !FAV.length &&
-    LS.get('last', null);
+    !LS.get('jalan', null) && // penanda Mode Perjalanan didahulukan
+    LS.get('last', null) &&
+    !(PTA.sempit && $('nban').firstChild);
   $('pta').hidden = !ada;
   $('lbr').classList.toggle('lbr', !!ada);
   const di = !!ada && PTA.siap && VIEW == 'vc';
@@ -572,8 +596,11 @@ function petaAtas() {
 }
 // Peta tidak digambar selama tidak terlihat: menunya tertutup, dan yang di atas formulir sudah tertutup formulir.
 const petaMati = () =>
-  $('vp').hidden && !(PTA.di && scroller().scrollTop < $('lbr').offsetTop - 24);
-RUANG.addEventListener('change', petaAtas);
+  $('vp').hidden && !(PTA.di && $('pk').hidden && scroller().scrollTop < $('lbr').offsetTop - 24);
+RUANG.addEventListener('change', () => {
+  PTA.sempit = window.innerHeight < 762;
+  petaAtas();
+});
 setTimeout(() => {
   PTA.siap = true;
   petaAtas();

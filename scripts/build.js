@@ -7,6 +7,7 @@
 //   data/version.json          penunjuk versi data, ~100 byte, tidak di-cache
 //   data/jadwal.<hash>.json    Gapeka (dimini-fikasi), di-cache lama, diunduh ulang hanya jika berubah
 //   data/pemberitahuan.json    pemberitahuan, nama tetap, tidak di-cache lama (bisa diganti tanpa build)
+//   sw.js                      service worker: salinan berkas di atas untuk dibuka tanpa sinyal
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -58,7 +59,7 @@ export const TRIP_MODULES = [
 ];
 // Nama dari aplikasi yang dipakai berkas itu (dijaga tests/perjalanan.test.js).
 export const TRIP_NAMES =
-  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections'.split(
+  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections HOK salinan cekVersi'.split(
     ' ',
   );
 export const STYLES = [
@@ -228,6 +229,22 @@ export function build() {
     .replaceAll('{{SITE}}', siteUrl())
     .replace('{{CSP}}', cspMeta());
   writeFileSync(join(out, 'index.html'), html);
+
+  // Berkas peta tidak ikut disimpan di muka; tersimpan sendiri saat petanya dibuka.
+  const simpan = [
+    './',
+    name.css,
+    name.js,
+    ...['JALAN_JS', 'JALAN_CSS'].map((k) => `assets/${map[k][0]}.${hash(map[k][2])}.${map[k][1]}`),
+    'data/' + name.data,
+    'data/version.json',
+    'data/pemberitahuan.json',
+    'favicon.svg',
+  ];
+  const sw = read('sw.js')
+    .replace('{{BERKAS}}', simpan.join(' '))
+    .replace('{{VERSI}}', hash(html + simpan));
+  writeFileSync(join(out, 'sw.js'), minify(sw, 'js'));
 
   writeFileSync(join(out, 'vercel.json'), vercelJson());
   writeFileSync(join(root, 'vercel.json'), rootVercelJson());
