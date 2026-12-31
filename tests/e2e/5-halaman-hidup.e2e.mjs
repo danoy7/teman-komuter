@@ -434,10 +434,10 @@ await check(
 
 await check('KA Berikutnya menyebut jam sibuk, akhir pekan, dan jarak antar-KA', async () => {
   for (const [t, d, teks] of [
-    ['07:20:00', '2027-01-06', /^Jam sibuk · KA tiap ±\d+ menit$/],
+    ['07:20:00', '2027-01-06', /^KA tiap ±\d+ menit · jam sibuk$/],
     ['12:10:00', '2027-01-06', /^KA tiap ±\d+ menit$/],
-    ['17:20:00', '2027-01-09', /^Akhir pekan · KA tiap ±\d+ menit$/],
-    ['17:20:00', '2027-01-01', /^Libur nasional · KA tiap ±\d+ menit$/],
+    ['17:20:00', '2027-01-09', /^KA tiap ±\d+ menit · akhir pekan$/],
+    ['17:20:00', '2027-01-01', /^KA tiap ±\d+ menit · libur nasional$/],
     ['01:30:00', '2027-01-06', /^$/],
   ]) {
     const p = await buka(
@@ -448,8 +448,17 @@ await check('KA Berikutnya menyebut jam sibuk, akhir pekan, dan jarak antar-KA',
     );
     await p.waitForSelector('#aw h2');
     assert.match(await p.textContent('.irm'), teks, t + d);
-    // Tetap sebaris dengan judulnya
-    assert.ok((await p.locator('#aw h2').boundingBox()).height < 30);
+    // Tetap sebaris dengan judulnya; bila hurufnya lebar, jenis waktunya yang tidak tampil, bukan jarak antar-KA
+    const h2 = await p.locator('#aw h2').boundingBox();
+    assert.ok(h2.height < 30, `tinggi judul ${h2.height}`);
+    if (await p.locator('.irm span').count()) {
+      const jeda = await p.locator('.irm span').first().boundingBox();
+      assert.ok(
+        jeda.y >= h2.y - 1 && jeda.y + jeda.height <= h2.y + h2.height + 1,
+        'jeda terlihat',
+      );
+      assert.ok(jeda.x + jeda.width <= 345, 'jeda tidak terpotong');
+    }
     await p.context().close();
   }
 });

@@ -154,7 +154,8 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Garis kedatangan di kartu utama: tiga stasiun terakhir dan stasiun naik, dengan kereta di letaknya menurut jadwal.
 - Sisa waktu berganti tepat pada menitnya. Tiga menit terakhir "Segera berangkat, …" memakai `--warn`, sama dengan
   "Segera" di Per Stasiun. Bila tidak ada KA dalam 1 jam, yang tampil hitung mundur ke KA berikutnya atau KA pertama.
-- Di samping judul KA Berikutnya: jenis waktunya (Jam sibuk, Akhir pekan, Libur nasional) dan jarak antar-KA satu jam ke depan.
+- Di samping judul KA Berikutnya: jarak antar-KA satu jam ke depan, lalu jenis waktunya (jam sibuk, akhir pekan,
+  libur nasional) bila muat sebaris.
 - Penanda Mode Perjalanan (`#jb`) di semua menu memakai latar `--pilih`, bukan biru penuh.
 - Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px).
 

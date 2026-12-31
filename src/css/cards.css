@@ -132,8 +132,16 @@
   gap: 0 8px;
   align-items: baseline;
 }
+/* Jarak antar-KA didahulukan; jenis waktunya ("· jam sibuk") hanya tampil bila muat sebaris */
 #aw h2 .irm {
-  margin-left: auto;
+  display: flex;
+  flex: 1 1 9rem;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  justify-content: flex-end;
+  height: 1lh;
+  margin: 0;
+  overflow: hidden;
   font-weight: 400;
 }
 /* Kartu utama, di layar awal dan di hasil: KA terdekat yang belum berangkat. Sisa waktunya di baris pertama,

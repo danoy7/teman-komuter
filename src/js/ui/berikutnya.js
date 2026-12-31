@@ -44,7 +44,7 @@ function kabar(a, b, R) {
   const why = reasonOf(besok);
   return `<div class="hidn">${IC.cal}<span>Besok <b>${esc(why || 'hari kerja')}</b>, jadwalnya berbeda.</span></div>`;
 }
-// Seberapa sering KA datang pada jam ini, dan jenis waktunya: "Jam sibuk · KA tiap ±6 menit"
+// Seberapa sering KA datang pada jam ini, dan jenis waktunya: "KA tiap ±6 menit · jam sibuk"
 function irama(a, b, n) {
   const x = directOf(a, b, TK, TCK)
     .filter((z) => useful(a, b)(z.t) && z.x >= n && z.x <= n + SPAN)
@@ -56,8 +56,11 @@ function irama(a, b, n) {
     ? /^libur/.test(why)
       ? 'Libur nasional'
       : 'Akhir pekan'
-    : sibuk(n) && 'Jam sibuk';
-  return [saat, jeda && `KA tiap ±${jeda} menit`].filter(Boolean).join(' · ');
+    : sibuk(n)
+      ? 'Jam sibuk'
+      : '';
+  if (!jeda) return saat;
+  return `<span>KA tiap ±${jeda} menit</span>${saat && ` <span>· ${saat.toLowerCase()}</span>`}`;
 }
 let SEPI = {}; // isi layar awal saat tidak ada KA dalam 1 jam
 function awUi() {
@@ -103,7 +106,7 @@ function awUi() {
       ($('aw')._h = h) &&
       `<h2>KA Berikutnya${favAt(a, b) < 0 ? '' : ' <small>★ Rute Favorit</small>'} <small class="irm"></small></h2>${h}`;
   const irm = $('aw').querySelector('.irm');
-  if (irm) irm.textContent = z0 ? irama(a, b, opMin(nowMin())) : '';
+  if (irm) irm.innerHTML = z0 ? irama(a, b, opMin(nowMin())) : '';
   tick();
   if (!pergi) return;
   const k = $('aw').querySelector('.uta');
