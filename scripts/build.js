@@ -56,6 +56,7 @@ export const MODULES = [
 export const TRIP_MODULES = [
   'js/core/perjalanan.js',
   'js/ui/hidup.js',
+  'js/ui/peta-hidup.js',
   'js/ui/perjalanan.js',
   'js/core/headway.js',
   'js/ui/lintas.js',
@@ -64,7 +65,7 @@ export const TRIP_MODULES = [
 ];
 // Nama dari aplikasi yang dipakai berkas itu (dijaga tests/perjalanan.test.js).
 export const TRIP_NAMES =
-  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa posisiKa kataKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections HOK salinan cekVersi PS groups boardRow kaRow kepalaArah habis searah redraw opMin nowF nowTrips setDate scroller CALM EV LEVELS bodyParts fdates last timbul TLT'.split(
+  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa posisiKa kataKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections HOK salinan cekVersi PS groups boardRow kaRow kepalaArah habis searah redraw opMin nowF nowTrips setDate scroller CALM EV LEVELS bodyParts fdates last timbul TLT PT MOWN upcoming boardRows tags dst addDays'.split(
     ' ',
   );
 export const STYLES = [
@@ -98,7 +99,7 @@ function transform(m) {
 }
 
 export const bundleTrip = () =>
-  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn Object.assign(lengkapi, { lintas, seharian, nCard, geser, sisaKa });\n};\n`;
+  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn Object.assign(lengkapi, { lintas, seharian, nCard, geser, peta, jalur, tanda, bukaSt });\n};\n`;
 
 export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
@@ -184,7 +185,13 @@ export function build({ out = join(root, 'dist') } = {}) {
       'jalan',
       'css',
       minify(
-        ['daftar-lin.css', 'seharian.css', 'perjalanan.css', 'kartu-pemberitahuan.css']
+        [
+          'daftar-lin.css',
+          'seharian.css',
+          'perjalanan.css',
+          'peta-hidup.css',
+          'kartu-pemberitahuan.css',
+        ]
           .map((f) => read('css', f))
           .join('\n'),
         'css',

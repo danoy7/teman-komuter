@@ -78,8 +78,8 @@
   inset: 9px;
   border-width: 2.5px;
 }
-.z1 .ml:not(.bd, .show, .rt) > span,
-.z0 .ml:not(.mj, .show, .rt) > span,
+.z1 .ml:not(.bd, .show, .rt, .nk, .pd, .tr) > span,
+.z0 .ml:not(.mj, .show, .rt, .nk, .pd, .tr) > span,
 .z0 .ml .ic {
   display: none;
 }
@@ -112,4 +112,12 @@
 /* Letaknya dihitung tiap detik. Hanya lingkaran fokus yang terlihat, jadi hanya itu yang meluncur di antaranya. */
 .run .mt:focus-visible {
   transition: transform 1s linear;
+}
+
+/* Malam: dasar peta lebih gelap dan kebiruan; nama stasiun tetap di atas putih */
+[data-langit='malam'] #mpbox {
+  background: color-mix(in srgb, var(--malam-3) 46%, var(--card));
+}
+[data-langit='malam'] #mpbox .leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.75) brightness(0.98) opacity(0.5);
 }

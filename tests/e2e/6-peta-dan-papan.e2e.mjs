@@ -113,6 +113,12 @@ await check('peta: ketukan tepat di titik stasiun membuka stasiunnya, walau ada 
             document.elementFromPoint(x, y)?.classList.contains('mt'),
         );
     });
+  // Dari agak jauh supaya banyak stasiun yang tertutup KA
+  await p.waitForSelector('#mpi .kta');
+  for (let i = 0; i < 3; i++) {
+    await diam(p, '.leaflet-map-pane');
+    await p.click('#zo');
+  }
   const sudah = [];
   while (sudah.length < 3) {
     await tenang(p);
@@ -120,11 +126,10 @@ await check('peta: ketukan tepat di titik stasiun membuka stasiunnya, walau ada 
     const [nama, x, y] = (await tertutup()).find((s) => !sudah.includes(s[0])) ?? [];
     assert.ok(nama, 'ada stasiun yang tertutup KA');
     await p.mouse.click(x, y);
-    await p.waitForSelector('#vs:not([hidden])');
-    assert.equal(await p.textContent('#ps b'), nama);
+    await p.waitForSelector('#mjs');
+    assert.equal(await p.textContent('#mpi .mis'), nama);
     sudah.push(nama);
-    await p.goBack();
-    await p.waitForSelector('#vp:not([hidden])');
+    await p.click('#mix');
   }
   await p.context().close();
 });
@@ -447,7 +452,7 @@ await check(
       const p = await buka(
         '07:20:00',
         '2026-12-08',
-        { last: { a: 'BKS', b: 'SUD' }, baru: '2026-12-31' },
+        { last: { a: 'BKS', b: 'SUD' }, baru: '2027-01-01' },
         { viewport: { width, height } },
       );
       // Tanpa pemberitahuan: di layar pendek, barisnya membuat petanya tidak tampil.
@@ -528,7 +533,7 @@ await check('peta: kartu KA menyebut sisa waktu ke stasiun yang dituju', async (
   assert.match(t, /^Tiba di \S.* (\d+ menit lagi|sekarang)$/);
   // Tanpa rute milik pengguna, yang disebut stasiun berikutnya
   assert.ok(
-    (await p.textContent('#mpi .mib')).includes(t.match(/^Tiba di (.*?) (\d|sekarang)/)[1]),
+    (await p.textContent('#mpi .ktg')).includes(t.match(/^Tiba di (.*?) (\d|sekarang)/)[1]),
   );
   // Penanda ketuk yang tidak terlihat tidak ikut dianimasikan
   await p.clock.runFor(3000);

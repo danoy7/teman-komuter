@@ -112,10 +112,6 @@ function mapReady() {
   return MWAIT;
 }
 
-// Contoh rangkaian tampak atas untuk keterangan peta.
-const krlSvg =
-  '<svg viewBox="0 0 54 14" aria-hidden="true"><path class="bd" d="M1 5a3 3 0 0 1 3-3h13v10H4a3 3 0 0 1-3-3zM19 2h15v10H19zM36 2h10a7 5 0 0 1 0 10H36z"/><path class="at" d="M6 4.5h10v5H6zM20 4.5h13v5H20zM37 4.5h7v5h-7z"/><path class="gl" d="M46 4h2.5v6H46z"/></svg>';
-
 // Papan ketik: semua stasiun menjadi satu pemberhentian Tab, begitu pula semua KA. Tombol panah memindahkan
 // fokus ke penanda terdekat searah panah. Tanpa ini ada lebih dari 180 pemberhentian di peta.
 const kindOf = (e) => (e.classList.contains('mt') ? 'mt' : 'ms');
@@ -373,14 +369,7 @@ $('o').addEventListener(
   (e) => e.target.open && e.target.dataset.k && mapRoute(SHOWN[e.target.dataset.k]),
   true,
 );
-$('mlg').innerHTML =
-  `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st"/></svg>Stasiun</span>` +
-  `<span class="k-tr">${krlSvg}KA berjalan (ukuran ilustrasi)</span>` +
-  `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st fd"/></svg>Pudar: tidak dilayani</span>${nameBtn('mpn')}` +
-  `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Transit Lin ${MOWN.map((k) => LINES[k].short)
-    .join(', ')
-    .replace(/,( \w+)$/, ', dan$1')}</span>`;
-
+$('mlg').innerHTML = nameBtn('mpn'); // keterangan tandanya diisi ui/peta-hidup.js
 $('mpn').onclick = () => showNames($('mpn'), $('mpf'));
 
 // Ikuti KA: peta bergeser bersama KA yang dipilih, juga sesudah diperbesar atau diperkecil.
@@ -434,10 +423,7 @@ function viaStasiun(e) {
   if (c) bukaStasiun(c);
   return !!c;
 }
-const bukaStasiun = (c) => {
-  showStation(c);
-  showV('vs');
-};
+const bukaStasiun = (c) => (SIAP ? SIAP.bukaSt(c) : PT.papan(c));
 
 async function mapUpd() {
   if (petaMati()) return;
@@ -504,7 +490,8 @@ async function mapUpd() {
       : `Tidak ada KA berjalan${which}. KA berikutnya pukul ${fm(nextStart(n))}`);
   if ($('mpc').textContent != sum) $('mpc').textContent = sum;
   $('ptc').textContent = P.length ? `${P.length} KA berjalan · perkiraan` : 'Tidak ada KA berjalan';
-  if (MSEL) mapInfo(MSEL, P, n);
+  if (MFOL && !seen.has(MFOL)) follow(null);
+  SIAP?.peta(P, n);
 }
 
 // Tidak ada KA di jalur: keberangkatan pertama sesudah menit n, hari ini atau pada hari operasi berikutnya.
@@ -522,39 +509,52 @@ function nextStart(n) {
   return after(forDay(T, typeOf(iso), iso), 0);
 }
 
-let MINF = ''; // isi rincian terakhir: hanya ditulis ulang bila berubah
-function mapInfo(no, P, n) {
-  const p = P.find((x) => x.t.no == no);
-  const e = $('mpi');
-  const close = `<button class="pkx" id="mix" type="button" aria-label="Tutup">✕</button>`;
-  let h = `<div class="mic"><div class="mih"><span>KA ${esc(no)} sudah tiba, belum berangkat, atau linnya disembunyikan.</span>${close}</div></div>`;
-  if (p) {
-    const t = p.t;
-    const s = t.st.filter((z) => z[1] != null);
-    const end = s[s.length - 1];
-    const nx = p.next;
-    // Stasiun berikutnya disebut sekali; tujuan akhir ada di judul, jadi di sini cukup jam tibanya.
-    const go = `<b>${esc(N[nx[0]])}</b>, tiba <b>${fm(nx[1])}</b>`;
-    const way =
-      (p.at
-        ? `Berhenti di <b>${esc(N[p.at])}</b> · berikutnya ${go}`
-        : `Dari <b>${esc(N[p.a])}</b> menuju ${go}`) +
-      (nx[0] == end[0] ? '' : ` · tujuan akhir <b>${fm(end[1])}</b>`);
-    h = `<div class="mic" style="--lc:${lc(t.line)}"><div class="mih">${ico(t.line, 'sm')}<b>KA ${esc(t.no)}</b><span>${esc(N[s[0][0]])} → ${esc(dst(t))}</span>${close}</div>
-<div class="mib"><span>${SIAP?.sisaKa(no, s, nx, n) || ''}${way}</span><button id="mif" type="button">${MFOL == no ? 'Berhenti Mengikuti' : 'Ikuti KA'}</button></div>${tags(t)}</div>`;
-  } else follow(null);
-  if (h == MINF) return;
-  const id = document.activeElement.id;
-  e.innerHTML = MINF = h;
-  if (/^mi/.test(id)) $(id)?.focus({ preventScroll: true });
-  if (p) $('mif').onclick = () => (MFOL == no ? keRute() : follow(no));
-  $('mix').onclick = () => {
-    if (MFOL) keRute();
-    MSEL = null;
-    e.innerHTML = MINF = '';
-    mapUpd();
-  };
-}
+// KA Anda, kartu KA, dan kartu stasiun (ui/peta-hidup.js, berkas kedua) memakai peta lewat objek ini.
+const PT = {
+  get map() {
+    return MAP;
+  },
+  get geo() {
+    return MGEO;
+  },
+  get sel() {
+    return MSEL;
+  },
+  get fol() {
+    return MFOL;
+  },
+  get ink() {
+    return TINK;
+  },
+  get drawn() {
+    return TDRAWN;
+  },
+  get lin() {
+    return MPF;
+  },
+  get rute() {
+    return MRT;
+  },
+  pin: MTRN,
+  nama: MNM,
+  kini: trainNow,
+  lintasan,
+  // Memilih KA; null menutup kartunya
+  pilih(no) {
+    MSEL = no;
+    if (!no && MFOL) keRute();
+    else mapUpd();
+  },
+  ikuti(no) {
+    MSEL = no;
+    if (MFOL == no) keRute();
+    else follow(no);
+  },
+  papan(c) {
+    showStation(c);
+    showV('vs');
+  },
+};
 setInterval(() => MAP && !document.hidden && mapUpd(), 1000);
 
 // ===== Peta di atas formulir (ponsel tegak) =====
@@ -611,7 +611,6 @@ function petaAtas() {
     () => {
       if (!PTA.di) return;
       MSEL = MFOL = null;
-      $('mpi').innerHTML = MINF = '';
       MAP.invalidateSize({ animate: false });
       pusatkan();
       mapUpd();

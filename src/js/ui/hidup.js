@@ -54,7 +54,7 @@ new MutationObserver(() => {
       'afterend',
       petunjuk(
         'peta',
-        'Ketuk salah satu kereta, lalu tekan Ikuti KA agar peta bergerak bersamanya.',
+        'Ketuk kereta untuk melihat perjalanannya, atau stasiun untuk melihat KA berikutnya.',
       ),
     );
   };
@@ -93,6 +93,7 @@ if (LS.get('baru', '') != BARU) {
     $('nban').insertAdjacentHTML(
       'afterend',
       `<div class="baru"><details><summary>Hal Baru pada Aplikasi</summary><ul>
+<li><b>KA Anda di Peta</b>: letak KA pada rute Anda dan sisa waktunya.</li>
 <li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu tekan Mulai Perjalanan.</li>
 <li><b>Posisi KA</b> yang akan datang tampil di kartu jadwal terdekat.</li>
 <li><b>Arah pulang otomatis</b>: rute yang biasa Anda cari berbalik sendiri pagi dan sore.</li>
@@ -318,18 +319,19 @@ function geser(bx) {
 let MSIS = []; // KA dan stasiunnya, menit, dan tulisan menit sebelumnya
 // Sisa waktu KA sampai stasiun yang penting bagi pengguna: asal rutenya, lalu tujuannya sesudah asal itu lewat;
 // di luar rutenya, stasiun berikutnya.
-function sisaKa(no, s, nx, n) {
-  const ke = (c) => s.find((z) => z[0] == c && z[1] > n);
+// ke: stasiun yang sudah pasti ditunggu (KA Anda). turun: pengguna sudah di dalam KA.
+function sisaKa(no, s, nx, n, ke, turun) {
+  const nanti = (c) => s.find((z) => z[0] == c && z[1] > n);
   const i = (c) => s.findIndex((z) => z[0] == c);
   const [a, b] = LS.get('last', null) ? [ca(), cb()] : [];
-  const [c, m] = (i(a) >= 0 && i(a) < i(b) && (ke(a) || ke(b))) || nx;
+  const [c, m] = ke || (i(a) >= 0 && i(a) < i(b) && (nanti(a) || nanti(b))) || nx;
   const w = Math.ceil(m - n);
   const [{ tl }] = TLT.f([{ no, st: [] }]);
   // Angkanya bergulir saat menit berganti, seperti di kartu KA Berikutnya
   if (MSIS[0] != no + c || w > MSIS[1]) MSIS = [no + c, w, ''];
   else if (w < MSIS[1]) MSIS = [no + c, w, dm(MSIS[1])];
   const kini = MSIS[2] ? `<span class="gl" data-l="${MSIS[2]}">${dm(w)}</span>` : dm(w);
-  return `<b class="mis">Tiba di ${esc(N[c])} <span>${w > 0 ? `${kini} lagi` : 'sekarang'}</span></b>${tl ? `Terlambat ${dm(tl)}, menurut isian Anda.<br>` : ''}`;
+  return `<b class="mis">${turun ? 'Turun' : 'Tiba'} di ${esc(N[c])} <span>${w > 0 ? `${kini} lagi` : 'sekarang'}</span></b>${tl ? `Terlambat ${dm(tl)}, menurut isian Anda.<br>` : ''}`;
 }
 
 // ---- Catatan perjalanan: diisi Mode Perjalanan setiap kali tiba ----

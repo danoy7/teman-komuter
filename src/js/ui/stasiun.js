@@ -110,8 +110,7 @@ function habis(g) {
 
 // Arah yang searah dengan rute terakhir pengguna: ke tujuannya, atau pulang bila papannya di stasiun tujuan.
 // Bila tidak ada KA langsung, arah yang melewati stasiun tempat pindah ke lin tujuan. Belum pernah mencari: tidak ada.
-function searah(G) {
-  const o = PS.dataset.c;
+function searah(G, o = PS.dataset.c) {
   const c = o == cb() ? ca() : cb();
   if (!LS.get('last', null) || o == c) return [];
   const Z = G.filter(useful(o, c));

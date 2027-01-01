@@ -144,8 +144,8 @@ await check('petunjuk sekali tampil, dan Lihat di Peta langsung mengikuti KA', a
   const no = await p.locator('#o .r').first().getAttribute('data-no');
   await p.click('.jpt');
   await p.waitForSelector('#mif');
-  assert.equal(await p.textContent('#mif'), 'Berhenti Mengikuti');
-  assert.equal(await p.textContent('#mpi .mih b'), 'KA ' + no);
+  assert.equal(await p.textContent('#mif'), 'Berhenti mengikuti KA');
+  assert.ok((await p.textContent('#mpi')).includes(`KA ${no} →`));
   assert.equal(await p.locator('.tip').count(), 0); // tidak menimpa rincian KA
   await p.click('#mn [data-m="vc"]');
   await kartu.nth(1).click();

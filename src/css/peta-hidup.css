@@ -1,0 +1,273 @@
+/* ===== Peta: KA Anda, kartu KA ringkas, dan kartu stasiun (ui/peta-hidup.js) ===== */
+.kt.mic {
+  padding: 10px;
+}
+.mis {
+  display: block;
+}
+/* "1 menit lagi" tidak terpisah */
+.mis span {
+  white-space: nowrap;
+}
+.kth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kth > :first-child {
+  flex: 1;
+  min-width: 0;
+  line-height: var(--l-rapat);
+}
+.kt small {
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+.ktd small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kth .mis {
+  font-size: var(--f-lg);
+  line-height: var(--l-rapat);
+}
+.kth .ktd {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.kth button:not(.pkx, .ktd) {
+  flex: none;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--pilih);
+  color: var(--hl);
+  font-weight: 600;
+}
+.kta.kb {
+  margin: 0;
+  padding: 0 4px;
+  background: var(--yel);
+  color: var(--tx);
+}
+.ktg {
+  --w: calc((100% - 38px) / (var(--n) + 0.5)); /* jarak antarstasiun */
+  margin-top: 8px;
+}
+.ktg .posg {
+  height: 12px;
+  margin: 0 calc((100% - 38px) / (var(--n) + 0.5) / 2 - 10px) 0 0;
+}
+.ktg .posg i {
+  transform: translateX(calc((100% - 48px) * var(--v)));
+}
+.ktg .posg b {
+  top: 1px;
+  left: calc(38px + (100% - 48px) * var(--v));
+}
+.ktg .posg::before {
+  top: 5px;
+}
+.ktg .posg svg {
+  width: 42px;
+  height: 12px;
+}
+.ktg ol {
+  display: grid;
+  grid-template-columns: repeat(calc(var(--n) + 1), var(--w));
+  transform: translateX(calc(43px - var(--w) / 2)); /* tiap nama tepat di bawah titiknya */
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--f-2xs);
+  line-height: var(--l-rapat);
+}
+.ktg li {
+  color: var(--mu);
+  text-align: center;
+}
+.ktg li b {
+  display: block;
+  color: var(--tx);
+  font-size: var(--f-xs);
+  font-variant-numeric: tabular-nums;
+}
+.ktg .lw b {
+  color: var(--mu);
+  font-weight: 400;
+}
+.ktg .ua {
+  color: var(--tx);
+  font-weight: 700;
+}
+.ktb {
+  display: block;
+  margin-top: 6px;
+}
+.kts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-height: 122px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+.kts button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--soft);
+  color: var(--tx);
+  text-align: left;
+  line-height: var(--l-rapat);
+}
+.kts small:first-child {
+  display: block;
+}
+.ktl {
+  display: none;
+}
+.kts .sg {
+  color: var(--warn);
+}
+/* Tulisan pada KA Anda dan petunjuk stasiun berikutnya: di atas nama stasiun, di bawah kartu */
+.ppl {
+  position: absolute;
+  z-index: var(--z-info);
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-p);
+  background: var(--yel);
+  box-shadow: var(--lift);
+  color: var(--tx);
+  font-size: var(--f-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ppl.st {
+  background: var(--card);
+}
+.ppl[hidden],
+.ppl:not(.luar) i {
+  display: none;
+}
+.ppl::after {
+  content: ''; /* area ketuk 44 px */
+  position: absolute;
+  inset: -8px 0;
+}
+/* Panah berbatang: segitiga saja tampak sama ke beberapa arah */
+.ppl i {
+  width: 14px;
+  height: 12px;
+  background: var(--tx);
+  clip-path: polygon(0 36%, 48% 36%, 48% 0, 100% 50%, 48% 100%, 48% 64%, 0 64%);
+}
+/* Stasiun naik dan turun: nama bertanda, tidak hanya berbeda warna */
+.ml.nk > span,
+.ml.pd > span,
+.ml.tr > span {
+  background: var(--tx);
+  color: var(--on);
+}
+.ml.pd > span {
+  background: var(--mu);
+}
+.ml.tr > span {
+  background: var(--pri);
+}
+.ml.nk > span::before,
+.ml.pd > span::before,
+.ml.tr > span::before {
+  content: 'Naik';
+  font-weight: 400;
+}
+.ml.pd > span::before {
+  content: 'Pindah';
+}
+.ml.tr > span::before {
+  content: 'Turun';
+}
+/* Nama yang menimpa nama lebih penting, sampai peta diperbesar atau stasiunnya ditunjuk */
+.ml.tmp:not(.show) > span {
+  visibility: hidden;
+}
+
+/* Arti tanda di bawah peta: satu baris, isinya dibuka bila perlu */
+.mkey #mka {
+  margin-left: -4px;
+}
+#mks {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+#mks[hidden] {
+  display: none;
+}
+#mks > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mkey .k-tr svg {
+  flex: none;
+  width: 46px;
+  height: 12px;
+}
+.k-tr .bd {
+  fill: var(--pri);
+}
+.k-tr .at {
+  fill: color-mix(in srgb, var(--card) 22%, var(--pri));
+}
+.k-tr .gl {
+  fill: var(--tx);
+}
+.mkey .k-st {
+  fill: var(--card);
+  stroke: var(--mu);
+  stroke-width: 5;
+}
+.mkey .k-st.fd {
+  opacity: var(--o-mati);
+}
+.mkey .k-st.hn {
+  fill: var(--yel);
+  stroke: var(--tx);
+}
+.k-ar {
+  fill: var(--tx);
+}
+
+@media (min-width: 1000px) {
+  .kts {
+    max-height: 224px;
+  }
+  .kts .ktl {
+    display: inline;
+  }
+}
+@media (max-height: 700px) {
+  .kts {
+    max-height: 64px;
+  }
+}

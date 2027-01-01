@@ -122,7 +122,11 @@ await check('peta menampilkan KA berjalan dan detail saat diketuk', async () => 
   assert.match(await page.textContent('#mpc'), /KA berjalan di Lin Tangerang$/);
   assert.equal(await page.getAttribute('#mpf [data-l=""]', 'aria-pressed'), 'false');
   await page.click('#mpf [data-l="T"]'); // kembali ke semua lin
-  assert.match(await page.textContent('.mpw #mlg'), /Pudar: tidak dilayani/);
+  // Arti tanda cukup satu baris sampai dibuka
+  assert.equal(await page.isVisible('#mks'), false);
+  await page.click('#mka');
+  assert.match(await page.innerText('#mks'), /Pudar: tidak dilayani/);
+  await page.click('#mka');
   // Rangkaian digambar di satu kanvas; tanpa kontrol cari stasiun dan jam.
   const cat = await page.evaluate(() => {
     const c = document.querySelector('.mtc');
@@ -134,8 +138,11 @@ await check('peta menampilkan KA berjalan dan detail saat diketuk', async () => 
   assert.ok(cat > 800, 'piksel rangkaian ' + cat); // peta terbuka di sekitar stasiun asal, bukan pusat kota
   assert.equal(await page.locator('#vp input').count(), 0);
   assert.match(await page.textContent('#mpc'), /^\d\d\.\d\d · \d+ KA berjalan$/);
-  // Ketuk stasiun membuka papan stasiun itu
+  // Ketuk stasiun: KA berikutnya tampil di peta; tombol Jadwal membuka papan stasiun itu
   await page.locator('.ms[aria-label="Stasiun Bekasi"]').dispatchEvent('click');
+  assert.match(await page.textContent('#mpi .mis'), /^Bekasi$/);
+  assert.equal(await page.isVisible('#vs'), false);
+  await page.click('#mjs');
   assert.equal(await page.isVisible('#vs'), true);
   assert.equal(await page.getAttribute('#ps', 'data-c'), 'BKS');
 });
@@ -175,12 +182,13 @@ await check('layar lebar: menu di kiri, peta tetap di kanan dengan KA bergerak',
   assert.ok(pane.x >= nav.x + nav.width && map.x >= pane.x + pane.width, 'urutan kolom');
   assert.ok(map.x + map.width === 1280 && map.width > 600 && map.y + map.height === 800);
   assert.equal(await q.isHidden('#mn [data-m="vp"]'), true);
-  // Peta tetap tampil di setiap menu, dan stasiun di peta membuka papan di panel kiri.
+  // Peta tetap tampil di setiap menu, dan tombol Jadwal pada stasiun di peta membuka papan di panel kiri.
   for (const m of ['vs', 'vl', 'vc']) {
     await q.click(`#mn [data-m="${m}"]`);
     assert.ok((await q.isVisible('#' + m)) && (await q.isVisible('#mpbox')), m);
   }
   await q.locator('.ms[aria-label="Stasiun Bekasi"]').dispatchEvent('click');
+  await q.click('#mjs');
   assert.ok((await q.isVisible('#vs')) && (await q.isVisible('#mpbox')));
   // KA bergerak seiring waktu
   const pos = () => q.$$eval('.mt', (l) => l.map((e) => e.dataset.no + e.style.transform));
