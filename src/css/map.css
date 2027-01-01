@@ -201,6 +201,15 @@ main:has(#vc:not([hidden]) .lbr) {
   background: var(--bg);
   box-shadow: var(--lift-2);
 }
+/* Petanya sudah paling pendek: jaraknya dirapatkan 20 px, tempat baris kedua tujuan KA ("via Manggarai") */
+@media (max-height: 661px) {
+  .lbr {
+    padding-top: 16px;
+  }
+  .lbr #aw {
+    margin-top: 8px;
+  }
+}
 .lbr #ptn {
   position: absolute;
   top: -16px;
