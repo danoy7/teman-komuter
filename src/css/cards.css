@@ -95,8 +95,8 @@
   text-align: right;
 }
 .kjt {
-  font-size: var(--f-2xl);
-  font-weight: 700;
+  font-size: var(--f-xl);
+  font-weight: 600;
   line-height: var(--l-rapat);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -144,8 +144,8 @@
   overflow: hidden;
   font-weight: 400;
 }
-/* Kartu utama, di layar awal dan di hasil: KA terdekat yang belum berangkat. Sisa waktunya di baris pertama,
-   di atas latar biru muda. Kartu yang terbuka kembali putih. */
+/* Kartu utama, di layar awal dan di hasil: KA terdekat yang belum berangkat. Sisa waktunya di bilah
+   penuh pada tepi atas; sisanya berlatar biru muda. Kartu yang terbuka kembali putih. */
 #aw .uta,
 .nanti,
 .r:has(> summary .cdn.on) {
@@ -164,18 +164,35 @@
 #aw .nanti p {
   margin: 0 0 10px;
 }
+.kj:has(.cdn.on) .kjt {
+  font-weight: 700;
+}
+/* Bilahnya sudah menonjol karena latarnya, jadi hurufnya cukup seukuran teks isi */
 .kj .cdn.on,
 .nanti .cdn {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
   grid-row: 1;
-  margin: 0 0 4px;
-  color: var(--tx);
-  font-size: var(--f-lg);
-  font-weight: 700;
-  transition: color var(--g-cepat);
+  margin: -12px -14px 8px;
+  padding: 6px 14px;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: var(--tx);
+  color: var(--on);
+  font-weight: 600;
+  transition: background-color var(--g-pindah);
+}
+/* Di hasil, ruang tepi kartu ikut kepalanya supaya bilahnya tetap di dalamnya */
+.r > summary:has(.cdn.on) {
+  margin: -12px -14px 0;
+  padding: 12px 14px 0;
 }
 .kj .cdn.sgr {
-  color: var(--warn);
+  background: var(--warn);
+}
+.kj .cdn.kini {
+  background: var(--ok);
 }
 /* Kartu utama sudah menyebut keberangkatannya; judul kolom hanya untuk daftar tanpa kartu utama */
 #o:has(.cdn.on) .oh {
@@ -391,6 +408,9 @@
     /* tidak ikut menentukan lebar kolom; turun baris bila perlu */
     width: 0;
     min-width: 100%;
+  }
+  .kj .cdn.on {
+    min-width: calc(100% + 28px);
   }
 }
 

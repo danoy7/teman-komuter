@@ -525,14 +525,14 @@ await check(
   async () => {
     const p = await lama('17:43:20', '2027-01-06');
     const sisa = () => p.textContent('#aw .uta .cd');
-    const warna = () => p.$eval('#aw .uta .cd', (e) => getComputedStyle(e).color);
+    const warna = () => p.$eval('#aw .uta .cd', (e) => getComputedStyle(e).backgroundColor);
     assert.match(await sisa(), /Berangkat 4 menit lagi$/);
     const biasa = await warna();
     await p.clock.runFor(45_000); // 17.44.05
     assert.match(await sisa(), /Segera berangkat, 3 menit lagi$/);
     assert.equal(await p.getAttribute('.gl', 'data-l'), '4 menit');
     await p.waitForFunction(
-      (w) => getComputedStyle(document.querySelector('#aw .uta .cd')).color != w,
+      (w) => getComputedStyle(document.querySelector('#aw .uta .cd')).backgroundColor != w,
       biasa,
     );
     const y = (await p.locator('#aw .uta').boundingBox()).y;

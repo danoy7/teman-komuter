@@ -46,7 +46,7 @@ function seharian(trips, day, date, baru) {
     if (past && !PX) return '';
     const dekat = n > 0 && k == nx;
     return kaRow(boardRow(x, n), {
-      cls: ` tr${past ? ' gone' : ''}${dekat ? ' nxt' : ''}`,
+      cls: ` tr${past ? ' gone' : ''}${dekat ? ' nxt dk ut' : ''}`,
       attr: k && jam(g.list[k - 1]) == jam(x) && (PX || k != nx) ? '' : ` data-h="${jam(x)}"`,
       pula:
         (k ? '' : '<span class="kb">KA Pertama</span>') +
@@ -61,7 +61,9 @@ function seharian(trips, day, date, baru) {
   if (malam.length)
     baris.unshift(
       '<h3 class="hrb">Masih Malam Ini</h3>',
-      ...malam.map((x, k) => kaRow(boardRow(x, kini), { cls: k ? ' tr' : ' tr nxt', sisa: !k })),
+      ...malam.map((x, k) =>
+        kaRow(boardRow(x, kini), { cls: k ? ' tr' : ' tr nxt dk ut', sisa: !k }),
+      ),
       `<h3 class="hrb">${esc(dateShort(pagi))}</h3>`,
     );
   // Tombol KA terlewat berada tepat di atas KA berikutnya, jadi tempatnya tidak berubah saat ditekan.

@@ -84,12 +84,6 @@
   color: var(--hl);
 }
 
-.tr.nxt {
-  background: var(--pilih);
-}
-.tr.nxt .stt:not(.now) {
-  background: var(--card);
-}
 /* Sudah lewat: diredupkan lewat warna, bukan opacity, agar tetap terbaca (sama dengan .r.gone) */
 .tr.gone {
   background: color-mix(in srgb, var(--card) 70%, var(--bg));

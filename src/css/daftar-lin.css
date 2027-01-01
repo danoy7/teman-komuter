@@ -16,6 +16,10 @@
   color: var(--mu);
   font-size: var(--f-xs);
 }
+.lnc header .lsum {
+  display: block;
+  font-size: var(--f-md);
+}
 .lnc header {
   display: flex;
   align-items: center;
@@ -112,7 +116,8 @@
   color: var(--mu);
 }
 .hfl b {
-  font-size: var(--f-xl);
+  font-size: var(--f-lg);
+  font-weight: 600;
   line-height: var(--l-rapat);
   font-variant-numeric: tabular-nums;
 }
@@ -168,7 +173,12 @@
 }
 .hwt b {
   font-size: var(--f-lg);
+  font-weight: 600;
   color: var(--tx);
+}
+.kini b {
+  font-size: var(--f-xl);
+  font-weight: 700;
 }
 .lsd {
   margin-top: 10px;

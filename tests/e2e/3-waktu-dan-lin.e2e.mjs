@@ -3,6 +3,7 @@ import {
   akhiri,
   at,
   browser,
+  buka,
   check,
   diam,
   errors,
@@ -121,7 +122,7 @@ await check('tidak memutar lewat Pasar Senen; hitung mundur menyebut waktu beran
     if (r == 'CKR-THB') {
       const c = p.locator('#o > details.r').first();
       assert.match(await c.textContent(), /09\.42[\s\S]*Bekasi[\s\S]*1 kali pindah/);
-      // Rata kiri dengan waktu berangkat: di atasnya pada kartu utama, di bawahnya pada kartu lain
+      // Rata kiri dengan waktu berangkat: di atasnya pada kartu utama (di dalam bilah), di bawahnya pada kartu lain
       for (const [k, utama] of [
         [c, true],
         [p.locator('#o > details.r').nth(1), false],
@@ -130,7 +131,7 @@ await check('tidak memutar lewat Pasar Senen; hitung mundur menyebut waktu beran
         const hm = await k.locator('.cdn').boundingBox();
         const [atas, bawah] = utama ? [hm, jb] : [jb, hm];
         assert.ok(
-          Math.abs(jb.x - hm.x) < 2 && bawah.y >= atas.y + atas.height - 2,
+          Math.abs(jb.x - hm.x - (utama ? 14 : 0)) < 2 && bawah.y >= atas.y + atas.height - 2,
           'letak hitung mundur',
         );
       }
@@ -627,7 +628,7 @@ await check('layar awal: kepala menurut waktu, kartu utama, dan satu baris kabar
     const k = p.locator('#aw .hidn');
     assert.equal(await k.count(), kabar ? 1 : 0, t);
     if (kabar) assert.match(await k.locator('span').textContent(), kabar);
-    // Di kartu utama jam KA paling besar, sisa waktunya di atasnya; KA sesudahnya lebih ringkas
+    // Di kartu utama sisa waktunya di bilah penuh, jadi hurufnya tidak perlu besar; KA sesudahnya lebih ringkas
     const [sisa, jam, utama, baris] = await p.evaluate(() => {
       const q = (x) => document.querySelector(x);
       const px = (x) => parseFloat(getComputedStyle(q(x)).fontSize);
@@ -638,9 +639,60 @@ await check('layar awal: kepala menurut waktu, kartu utama, dan satu baris kabar
         q('#aw .rks .r').offsetHeight,
       ];
     });
-    assert.ok(sisa < jam && sisa >= 16 && utama > baris * 1.5, [sisa, jam, utama, baris].join());
+    assert.ok(sisa < jam && sisa == 15 && utama > baris * 1.5, [sisa, jam, utama, baris].join());
     await p.context().close();
   }
+});
+
+await check('bilah sisa waktu: satu ukuran huruf, tiga keadaan, dan tetap menonjol', async () => {
+  const keadaan = [
+    ['07:32:20', 'Berangkat', '6 menit lagi', '--tx'],
+    ['07:37:10', 'Segera berangkat', '1 menit lagi', '--warn'],
+    ['07:38:10', 'Berangkat', 'sekarang', '--ok'],
+  ];
+  const hasil = await Promise.all(
+    keadaan.map(async ([t]) => {
+      const p = await buka(t, '2027-01-06', { last: { a: 'BKS', b: 'SUD' } });
+      await p.waitForSelector('#aw .cdn.on');
+      const r = await p.evaluate(() => {
+        const e = document.querySelector('#aw .cdn.on');
+        const [x, k] = [e, e.closest('.r')].map((z) => z.getBoundingClientRect());
+        const uji = document.body.appendChild(document.createElement('i'));
+        const warna = Object.fromEntries(
+          ['--tx', '--warn', '--ok'].map((v) => {
+            uji.style.color = `var(${v})`;
+            return [getComputedStyle(uji).color, v];
+          }),
+        );
+        uji.remove();
+        return {
+          teks: e.textContent,
+          tepi: [e.firstElementChild.nextSibling, e.lastElementChild].map((z) => {
+            const q = document.createRange();
+            q.selectNodeContents(z);
+            return q.getBoundingClientRect();
+          }),
+          huruf: new Set(
+            [e, ...e.querySelectorAll('span:not(.sr)')].map((z) => getComputedStyle(z).fontSize),
+          ).size,
+          latar: warna[getComputedStyle(e).backgroundColor],
+          penuh: Math.abs(x.left - k.left) + Math.abs(x.right - k.right) + Math.abs(x.top - k.top),
+          bilah: document.querySelectorAll('#aw .cdn.on').length,
+        };
+      });
+      await p.context().close();
+      return r;
+    }),
+  );
+  hasil.forEach((r, i) => {
+    const [, kiri, kanan, latar] = keadaan[i];
+    assert.ok(r.teks.includes(kiri) && r.teks.endsWith(kanan), r.teks);
+    assert.equal(r.huruf, 1, 'sama besar');
+    assert.equal(r.latar, latar);
+    assert.ok(r.penuh < 1, 'bilah sampai ke tepi kartu');
+    assert.ok(r.tepi[0].right < r.tepi[1].left, 'di kedua ujung');
+    assert.equal(r.bilah, 1);
+  });
 });
 
 await check(

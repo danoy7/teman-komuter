@@ -266,10 +266,12 @@ function draw() {
   const off = at(code(l, l.j));
   const kaOf = (x) =>
     `${ico(x.t.line, 'sm')}<span>${esc(LINES[x.t.line].name)} · tujuan ${esc(signDst(x.t))}</span>`;
+  // Jam di kartu ini sudah termasuk keterlambatan isian penumpang; sebabnya disebut, kecuali sudah tertulis besar
+  const telat = late[s.k] && trip.tahan != s.k ? `, terlambat ${dm(late[s.k])}` : '';
   let t, d;
   if (s.f == 'naik') {
     t = `${trip.tahan == s.k ? 'Menunggu' : s.k ? 'Pindah ke' : 'Naik ke'} KA ${esc(l.t.no)} di ${at(code(l, l.i))}`;
-    d = `${wait(s.dep)}<span class="br">Berangkat pukul <b>${fm(s.dep)}</b></span>${kaOf(l)}`;
+    d = `${wait(s.dep)}<span class="br">Berangkat pukul <b>${fm(s.dep)}</b>${telat}</span>${kaOf(l)}`;
   } else if (s.f == 'tiba') {
     t = `Anda sudah tiba di ${off}`;
     d = '<span>Periksa kembali barang bawaan Anda sebelum turun.</span>';
@@ -281,9 +283,9 @@ function draw() {
       s.f == 'siap'
         ? `Bersiap turun di ${off}${s.left > 1 ? `, sesudah ${at(s.next[0])}` : ''}`
         : `Turun di ${off}, ${s.left > 1 ? s.left + ' stasiun lagi' : 'stasiun berikutnya'}`;
-    d = `${wait(s.arr)}<span class="br">Tiba pukul <b>${fm(s.arr)}</b></span>`;
+    d = `${wait(s.arr)}<span class="br">Tiba pukul <b>${fm(s.arr)}</b>${telat}</span>`;
   }
-  $('jp').className = 'jp ' + s.f;
+  $('jp').className = `jp ${s.f}${s.f == 'naik' && s.dep - n <= 3 ? ' sgr' : ''}`;
   put('jt', t);
   put('js', d);
   $('jo').hidden = $('jf').hidden = s.f == 'tiba' || s.f == 'lepas';

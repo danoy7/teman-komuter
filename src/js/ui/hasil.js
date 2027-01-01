@@ -325,15 +325,19 @@ function tick() {
     if (e._t != t) {
       // Angka yang berganti bergulir; yang pertama kali tampil tidak.
       const lama = e._t?.match(/\d.*(?= lagi)/);
-      e.innerHTML = t
-        ? '<span class="sr">. </span>' +
+      // Di kartu utama kedua bagiannya berada di kedua ujung bilah; komanya hanya untuk pembaca layar.
+      e.innerHTML =
+        t &&
+        '<span class="sr">. </span>' +
           (lama ? t.replace(/\d.*(?= lagi)/, `<span class="gl" data-l="${lama}">$&</span>`) : t)
-        : '';
+            .replace(',', '<span class="sr">,</span>')
+            .replace(/ (?=<span class="gl|\d|sekarang)(.*)/, ' <span>$1</span>');
       e._t = t;
     }
     if (on) dekat.add(list);
     e.classList.toggle('on', on);
     e.classList.toggle('sgr', segera);
+    e.classList.toggle('kini', on && !w);
     if (r) r.classList.toggle('gone', gone);
     if (gone) left++;
   });

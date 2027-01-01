@@ -92,6 +92,21 @@ main:has(#vj:not([hidden])) #jb {
   font-size: var(--f-3xl);
   line-height: var(--l-rapat);
 }
+/* Bersiap turun dan tiba: perintahnya yang terbesar, sisa waktunya mengikuti */
+.jp:is(.siap, .tiba) > b {
+  font-size: var(--f-3xl);
+}
+.siap .jsw {
+  font-size: var(--f-xl);
+}
+/* 3 menit terakhir sebelum naik */
+.jp.sgr .jsw {
+  flex: 0 1 auto;
+  padding: 0 10px;
+  border-radius: var(--r-m);
+  background: var(--tx);
+  color: var(--on);
+}
 .jp .ic {
   background: var(--card);
 }

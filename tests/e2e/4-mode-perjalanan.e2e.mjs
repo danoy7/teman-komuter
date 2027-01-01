@@ -240,9 +240,11 @@ await check('Mode Perjalanan: keterlambatan sama di Peta dan Per Stasiun', async
   await p.waitForSelector('#vj:not([hidden])');
   const no = (await p.textContent('#jt')).match(/KA (\S+)/)[1];
   for (let i = 0; i < 5; i++) await p.click('#jl [data-n="1"]');
+  assert.match(await p.textContent('#js .br'), /^Berangkat pukul \d\d\.\d\d, terlambat 5 menit$/);
   await p.click('#mn [data-m="vs"]');
   const baris = p.locator(`#pbd .fbr[data-no="${no}"]`);
   await baris.locator('.tlt').waitFor();
+  assert.equal(await p.locator('#pbd .ut').count(), 1, 'hanya satu KA yang berlatar penuh');
   assert.match(await baris.textContent(), /^17\.07.*Terlambat 5 menit, isian Anda/);
   await baris.locator('summary').click();
   assert.match(await baris.locator('ol li').first().textContent(), /^17\.07/);

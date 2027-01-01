@@ -168,11 +168,12 @@ function brd() {
   if (bx._sig !== sig) {
     const sesudah = bx._sig && SIAP?.geser(bx);
     bx._sig = sig;
+    let ke = 0; // arah teratas yang masih punya KA: KA terdekatnya satu-satunya yang berlatar penuh
     redraw(
       bx,
       G.map(
         (g) =>
-          `<div class="fb" data-g="${esc(g.line + g.dir)}" style="--lc:${lc(g.line)}">${kepalaArah(g)}${g.rows.map((r) => kaRow(r)).join('') || habis(g)}</div>`,
+          `<div class="fb" data-g="${esc(g.line + g.dir)}" style="--lc:${lc(g.line)}">${kepalaArah(g)}${g.rows.map((r, k) => kaRow(r, { cls: k ? '' : ke++ ? ' dk' : ' dk ut' })).join('') || habis(g)}</div>`,
       ).join('') ||
         `<div class="n">Tidak ada KA yang berangkat dari ${esc(N[PS.dataset.c])}.</div>`,
     );
