@@ -18,11 +18,41 @@ Jelas, jujur, tenang, hemat kata. Sapa pengguna dengan "Anda".
 | lin (Lin Bogor)          | lintas, line, jalur Bogor       |
 | KA (satu perjalanan)     | kereta, KRL untuk satu nomor KA |
 | pindah KA                | transit, oper                   |
-| ketuk                    | klik, tap                       |
+| ketuk                    | klik, tap, tekan                |
 | pukul 07.14              | jam 07:14                       |
 | Perkiraan menurut jadwal | posisi langsung, real-time      |
+| KA tambahan              | kereta tambahan, KLB            |
+| Akhir Pekan/Libur        | Sabtu, Minggu, dan Libur        |
+| koneksi internet         | sambungan internet              |
+| sesudah, agar            | setelah, supaya                 |
 
-Tombol dan judul memakai huruf besar di awal kata: "Lihat Jadwal". Bila data berupa perkiraan, katakan.
+Bila data berupa perkiraan, katakan.
+
+### Penulisan
+
+Ejaan mengikuti [EYD V](https://ejaan.kemendikdasmen.go.id/eyd/) dan kosakata mengikuti KBBI. EYD mengatur huruf kapital
+pada judul karya, bukan pada tombol atau kartu, jadi aturan di bawah ini pilihan gaya aplikasi: **nama ditulis dengan huruf
+kapital di tiap kata; keadaan, keterangan, dan kalimat hanya di awal.**
+
+| Jenis teks                                    | Aturan                                             | Benar                   | Salah                   |
+| --------------------------------------------- | -------------------------------------------------- | ----------------------- | ----------------------- |
+| Judul, tombol, tab, label isian, nama lipatan | Kapital di tiap kata, kecuali kata tugas           | Cari Jadwal dari Sini   | Cari jadwal Dari Sini   |
+| Nama pada bilah kartu, lencana, istilah menu  | Sama seperti judul                                 | KA Pertama              | KA pertama              |
+| Keadaan dan hitung mundur, juga pada bilah    | Kapital di awal, tanpa titik                       | Segera berangkat        | Segera Berangkat        |
+| Keterangan dan pesan                          | Kapital di awal; titik hanya untuk kalimat lengkap | Tidak ada perjalanan    | Tidak Ada Perjalanan    |
+| Pertanyaan, termasuk pada tombol              | Kapital di awal, diakhiri tanda tanya              | Terlewat atau salah KA? | Terlewat atau Salah KA? |
+| Label untuk pembaca layar                     | Seperti keterangan                                 | Tukar asal dan tujuan   | Tukar Asal Dan Tujuan   |
+
+- Kata tugas: di, ke, dari, dan, atau, yang, untuk, pada, dengan, per, sampai. Huruf kecil kecuali di awal.
+- Nama menu tetap berhuruf kapital di dalam kalimat: "lalu ketuk Mulai Perjalanan".
+- Dua kalimat dipisahkan titik, bukan koma: "Besok akhir pekan. Jadwalnya berbeda."
+- Waktu memakai titik (07.14), rentang memakai "–" tanpa spasi (17.00–18.00).
+- Sengaja berbeda dari EYD: bilangan pada teks sekilas tetap angka ("8 stasiun lagi") karena lebih cepat dibaca.
+- Sudah benar, jangan diubah: antar-KA, antarstasiun, KA-nya, Idulfitri, Iduladha, Isra Mikraj, tanpa sinyal pun. "Kereta"
+  dipakai untuk bendanya ("Tetap di Kereta"). "Tambah ke Layar Utama" (iPhone) dan "Tambahkan ke layar utama" (Android)
+  mengikuti tulisan di ponsel.
+
+Istilah terlarang serta huruf kapital judul, tombol, dan lencana dijaga `tests/tulisan.test.js`.
 
 ## Warna
 

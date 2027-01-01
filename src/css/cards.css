@@ -635,7 +635,7 @@ details.pre > summary {
   border-radius: var(--r-l);
 }
 
-/* "Sabtu, Minggu, dan Libur" lebih panjang, jadi mendapat tempat lebih */
+/* "Akhir Pekan/Libur" lebih panjang, jadi mendapat tempat lebih */
 #day,
 #lday {
   display: grid;

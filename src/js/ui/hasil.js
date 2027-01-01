@@ -180,7 +180,7 @@ function go() {
         r.badge = ['lo', endOf(a, b, all).x > l.x ? 'Langsung Terakhir' : 'KA Terakhir'];
     });
     S.textContent = AR
-      ? `${R.length} jadwal, dari yang tibanya paling dekat`
+      ? `${R.length} jadwal, dari yang waktu tibanya paling dekat`
       : `${R.length} jadwal`;
     o.innerHTML =
       palang((R.some((r) => r.jn) ? longgar() : '') + dalam) +
@@ -255,7 +255,7 @@ function nextFirst(a, b) {
   const d = date ? typeOf(date) : DAY;
   const ts = [...forDay(T, d, date), ...forDay(TC, d, date)].filter(useful(a, b));
   const [x] = departuresOf(a, b, network(ts, detour(a, b)));
-  return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'pada jenis hari ini' } : null;
+  return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'jadwal ini' } : null;
 }
 // Tidak ada KA sampai menit hi: kalimat dan tombol menuju KA berikutnya, atau KA pertama hari berikutnya
 // bila sudah habis. Tombol KA terakhir hanya ada selama KA itu belum berangkat. Untuk layar awal: x, k, dan ket
@@ -269,7 +269,7 @@ function nextInfo(a, b, late, hi) {
       text: ` Perjalanan berikutnya berangkat pukul ${fm(nx.dep)} (tiba pukul ${fm(nx.arr)}).`,
       act: atBtn('Lihat KA Berikutnya', nx.dep),
       x: nx.dep,
-      k: 'KA berikutnya',
+      k: 'Berangkat',
       ket: `Berangkat pukul ${fm(nx.dep)}, tiba pukul ${fm(nx.arr)}.`,
     };
   const last = deps[deps.length - 1].dep;
@@ -278,15 +278,15 @@ function nextInfo(a, b, late, hi) {
   return {
     text:
       ` KA terakhir ${gone ? 'sudah ' : ''}berangkat pukul ${fm(last)}.` +
-      (ed ? ` KA pertama ${ed.day} berangkat pukul ${fm(ed.dep)}.` : ''),
+      (ed ? ` KA pertama berangkat pukul ${fm(ed.dep)} pada ${ed.day}.` : ''),
     act:
       (ed ? atBtn('Lihat KA Pertama', ed.dep, ed.date) : '') +
-      (gone ? '' : atBtn('KA Terakhir', last)),
+      (gone ? '' : atBtn('Lihat KA Terakhir', last)),
     ...(gone &&
       ed?.date && {
         x: ed.dep + 1440,
-        k: 'KA pertama',
-        ket: `${ed.day} pukul ${fm(ed.dep)}. KA terakhir sudah berangkat pukul ${fm(last)}.`,
+        k: 'KA Pertama',
+        ket: `Berangkat pukul ${fm(ed.dep)} pada ${ed.day}. KA terakhir sudah berangkat pukul ${fm(last)}.`,
       }),
   };
 }

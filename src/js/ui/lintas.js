@@ -60,7 +60,7 @@ function relRows(d) {
     more = d.rel.slice(4);
   return `<div class="rel"><p class="relh">Waktu di bawah rute: keberangkatan pertama dan terakhir dari stasiun awal.</p><ul>${top.map(row).join('')}</ul>${
     more.length
-      ? `<details><summary>${more.length} rute lainnya · ${more.reduce((n, r) => n + r.n, 0)} KA</summary><ul>${more.map(row).join('')}</ul></details>`
+      ? `<details><summary>${more.length} Rute Lainnya · ${more.reduce((n, r) => n + r.n, 0)} KA</summary><ul>${more.map(row).join('')}</ul></details>`
       : ''
   }</div>`;
 }

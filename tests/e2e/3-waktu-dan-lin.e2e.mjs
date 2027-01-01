@@ -89,7 +89,7 @@ await check(
     await p.waitForSelector('main:not(.booting)');
     assert.match(
       await p.textContent('#s'),
-      /KA terakhir sudah berangkat pukul 23\.47\. KA pertama Selasa, 29 Desember berangkat pukul 04\.25/,
+      /KA terakhir sudah berangkat pukul 23\.47\. KA pertama berangkat pukul 04\.25 pada Selasa, 29 Desember/,
     );
     assert.equal(
       await p.locator('.nila button').count(),
@@ -227,7 +227,7 @@ await check(
     assert.match(await p.textContent('#pn'), /^Jumat, 1 Januari/);
     assert.equal(await p.locator('#pp .tr.gone, #pp .tr.nxt').count(), 0);
     await p.click('#pnr');
-    assert.match(await p.textContent('#pn'), /hari kerja/);
+    assert.match(await p.textContent('#pn'), /Hari Kerja/);
     assert.equal(await p.locator('#pp .tr.nxt').count(), 1);
     // "Sekarang" kembali ke hari ini
     await p.click('#mn [data-m="vc"]');
@@ -426,7 +426,7 @@ await check('layar awal: KA berikutnya tampil tanpa menekan Lihat Jadwal', async
     if (!n) {
       assert.match(
         await q.textContent('#aw'),
-        /KA pertama 2 jam 55 menit lagi\D*28 Desember pukul 04\.25\. KA terakhir/,
+        /KA Pertama 2 jam 55 menit lagi\D*04\.25 pada Senin, 28 Desember\. KA terakhir/,
       );
       await q.locator('#aw button', { hasText: 'KA Pertama 04.25' }).click();
       assert.match(await q.textContent('#fsmt'), /Hari Ini, 28 Desember · 04\.25–05\.25/);
@@ -613,8 +613,8 @@ await check('layar awal: kepala menurut waktu, kartu utama, dan satu baris kabar
   // [waktu, tanggal, langit, kabar]
   for (const [t, d, langit, kabar] of [
     ['05:20:00', '2026-12-29', 'fajar', null],
-    ['13:05:00', '2026-12-31', 'siang', /^Besok libur nasional Tahun Baru 2027, /],
-    ['17:20:00', '2027-01-03', 'senja', /^Besok hari kerja, /],
+    ['13:05:00', '2026-12-31', 'siang', /^Besok libur nasional Tahun Baru 2027\. /],
+    ['17:20:00', '2027-01-03', 'senja', /^Besok hari kerja\. /],
     ['20:40:00', '2026-12-29', 'malam', /^KA terakhir .*berangkat pukul \d\d\.\d\d/],
   ]) {
     const p = await fresh(t, d);
@@ -932,7 +932,7 @@ await check(
     assert.equal(await on(), 'Hari Kerja');
     const kerja = await sum();
     await p.click('#lday [data-d="L"]');
-    assert.equal(await on(), 'Sabtu, Minggu, dan Libur');
+    assert.equal(await on(), 'Akhir Pekan/Libur');
     assert.notEqual(await sum(), kerja);
     await p.click('#lday [data-d="K"]');
     assert.equal(await sum(), kerja);

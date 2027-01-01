@@ -201,7 +201,7 @@
                     <span class="lbl dyj">Jenis Jadwal</span>
                     <div class="seg sm" id="day" role="group" aria-label="Jenis hari">
                       <button data-d="K" type="button">Hari Kerja</button
-                      ><button data-d="L" type="button">Sabtu, Minggu, dan Libur</button>
+                      ><button data-d="L" type="button">Akhir Pekan/Libur</button>
                     </div>
                     <span class="dayn" id="dayn"></span>
                   </details>
@@ -282,7 +282,7 @@
         <h2 class="sr">Daftar Lin</h2>
         <div class="seg sm" id="lday" role="group" aria-label="Jenis hari">
           <button data-d="K" type="button">Hari Kerja</button
-          ><button data-d="L" type="button">Sabtu, Minggu, dan Libur</button>
+          ><button data-d="L" type="button">Akhir Pekan/Libur</button>
         </div>
         <p class="n">Ketuk lin untuk melihat rinciannya.</p>
         <div id="lns"><p class="n">Memuat…</p></div>
@@ -303,8 +303,8 @@
             <summary><h3>Cara Memakai</h3></summary>
             <ol>
               <li>
-                Pilih asal dan tujuan, lalu tekan <b>Lihat Jadwal</b>. Hasilnya memuat KA dalam 1
-                jam.
+                Pilih asal dan tujuan, lalu ketuk <b>Lihat Jadwal</b>. Hasilnya memuat KA dalam 1
+                jam ke depan.
               </li>
               <li>
                 Berangkat nanti? Buka <b>Waktu</b>, lalu ketuk <b>Pilih Waktu</b>. Harus tiba pada
@@ -313,7 +313,7 @@
               </li>
               <li>Ketuk kartu jadwal untuk melihat stasiun singgah dan tempat pindah KA.</li>
               <li>
-                Di dalam kartu, tekan <b>Mulai Perjalanan</b> agar dipandu sampai tujuan, atau
+                Di dalam kartu, ketuk <b>Mulai Perjalanan</b> agar dipandu sampai tujuan, atau
                 <b>Lihat di Peta</b> untuk mengikuti KA yang sedang berjalan.
               </li>
               <li>Ketuk <b>Ubah</b> di atas hasil untuk mengganti pencarian.</li>
@@ -332,7 +332,7 @@
               </li>
               <li>
                 <b>Peta</b>: perkiraan posisi KA saat ini. Ketuk kereta atau stasiun untuk melihat
-                rinciannya. Tekan <b>Ikuti</b> agar peta bergerak bersama kereta itu.
+                rinciannya. Ketuk <b>Ikuti</b> agar peta bergerak bersama kereta itu.
               </li>
               <li><b>Daftar Lin</b>: daftar stasiun dan seberapa sering KA datang di tiap lin.</li>
             </ol>
@@ -346,11 +346,11 @@
             <p>
               Cuti bersama dihitung sebagai hari kerja karena Gapeka hanya menyebut libur nasional.
               Jika KAI Commuter mengumumkan hal lain, buka <b>Waktu</b> dan <b>Tanggal</b>, lalu
-              pilih <i>Sabtu, Minggu, dan Libur</i>.
+              pilih <i>Akhir Pekan/Libur</i>.
             </p>
             <p>
-              Sampai pukul 03.00, KA masih mengikuti jadwal hari sebelumnya. Kereta tambahan (KLB)
-              hanya tampil pada tanggal operasinya.
+              Sampai pukul 03.00, KA masih mengikuti jadwal hari sebelumnya. KA tambahan hanya
+              tampil pada tanggal operasinya.
             </p>
           </details>
           <details class="bts">
@@ -385,7 +385,8 @@
                 <dd>Waktu tempuh tersingkat di daftar itu, tetapi belum tentu tiba paling awal.</dd>
                 <dt>Kotak Biru ⓘ</dt>
                 <dd>
-                  Ada pilihan yang berangkat lebih akhir, tetapi tibanya sama atau lebih cepat.
+                  Ada pilihan yang berangkat lebih akhir, tetapi tiba pada waktu yang sama atau
+                  lebih cepat.
                 </dd>
                 <dt>Jarak Waktu Antar-KA</dt>
                 <dd>

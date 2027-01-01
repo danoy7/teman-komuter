@@ -26,7 +26,7 @@ async function lintas() {
   if (SIAP) SIAP.lintas(DAY);
   else
     $('lns').innerHTML =
-      '<p class="n">Daftar lin tidak bisa dimuat. Periksa sambungan internet, lalu buka lagi menu ini.</p>';
+      '<p class="n">Daftar lin tidak bisa dimuat. Periksa koneksi internet, lalu buka lagi menu ini.</p>';
 }
 $('o').addEventListener(
   'toggle',

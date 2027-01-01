@@ -297,7 +297,7 @@ $('mlg').insertAdjacentHTML(
     contoh('<circle r="11" class="k-st hn"/>', 'KA berhenti di stasiun'),
     contoh('<circle r="11" class="k-st"/>', 'Stasiun'),
     contoh('<circle r="11" class="k-st fd"/>', 'Pudar: tidak dilayani'),
-    `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Transit Lin ${MOWN.map((k) => LINES[k].short)
+    `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Pindah ke Lin ${MOWN.map((k) => LINES[k].short)
       .join(', ')
       .replace(/,( \w+)$/, ', dan$1')}</span>`,
     '<span><b class="kb kta">KA Anda</b> KA terdekat pada rute terakhir Anda</span>',

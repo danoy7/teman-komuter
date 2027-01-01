@@ -30,9 +30,7 @@ function seharian(trips, day, date, baru) {
   PG = kunci(g);
   pilihan(G, g);
   $('pn').innerHTML =
-    (iso
-      ? esc(dateShort(iso))
-      : `Jadwal ${day == 'L' ? 'Sabtu, Minggu, dan libur' : 'hari kerja'}`) +
+    (iso ? esc(dateShort(iso)) : `Jadwal ${day == 'L' ? 'Akhir Pekan/Libur' : 'Hari Kerja'}`) +
     (date ? '<button type="button" class="lnk" id="pnr">Lihat Jadwal Hari Ini</button>' : '');
 
   const n0 = nowMin();

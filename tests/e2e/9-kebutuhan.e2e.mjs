@@ -20,7 +20,7 @@ await check(
     await kartu(p);
     assert.equal(
       (await p.locator('.r[open] .awas').innerText()).replace(/\s+/g, ' ').trim(),
-      'Jangan salah naik KA 6015 pukul 07.32 juga tujuan Kampung Bandan, tetapi memutar lewat Pasar Senen dan baru tiba di Sudirman pukul 08.45.',
+      'Jangan salah naik KA 6015 pukul 07.32 juga ke Kampung Bandan, tetapi memutar lewat Pasar Senen dan baru tiba di Sudirman pukul 08.45.',
     );
     await p.click('.r[open] .jm');
     assert.match(await p.locator('#jw').innerText(), /KA 6015 pukul 07\.32/);
@@ -37,7 +37,7 @@ await check(
     await kartu(p);
     assert.match(
       await p.locator('.r[open] .awas').innerText(),
-      /KA 1738 pukul 17\.10 tujuan Tigaraksa dan tidak sampai Rangkasbitung\./,
+      /KA 1738 pukul 17\.10 ke Tigaraksa dan tidak sampai Rangkasbitung\./,
     );
     assert.ok(await muat(p));
     await p.context().close();

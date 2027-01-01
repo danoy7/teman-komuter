@@ -26,7 +26,7 @@ $('vh').insertAdjacentHTML(
 <div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p><div id="jo"><span class="posg" id="jg" aria-hidden="true"></span><span id="jz"></span></div><p id="jf"></p></div>
 <div id="jw"></div>
 <div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span id="jq"></span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button><div id="jy"></div></div>
-<div id="jct" hidden></div><div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button><button class="ghost" id="jr" type="button">Terlewat atau Salah KA?</button></div>
+<div id="jct" hidden></div><div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button><button class="ghost" id="jr" type="button">Terlewat atau salah KA?</button></div>
 <div class="r jr" id="jd"></div>
 <p class="n">Perkiraan menurut jadwal, bukan GPS. Biarkan aplikasi terbuka dan tetap perhatikan pengumuman di kereta dan stasiun.</p>
 </div>
@@ -240,7 +240,7 @@ const awas = (l, n) => {
     .map(({ t, i, y }) => {
       const v = lewat(t, i, t.st.length);
       const sama = dst(t) == dst(l.t.legs ? l.t.legs[0] : l.t);
-      return `<p><b>KA ${esc(t.no)}</b> pukul ${fm(time({ t }, i))}${sama ? ' juga' : ''} tujuan ${esc(dst(t))}${y ? `, tetapi memutar lewat ${esc(N[v] || 'jalur lain')} dan baru tiba di ${b} pukul ${fm(y)}` : ` dan tidak sampai ${b}`}.</p>`;
+      return `<p><b>KA ${esc(t.no)}</b> pukul ${fm(time({ t }, i))}${sama ? ' juga' : ''} ke ${esc(dst(t))}${y ? `, tetapi memutar lewat ${esc(N[v] || 'jalur lain')} dan baru tiba di ${b} pukul ${fm(y)}` : ` dan tidak sampai ${b}`}.</p>`;
     })
     .join('')}</div></div>`;
 };
@@ -326,7 +326,7 @@ function draw() {
   tibaUi();
   $('jb').hidden = !trip;
   $('jx').hidden = !trip;
-  put('jh', trip ? `Perjalanan ke ${esc(N[goal()])}` : 'Tidak Ada Perjalanan');
+  put('jh', trip ? `Perjalanan ke ${esc(N[goal()])}` : 'Tidak ada perjalanan');
   if (!trip) return;
   const { legs, late } = trip;
   const s = tripState(legs, late, n);

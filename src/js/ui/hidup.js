@@ -131,8 +131,8 @@ else if (matchMedia('(pointer: coarse)').matches) {
       'afterend',
       `<div class="tip psg"><span><b>Pasang di Layar Utama</b> ${
         ios
-          ? `supaya favorit dan catatan Anda tidak mudah terhapus. Ketuk ikon Bagikan di Safari, lalu Tambah ke Layar Utama.${isi ? ' Favorit dan catatan di sini tidak ikut pindah, jadi simpan lagi di sana.' : ''}`
-          : 'supaya cepat dibuka. Buka menu browser, lalu pilih Tambahkan ke layar utama.'
+          ? `agar favorit dan catatan Anda tidak mudah terhapus. Ketuk ikon Bagikan di Safari, lalu Tambah ke Layar Utama.${isi ? ' Favorit dan catatan di sini tidak ikut pindah, jadi simpan lagi di sana.' : ''}`
+          : 'agar cepat dibuka. Buka menu browser, lalu pilih Tambahkan ke layar utama.'
       }</span><button type="button" data-tutup aria-label="Tutup petunjuk memasang aplikasi">✕</button></div>`,
     );
     document
@@ -171,11 +171,11 @@ if (LS.get('baru', '') != BARU) {
       `<div class="baru"><details><summary>Hal Baru pada Aplikasi</summary><ul>
 <li><b>Jangan salah naik</b>: kartu jadwal memperingatkan KA lain yang mirip.</li>
 <li><b>Sudah di dalam KA?</b> Pilih KA Anda di hasil pencarian, lalu langsung dipandu.</li>
-<li><b>Waktu pindah KA</b> dapat diperpanjang menjadi minimal 10 menit.</li>
-<li><b>Nama tempat</b>: cari Kota Tua, Monas, atau GBK, lalu pilih stasiunnya.</li>
+<li><b>Waktu Pindah KA</b> dapat diperpanjang menjadi minimal 10 menit.</li>
+<li><b>Nama Tempat</b>: cari Kota Tua, Monas, atau GBK, lalu pilih stasiunnya.</li>
 <li><b>Catatan Perjalanan</b>: kalender, cerita tiap bulan, dan jejak stasiun Anda.</li>
 <li><b>KA Anda di Peta</b>: letak KA pada rute Anda dan sisa waktunya.</li>
-<li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu tekan Mulai Perjalanan.</li>
+<li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu ketuk Mulai Perjalanan.</li>
 </ul></details><button type="button" data-tutup aria-label="Tutup Hal Baru pada Aplikasi">✕</button></div>`,
     );
   // Tampil sampai ditutup atau dibaca; pengguna baru tidak perlu melihatnya.

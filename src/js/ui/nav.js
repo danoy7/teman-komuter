@@ -129,7 +129,7 @@ const dayUi = () => {
   if (document.activeElement != $('dt')) $('dt').value = v;
   const auto = autoDay();
   const why = reasonOf(v);
-  const nm = (d) => (d == 'L' ? '“Sabtu, Minggu, dan Libur”' : '“Hari Kerja”');
+  const nm = (d) => (d == 'L' ? '“Akhir Pekan/Libur”' : '“Hari Kerja”');
   const hari = VDATE ? dateShort(v) : 'hari ini';
   const dn = $('dayn');
   dn.classList.toggle('warn', DAY != auto);

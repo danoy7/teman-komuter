@@ -42,7 +42,7 @@ await check(
     await p7.goto(server.url + '#r=BOO-JAKK');
     await p7.waitForSelector('main:not(.booting)');
     assert.match(await p7.textContent('#dayn'), /libur nasional Natal/);
-    assert.match(await p7.textContent('#day .on'), /Sabtu, Minggu/);
+    assert.match(await p7.textContent('#day .on'), /Akhir Pekan/);
     await openForm(p7);
     await jam(p7);
     await p7.fill('#t1', '23:30');
@@ -50,7 +50,7 @@ await check(
     await p7.click('#go');
     assert.match(
       await p7.textContent('#s'),
-      /KA terakhir sudah berangkat pukul 2\d\.\d\d\. KA pertama Sabtu, 26 Desember berangkat pukul 0\d\.\d\d/,
+      /KA terakhir sudah berangkat pukul 2\d\.\d\d\. KA pertama berangkat pukul 0\d\.\d\d pada Sabtu, 26 Desember/,
     );
     await p7.close();
   },
