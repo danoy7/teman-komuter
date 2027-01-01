@@ -696,6 +696,32 @@ await check('bilah sisa waktu: satu ukuran huruf, tiga keadaan, dan tetap menonj
 });
 
 await check(
+  'hasil: garis posisi tetap di kartu utama sampai menit berangkatnya lewat',
+  async () => {
+    const p = await buka('07:37:30', '2027-01-06', { last: { a: 'BKS', b: 'SUD' } });
+    await p.click('#go');
+    const kartu = () =>
+      p.$$eval('#o .r', (l) =>
+        ['.cdn.on', '.posk'].map((s) =>
+          l.filter((e) => e.querySelector(s)).map((e) => e.dataset.k),
+        ),
+      );
+    for (const [maju, sisa] of [
+      [0, /1 menit lagi$/],
+      [45_000, /Berangkat sekarang$/], // 07.38.27
+      [60_000, /Berangkat \d+ menit lagi$/], // 07.39.21
+    ]) {
+      await p.clock.runFor(maju + 6000);
+      assert.match(await p.textContent('#o .cdn.on'), sisa);
+      const [bilah, posisi] = await kartu();
+      assert.equal(bilah.length, 1);
+      assert.deepEqual(posisi, bilah, String(sisa));
+    }
+    await p.context().close();
+  },
+);
+
+await check(
   'hasil: KA terdekat menjadi kartu utama; menu yang aktif membuka formulir',
   async () => {
     const p = await fresh('17:40:00', '2026-12-08');

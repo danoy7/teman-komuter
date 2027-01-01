@@ -259,12 +259,12 @@ function hidup() {
   let box = $('aw').querySelector('.r');
   let legs = box && awTop();
   if (!box && isToday()) {
-    // Hasil pencarian: KA yang berangkat paling dekat
+    // Hasil pencarian: KA yang berangkat paling dekat, sampai menit berangkatnya lewat (sama dengan kartu utama)
     let dekat = Infinity;
     for (const e of $('o').querySelectorAll('.r[data-k]:not(.hid)')) {
       const l = awTop(e.dataset.k);
       const m = l[0].t.st[l[0].i][1];
-      if (m >= n && m < dekat) [dekat, box, legs] = [m, e.querySelector('summary'), l];
+      if (m > n - 1 && m < dekat) [dekat, box, legs] = [m, e.querySelector('summary'), l];
     }
   }
   // KA yang tadi terdekat sudah berangkat
