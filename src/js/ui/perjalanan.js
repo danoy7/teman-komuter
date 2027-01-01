@@ -26,7 +26,7 @@ $('vh').insertAdjacentHTML(
 <div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p><div id="jo"><span class="posg" id="jg" aria-hidden="true"></span><span id="jz"></span></div><p id="jf"></p></div>
 <div id="jw"></div>
 <div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span id="jq"></span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button><div id="jy"></div></div>
-<div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button><button class="ghost" id="jr" type="button">Terlewat atau Salah KA?</button></div>
+<div id="jct" hidden></div><div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button><button class="ghost" id="jr" type="button">Terlewat atau Salah KA?</button></div>
 <div class="r jr" id="jd"></div>
 <p class="n">Perkiraan menurut jadwal, bukan GPS. Biarkan aplikasi terbuka dan tetap perhatikan pengumuman di kereta dan stasiun.</p>
 </div>
@@ -68,7 +68,8 @@ $('jr').onclick = () =>
     const j = backup(bestJourney, jaring(c, b), c, b, Math.ceil(tpNow()) + PINDAH);
     if (!j) return pesan(`Tidak ada KA lagi dari ${N[c]} ke ${N[b]} hari ini.`);
     const lama = potret();
-    trip = { d: trip.d, legs: j.legs, late: [] };
+    // Perjalanan yang sudah tercatat tidak dicatat dua kali
+    trip = { ok: trip.ok, c: trip.c, d: trip.d, legs: j.legs, late: [] };
     segar();
     pesan(`Rute baru dari ${N[c]}.`, () => pulih(lama));
   });
@@ -126,6 +127,18 @@ function pulih(lama) {
 }
 
 // ---- Data ----
+// Isi Catatan Perjalanan untuk perjalanan ini (ui/catatan.js)
+const catatanKu = () => {
+  const ka = trip.legs.map((l) => [
+    l.t.no,
+    l.t.line,
+    code(l, l.i),
+    code(l, l.j),
+    time(l, l.i),
+    time(l, l.j),
+  ]);
+  return [trip.d, ka[0][2], goal(), ka.reduce((s, z) => s + z[5] - z[4], 0), ka];
+};
 const save = () =>
   LS.set(
     'jalan',
@@ -135,7 +148,9 @@ const save = () =>
       d: trip.d,
       late: trip.late,
       tahan: trip.tahan,
+      c: trip.c,
       legs: trip.legs.map((l) => [l.t.no, l.i, l.j, code(l, l.i), code(l, l.j)]),
+      x: catatanKu(),
     },
   );
 function load() {
@@ -143,7 +158,7 @@ function load() {
     const s = LS.get('jalan', null);
     if (s.d != opDate()) {
       // Aplikasi ditutup sebelum tiba dan baru dibuka hari berikutnya
-      if (!s.ok) catat(s.d, s.legs[0][3], s.legs[s.legs.length - 1][4], s.m);
+      if (!s.ok) tanyakan(s.x || [s.d, s.legs[0][3], s.legs[s.legs.length - 1][4], s.m]);
       LS.set('jalan', null);
       return null;
     }
@@ -155,7 +170,7 @@ function load() {
       return l;
     });
     return legs.length
-      ? { ok: s.ok, d: s.d, legs, late: s.late.map((x) => +x || 0), tahan: s.tahan }
+      ? { ok: s.ok, c: s.c, d: s.d, legs, late: s.late.map((x) => +x || 0), tahan: s.tahan }
       : null;
   } catch (e) {
     return null;
@@ -212,16 +227,23 @@ function draw() {
     if (m > (trip.late[trip.tahan] || 0)) trip.late[trip.tahan] = m;
     if (m == 90) trip.tahan = null;
   }
-  if (trip && !trip.ok && tripState(trip.legs, trip.late, n).f == 'tiba') {
-    trip.ok = 1;
-    save();
-    const { m } = LS.get('jalan', {});
-    catat(trip.d, code(trip.legs[0], trip.legs[0].i), goal(), m);
+  if (trip) {
+    const x = tripState(trip.legs, trip.late, n);
+    const lewat = trip.d != opDate() || n > tripState(trip.legs, trip.late, 1e9).arr + 60;
+    if (!trip.ok && lewat) tanyakan(catatanKu());
+    else if (!trip.ok && x.f == 'tiba') {
+      trip.ok = 1;
+      trip.c = catatanKu();
+      save();
+      catat(trip.c);
+    }
+    if (lewat) {
+      trip = nets = null;
+      save();
+      catatUi();
+    }
   }
-  if (trip && (trip.d != opDate() || n > tripState(trip.legs, trip.late, 1e9).arr + 60)) {
-    trip = nets = null;
-    save();
-  }
+  tibaUi();
   $('jb').hidden = !trip;
   $('jx').hidden = !trip;
   put('jh', trip ? `Perjalanan ke ${esc(N[goal()])}` : 'Tidak Ada Perjalanan');
@@ -491,3 +513,5 @@ const lengkapi = (card, legs) => {
     );
   });
 };
+
+catatUi();

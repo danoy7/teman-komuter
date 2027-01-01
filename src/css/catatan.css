@@ -1,0 +1,495 @@
+/* Catatan Perjalanan (ui/catatan.js) */
+#kb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  margin: 14px 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+  color: var(--tx);
+  text-align: left;
+  cursor: pointer;
+}
+#kb > svg,
+#kd svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--hl);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#kb span {
+  flex: 1;
+  min-width: 0;
+}
+#kb b,
+#kb small {
+  display: block;
+}
+#kb b {
+  font-size: var(--f-lg);
+}
+#kb small {
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+.ct-kn {
+  margin: 0;
+  transform: rotate(-45deg);
+}
+/* Bulan */
+.ct-kb1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ct-kb1 h3 {
+  margin: 0;
+  font-size: var(--f-lg);
+}
+.ct-kb1 button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hl);
+  font-size: var(--f-2xl);
+  cursor: pointer;
+}
+/* Sampul bulan: satu-satunya bagian berwarna penuh di halaman ini */
+.ct-ks {
+  padding: 14px;
+  border-radius: var(--r-l);
+  background: linear-gradient(120deg, var(--hd1), var(--hd2));
+  box-shadow: var(--lift);
+  color: var(--on);
+}
+.ct-ks > small,
+.ct-ks .ct-kj {
+  display: block;
+}
+.ct-ks > small {
+  font-size: var(--f-md);
+}
+.ct-ks p {
+  margin: 8px 0 0;
+}
+.ct-kj {
+  margin: 2px 0;
+  font-size: var(--f-2xl);
+  line-height: var(--l-rapat);
+}
+.ct-kr {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--card);
+  color: var(--tx);
+  text-align: left;
+  cursor: pointer;
+}
+.ct-kr small {
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+.ct-kp {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--f-lg);
+}
+.ct-kp b:last-child {
+  text-align: right;
+}
+.ct-kg {
+  margin: 6px 0 4px;
+}
+.ct-kg.posg b {
+  left: calc((100% - 10px) * var(--v));
+}
+.ct-kg.posg i {
+  transform: translateX(calc((100% - 70px) * var(--v)));
+  animation: tempuh calc(var(--g-pindah) * 3) ease-in-out;
+}
+.ct-ksk .ct-kg {
+  margin: 12px 0;
+  padding: 0;
+}
+.ct-ksk .ct-kg::before {
+  background: color-mix(in srgb, var(--on) 60%, transparent);
+}
+/* Kereta menempuh rute utama sekali saat halamannya dibuka */
+@keyframes tempuh {
+  from {
+    transform: translateX(0);
+  }
+}
+.ct-kf {
+  margin: 12px 0;
+  padding: 4px 14px;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+  list-style: none;
+}
+.ct-kf:empty {
+  display: none;
+}
+.ct-kf li {
+  padding: 10px 0;
+  line-height: var(--l-sedang);
+}
+.ct-kf li + li {
+  border-top: 1px solid var(--bd);
+}
+/* Kalender */
+.ct-kl {
+  margin: 12px 0;
+  padding: 10px 8px;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.ct-kh,
+.ct-kt {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.ct-kh span {
+  color: var(--mu);
+  font-size: var(--f-xs);
+  text-align: center;
+}
+.ct-kt button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--tx);
+  font-size: var(--f-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ct-kt button:disabled {
+  color: var(--mu);
+  font-weight: 400;
+  opacity: 1;
+  cursor: default;
+}
+.ct-kt .kini span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+.ct-kt [aria-pressed='true'] {
+  background: var(--pilih);
+  color: var(--hl);
+}
+.ct-kt i,
+.ct-kq i {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  align-items: center;
+}
+/* Satu batang kereta = satu perjalanan */
+#vk u,
+.ct-kq u {
+  display: inline-block;
+  width: 10px;
+  height: 6px;
+  border-radius: var(--r-s);
+  background: var(--pri);
+}
+.ct-kt em,
+.ct-kq em {
+  font-size: var(--f-2xs);
+  font-style: normal;
+  font-weight: 600;
+}
+.ct-kk1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 6px 0;
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+#kd {
+  margin: 10px 6px 0;
+  border-top: 1px solid var(--bd);
+}
+#kd:empty {
+  display: none;
+}
+#kd h4 {
+  margin: 12px 0 0;
+  font-size: var(--f-lg);
+}
+#kd ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#kd li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+#kd li + li {
+  border-top: 1px solid var(--bd);
+}
+#kd li > div {
+  flex: 1;
+  min-width: 0;
+}
+#kd li b,
+#kd li > div > span {
+  display: block;
+}
+#kd li b {
+  font-size: var(--f-lg);
+}
+#kd small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+#kd li button {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  cursor: pointer;
+}
+#kd li button svg {
+  stroke: var(--mu);
+}
+.ct-kn2 {
+  margin: 12px 4px;
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+#kx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#kx p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+#kx button {
+  min-height: 44px;
+}
+#kx .ct-kz {
+  color: var(--bad);
+}
+/* Saat tiba */
+#jct {
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+#jct[hidden] {
+  display: none;
+}
+#jct > b {
+  font-size: var(--f-lg);
+}
+#jct p {
+  margin: 2px 0 10px;
+  color: var(--mu);
+}
+#jct .ja {
+  margin: 12px 0 0;
+}
+.ct-kq {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 8px 0;
+  border-radius: var(--r-m);
+  background: var(--soft);
+}
+.ct-kq span {
+  display: grid;
+  justify-items: center;
+}
+.ct-kq small {
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+.ct-kq .kini small {
+  color: var(--tx);
+  font-weight: 600;
+}
+/* Kereta hari ini masuk ke tempatnya sekali: perjalanan ini baru saja ditambahkan */
+.ct-kq .kini u:last-child {
+  animation: masukPekan calc(var(--g-pindah) * 2) ease-out;
+}
+@keyframes masukPekan {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .ct-kw {
+    display: grid;
+    grid-template-columns: 1fr 326px;
+    gap: 12px;
+    align-items: start;
+  }
+  .ct-kl {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-kg.posg i,
+  .ct-kq .kini u:last-child {
+    animation: none;
+  }
+}
+/* Kilas: ditawarkan sekali pada awal bulan atau tahun */
+#kb.ct-kil {
+  background: linear-gradient(100deg, var(--pilih), var(--soft));
+}
+/* Pertanyaan untuk perjalanan yang belum pasti jadi */
+#kt {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+#kt[hidden] {
+  display: none;
+}
+#kt p {
+  margin: 0 0 10px;
+}
+#kt .ja {
+  margin: 0;
+}
+.ct-kthn {
+  width: 100%;
+  min-height: 44px;
+}
+/* Dua belas bulan */
+.ct-kbl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.ct-kbl button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--tx);
+  font-size: var(--f-md);
+  text-align: left;
+  cursor: pointer;
+}
+.ct-kbl button:disabled {
+  color: var(--mu);
+  opacity: 1;
+  cursor: default;
+}
+.ct-kbl i {
+  grid-column: 1 / -1;
+  width: var(--t);
+  height: 6px;
+  border-radius: 0 var(--r-s) var(--r-s) 0;
+  background: var(--pri);
+}
+/* Jejak Stasiun */
+.ct-jj {
+  padding: 14px;
+}
+.ct-jj h3,
+.ct-jj p {
+  margin: 0;
+}
+.ct-jj h3 {
+  font-size: var(--f-lg);
+}
+.ct-jj p,
+.ct-jj small,
+.ct-jj li {
+  color: var(--mu);
+}
+.ct-jj small {
+  display: block;
+  font-size: var(--f-xs);
+}
+.ct-jj svg {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 10px auto 6px;
+  border-radius: var(--r-m);
+  background: var(--soft);
+}
+.ct-jj path {
+  fill: none;
+  stroke: var(--bdk);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.ct-jj circle {
+  fill: var(--pri);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+.ct-jj text {
+  fill: var(--tx);
+  stroke: var(--soft);
+  stroke-width: 3;
+  paint-order: stroke;
+  font-size: var(--f-xs);
+  font-weight: 600;
+}
+.ct-jj ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ct-jj li b {
+  color: var(--tx);
+}

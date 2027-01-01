@@ -154,66 +154,183 @@ await check('petunjuk sekali tampil, dan Lihat di Peta langsung mengikuti KA', a
   await p.context().close();
 });
 
-await check('catatan perjalanan: bertambah sekali saat tiba, dan bisa dihapus', async () => {
+const tersimpan = (p) => p.evaluate(() => JSON.parse(localStorage.jkrl_catat || '[]'));
+const CATAT = [
+  ['2026-11-18', 'BKS', 'MRI', 28],
+  ['2026-12-07', 'BKS', 'SUD', 34],
+  ['2026-12-07', 'SUD', 'BKS', 36],
+  ['2026-12-08', 'BKS', 'SUD', 35, [['5047', 'K', 'BKS', 'SUD', 445, 480]]],
+  ['2026-12-08', 'BKS', 'BOO', 100, [['5051', 'ZZ', 'BKS', 'BOO', 1, 2]]], // KA rusak: perjalanannya tetap dihitung
+  ['rusak', 'BKS', 'BOO', 100],
+  ['2026-12-08', 'XXX', 'BOO', 100],
+];
+const catatan = (tgl, catat = CATAT, ls = {}) =>
+  buka('10:00:00', tgl, { catat, last: { a: 'BKS', b: 'MRI' }, baru: 'x', ...ls });
+
+await check('catatan: tercatat sekali saat tiba, diberitahukan, dan bisa dihapus', async () => {
   const p = await jalan();
   await p.click('.jm');
   await p.waitForSelector('#vj:not([hidden])');
-  assert.equal(await p.locator('.ctt').count(), 0);
+  assert.ok(await p.locator('#jct').isHidden());
   for (let k = 0; k < 40 && !/sudah tiba/.test(await p.textContent('#jt')); k++) await maju(p, 5);
   await maju(p, 5);
-  await p.click('#jc');
-  assert.match(
-    await p.textContent('.ctt summary'),
-    /^Catatan PerjalananBulan ini 1 perjalanan, 1 jam( \d+ menit)? di kereta$/,
+  assert.match(await p.textContent('#jct > b'), /^Perjalanan pertama Anda tercatat$/);
+  const [x, ...lain] = await tersimpan(p);
+  assert.equal(lain.length, 0);
+  // Nomor KA, lin, stasiun, dan jamnya ikut disimpan; lamanya jumlah lama tiap KA
+  assert.ok(x[4].length > 0);
+  for (const k of x[4]) assert.ok(k.length == 6 && /^\w+$/.test(k[0]) && k[5] > k[4]);
+  assert.equal(
+    x[3],
+    x[4].reduce((s, k) => s + k[5] - k[4], 0),
   );
+  await p.click('#jcb');
+  assert.ok(await p.locator('#jct').isHidden());
+  assert.equal((await tersimpan(p)).length, 0);
+  await p.getByRole('button', { name: 'Urungkan' }).click();
+  assert.equal((await tersimpan(p)).length, 1);
+  await p.click('#jcl');
+  await p.waitForSelector('#vk:not([hidden])');
   await p.reload();
-  await p.waitForSelector('.ctt');
-  assert.equal(await p.evaluate(() => JSON.parse(localStorage.jkrl_catat).length), 1);
-  await p.evaluate(() => (document.querySelector('.ctt').open = true));
-  await p.click('#chp');
-  await p.click('#chp');
-  assert.equal(await p.locator('.ctt').count(), 0);
+  await p.waitForSelector('#kb');
+  assert.equal((await tersimpan(p)).length, 1);
+  await p.context().close();
+});
+
+await check('catatan: belum ada perjalanan tetap mudah ditemukan dan dijelaskan', async () => {
+  const p = await catatan('2026-12-08', []);
+  assert.match(await p.textContent('#kb'), /Terisi sendiri setiap kali Anda tiba/);
+  await p.click('#kb');
+  assert.match(await p.textContent('#kk'), /Belum ada perjalanan.*Mulai Perjalanan/);
+  await p.click('#kc');
+  assert.ok(await p.locator('#vc').isVisible());
+  await p.context().close();
+});
+
+await check('catatan: kalender, rincian tanggal, hapus satu, dan urungkan', async () => {
+  const p = await catatan('2026-12-08');
+  assert.match(await p.textContent('#kb small'), /^4 perjalanan bulan ini$/);
+  await p.focus('#kb');
+  await p.keyboard.press('Enter');
+  assert.equal(await p.textContent('.ct-ks .ct-kj'), '4 perjalanan dalam 2 hari');
+  assert.match(await p.textContent('.ct-kr small'), /^Rute utama, 3 perjalanan$/);
+  assert.equal(await p.locator('.ct-kt [data-t]').count(), 31);
+  const hari = (t) => p.locator(`[data-t="2026-12-${t}"]`);
+  assert.match(
+    await hari('08').getAttribute('aria-label'),
+    /^Selasa, 8 Desember, hari ini, 2 perjalanan$/,
+  );
+  assert.ok(await hari('09').isDisabled());
+  assert.match(await p.textContent('#kd'), /07\.25–08\.00.*KA 5047/);
+  await hari('07').click();
+  assert.equal(await p.locator('#kd li').count(), 2);
+  await p.locator('#kd li button').first().click();
+  assert.equal(await p.locator('#kd li').count(), 1);
+  // Hanya satu yang hilang; yang rusak pun tidak ikut terbuang
+  assert.equal((await tersimpan(p)).length, CATAT.length - 1);
+  await p.getByRole('button', { name: 'Urungkan' }).click();
+  assert.deepEqual(await tersimpan(p), CATAT);
+  await p.click('.ct-kr');
+  await p.waitForSelector('#o .r');
+  assert.match(await p.textContent('#fsmt'), /Bekasi|Sudirman/);
+  await p.context().close();
+});
+
+await check('catatan: ganti bulan, cerita bulan, dan tampilan setahun', async () => {
+  const p = await catatan('2026-12-20');
+  await p.click('#kb');
+  const cerita = await p.locator('.ct-kf li').allTextContents();
+  assert.ok(cerita.length <= 3);
+  assert.match(cerita[0], /^Pertama kali tercatat di Sudirman dan Bogor$/);
+  assert.match(cerita.at(-1), /^Sampai tanggal yang sama bulan lalu: 1 perjalanan$/);
+  await p.click('.ct-kb1 [aria-label="Bulan sebelumnya"]');
+  assert.equal(await p.textContent('.ct-kb1 h3'), 'November 2026');
+  assert.equal(await p.locator('.ct-kt [data-t]').count(), 30);
+  assert.ok(await p.locator('.ct-kb1 [aria-label="Bulan sebelumnya"]').isDisabled());
+  await p.click('.ct-kthn');
+  assert.equal(await p.textContent('.ct-kb1 h3'), '2026');
+  assert.equal(await p.textContent('.ct-ks .ct-kj'), '5 perjalanan dalam 3 hari');
+  assert.equal(await p.locator('.ct-kbl button:enabled').count(), 2);
+  await p.click('.ct-kbl [data-b="2026-11"]');
+  assert.equal(await p.textContent('.ct-kb1 h3'), 'November 2026');
+  await p.context().close();
+});
+
+await check('catatan: hapus semua menyebut jumlahnya, bisa dibatalkan dan diurungkan', async () => {
+  const p = await catatan('2026-12-08');
+  await p.click('#kb');
+  await p.click('#kx button');
+  assert.match(await p.textContent('#kx p'), /^Hapus 5 perjalanan dari perangkat ini\?$/);
+  await p.click('#kx [data-x="2"]');
+  assert.equal((await tersimpan(p)).length, CATAT.length);
+  await p.click('#kx button');
+  await p.click('#kx [data-x="3"]');
+  assert.equal((await tersimpan(p)).length, 0);
+  assert.match(await p.textContent('#kk'), /Belum ada perjalanan/);
+  await p.getByRole('button', { name: 'Urungkan' }).click();
+  assert.equal((await tersimpan(p)).length, CATAT.length);
   await p.context().close();
 });
 
 await check(
-  'catatan perjalanan: angka, grafik per hari, ganti bulan, dan rute tersering',
+  'catatan: jejak stasiun tergambar, dan daftarnya tetap ada tanpa data peta',
   async () => {
-    const catat = [
-      ['2026-11-18', 'BKS', 'MRI', 28],
-      ['2026-12-07', 'BKS', 'SUD', 34],
-      ['2026-12-07', 'SUD', 'BKS', 36],
-      ['2026-12-08', 'BKS', 'BOO', 100],
-      ['rusak', 'BKS', 'BOO', 100],
-      ['2026-12-08', 'XXX', 'BOO', 100],
-    ];
-    const p = await buka('10:00:00', '2026-12-08', {
-      catat,
-      last: { a: 'BKS', b: 'MRI' },
-      baru: 'x',
-    });
-    await p.click('.ctt summary');
-    assert.deepEqual(await p.locator('.ca b').allTextContents(), ['3', '2 jam 50 menit', '2']);
-    const baca = () => p.textContent('.ck b');
-    assert.equal(await baca(), 'Selasa, 8 Desember: 1 jam 40 menit');
-    assert.equal(await p.locator('.cg i').count(), 31);
-    await p.focus('.cg');
-    await p.keyboard.press('ArrowLeft');
-    assert.equal(await baca(), 'Senin, 7 Desember: 1 jam 10 menit');
-    assert.equal(await p.locator('.ck span').count(), 2);
-    await p.locator('.cg i').first().click();
-    assert.equal(await baca(), 'Selasa, 1 Desember: tidak ada perjalanan');
-    assert.equal(await p.locator('.cr button').first().locator('small').textContent(), '2 kali');
-    await p.click('.cb [aria-label="Bulan sebelumnya"]');
-    assert.equal(await p.textContent('.cb h3'), 'November 2026');
-    assert.equal(await p.locator('.cg i').count(), 30);
-    assert.ok(await p.locator('.cb [aria-label="Bulan sebelumnya"]').isDisabled());
-    await p.click('.cr button');
-    await p.waitForSelector('#o .r');
-    assert.match(await p.textContent('#fsmt'), /^Bekasi → Manggarai/);
+    const p = await catatan('2026-12-08');
+    await p.click('#kb');
+    await p.waitForSelector('#kj svg');
+    assert.equal(await p.locator('#kj circle').count(), 4);
+    assert.match(
+      await p.textContent('#kj'),
+      /di 4 stasiun.*Kontributor OpenStreetMap.*Bekasi 5 kali/,
+    );
     await p.context().close();
+    const q = await catatan('2026-12-08');
+    await q.route(/geo\.\w+\.json/, (r) => r.abort());
+    await q.click('#kb');
+    assert.match(await q.textContent('#kj'), /Bekasi 5 kali/);
+    assert.equal(await q.locator('#kj svg').count(), 0);
+    await q.context().close();
   },
 );
+
+await check('catatan: perjalanan yang ditinggalkan ditanyakan dahulu', async () => {
+  for (const [jawab, n] of [
+    ['Ya, Catat', 1],
+    ['Tidak', 0],
+  ]) {
+    const p = await catatan('2026-12-09', [], {
+      jalan: { m: 35, d: '2026-12-08', late: [], legs: [['5047', 5, 14, 'BKS', 'SUD']] },
+    });
+    await p.waitForSelector('#kt:not([hidden])');
+    assert.match(
+      await p.textContent('#kt p'),
+      /^Jadi naik Bekasi → Sudirman pada Selasa, 8 Desember\?$/,
+    );
+    assert.equal((await tersimpan(p)).length, 0);
+    await p.click(`#kt >> text="${jawab}"`);
+    assert.ok(await p.locator('#kt').isHidden());
+    assert.equal((await tersimpan(p)).length, n);
+    await p.context().close();
+  }
+});
+
+await check('catatan: kilas tahun dan bulan ditawarkan sekali', async () => {
+  const p = await catatan('2027-01-02');
+  assert.match(await p.textContent('#kb'), /^Kilas 2026Paling sering Bekasi ⇄ Sudirman$/);
+  await p.click('#kb');
+  assert.equal(await p.textContent('.ct-kb1 h3'), '2026');
+  assert.match(await p.textContent('.ct-kf'), /Catatan pertama Anda Rabu, 18 November/);
+  await p.click('#kc');
+  assert.match(await p.textContent('#kb'), /^Catatan PerjalananTerakhir /);
+  await p.context().close();
+  const nov = [2, 3, 4, 5, 6].map((d) => [`2026-11-0${d}`, 'BKS', 'SUD', 35]);
+  const q = await catatan('2026-12-02', nov);
+  assert.match(await q.textContent('#kb'), /^Kilas November/);
+  await q.context().close();
+  const r = await catatan('2026-12-09', nov); // lewat tanggal 7: tidak ditawarkan lagi
+  assert.match(await r.textContent('#kb'), /^Catatan Perjalanan/);
+  await r.context().close();
+});
 
 await check('kartu: stasiun di luar perjalanan dilipat, yang terlewati tetap terbaca', async () => {
   const p = await fresh('07:20:30', '2026-12-08', { hash: '#r=BKS-SUD' });

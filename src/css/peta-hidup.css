@@ -4,10 +4,12 @@
 }
 .mis {
   display: block;
+  overflow-wrap: anywhere;
 }
-/* "1 menit lagi" tidak terpisah */
+/* "1 menit lagi" tetap bersama selama muat; pada huruf yang sangat besar boleh berganti baris */
 .mis span {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 }
 .kth {
   display: flex;
