@@ -627,14 +627,6 @@ li.more .si {
   width: 20px;
   height: 16px;
 }
-.mkey .k-st {
-  fill: var(--card);
-  stroke: var(--mu);
-  stroke-width: 5;
-}
-.mkey .k-st.fd {
-  opacity: var(--o-mati);
-}
 
 /* ===== Tanggal perjalanan ===== */
 #dts,

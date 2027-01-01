@@ -49,7 +49,7 @@ await check('Cari Jadwal: peta kembali ke rute sesudah mengikuti KA', async () =
   // Tombol peta bukan biru penuh: itu hanya milik Lihat Jadwal
   const latar = (s) => p.$eval(s, (e) => getComputedStyle(e).backgroundColor);
   assert.equal(await latar('#mif'), await latar('.jm'));
-  assert.equal(await p.textContent('#mif'), 'Berhenti Mengikuti');
+  assert.equal(await p.textContent('#mif'), 'Berhenti mengikuti KA');
   await p.click('#mif');
   await utuh();
   // Kartu yang sama ditutup lalu dibuka lagi

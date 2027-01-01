@@ -53,34 +53,6 @@
   margin-top: 10px;
   font-size: var(--f-md);
 }
-.mih {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mih > span:not(.ic) {
-  flex: 1;
-  min-width: 0;
-  color: var(--mu);
-}
-.mib {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-}
-.mib span {
-  flex: 1 1 200px;
-}
-
-.mis {
-  display: block;
-}
-/* "1 menit lagi" tidak terpisah */
-.mis span {
-  white-space: nowrap;
-}
 
 /* ===== Peta OpenStreetMap (Leaflet) ===== */
 .mpx {
@@ -90,8 +62,8 @@
 }
 #mpbox {
   /* seluruh bingkai beserta keterangannya muat di antara kepala halaman dan menu bawah */
-  height: clamp(260px, calc(100vh - 308px - var(--mnh)), 640px);
-  height: clamp(260px, calc(100dvh - 308px - var(--mnh)), 640px);
+  height: clamp(260px, calc(100vh - 262px - var(--mnh)), 640px);
+  height: clamp(260px, calc(100dvh - 262px - var(--mnh)), 640px);
   background: var(--soft);
   font: inherit;
 }
@@ -117,8 +89,7 @@
   transform: translate(-50%, -50%);
   text-align: center;
 }
-.mpm button,
-.mib button {
+.mpm button {
   min-height: 44px;
   padding: 0 16px;
   border: 0;
@@ -147,20 +118,6 @@
 .mpi .mic {
   margin: 0;
   box-shadow: var(--lift);
-}
-.mkey .k-tr svg {
-  flex: none;
-  width: 46px;
-  height: 12px;
-}
-.k-tr .bd {
-  fill: var(--pri);
-}
-.k-tr .at {
-  fill: color-mix(in srgb, var(--card) 22%, var(--pri));
-}
-.k-tr .gl {
-  fill: var(--tx);
 }
 
 /* ===== Peta di atas formulir (ponsel tegak, lihat petaAtas di ui/peta.js) =====

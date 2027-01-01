@@ -10,20 +10,24 @@ let TDRAWN = []; // [nomor KA, titik tengah tiap kereta] untuk ketukan
 const TPATH = new Map(); // urutan stasiun -> lintasan
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Letak tiap kereta di layar peta, dari depan: [x, y, sudut].
-function trainCars(p, z) {
-  const c = p.t.st.map((x) => x[0]);
-  const key = p.t.line + c.join('-');
+// Lintasan satu KA di peta tingkat 0.
+function lintasan(t) {
+  const c = t.st.map((x) => x[0]);
+  const key = t.line + c.join('-');
   let path = TPATH.get(key);
   if (!path) {
-    path = trainPath(p.t.line, c, MGEO.stations, railPts, (at) => {
+    path = trainPath(t.line, c, MGEO.stations, railPts, (at) => {
       const q = MAP.project(at, 0);
       return [q.x, q.y];
     });
     TPATH.set(key, path);
   }
+  return path;
+}
+// Letak tiap kereta di layar peta, dari depan: [x, y, sudut].
+function trainCars(p, z) {
   const o = MAP.getPixelOrigin();
-  return carsAt(path, p, z).map(([x, y, r]) => [x - o.x, y - o.y, r]);
+  return carsAt(lintasan(p.t), p, z).map(([x, y, r]) => [x - o.x, y - o.y, r]);
 }
 
 const trainNow = () => TBASE[0] + (Date.now() - TBASE[1]) / 60000;
@@ -157,6 +161,7 @@ function drawTrains() {
   TDRAWN = [];
   const P = positions(TRIPS, trainNow(), DWELL);
   P.sort((a, b) => (a.t.no == MSEL) - (b.t.no == MSEL)); // yang dipilih paling atas
+  SIAP?.jalur(g, P, tl);
   for (const p of P) {
     const cars = trainCars(p, z).map(([x, y, r]) => [x - tl.x, y - tl.y, r]);
     if (
@@ -197,11 +202,7 @@ function drawTrains() {
     const color = lc(p.t.line);
     line(b, color); // dari jauh inilah badannya; dari dekat menjadi sambungan antarkereta
     if (far) {
-      const [x, y] = mid[0];
-      g.beginPath();
-      g.arc(x, y, b * 0.32, 0, 7);
-      g.fillStyle = TINK.lampu;
-      g.fill();
+      if (z > 10) panahKa(g, p, cars[0], b); // dari jauh panahnya hanya meramaikan
       continue;
     }
     cars.forEach(([x, y, r], i) => {
@@ -213,14 +214,42 @@ function drawTrains() {
       drawCar(g, l, w, color, end, i, hauled && !i, hauled);
       g.restore();
     });
+    panahKa(g, p, cars[0], b, l / 2);
   }
+  SIAP?.tanda(P);
+}
+
+// KA yang melaju: kepala panah di depannya. KA yang berhenti: tanpa panah, dan titik stasiunnya menyala kuning.
+function panahKa(g, p, [x, y, r], b, maju = 0) {
+  g.save();
+  g.beginPath();
+  if (p.at) {
+    const o = MAP.latLngToContainerPoint(MGEO.stations[p.at]);
+    g.arc(o.x, o.y, 7, 0, 7);
+  } else {
+    const s = Math.max(5, b * 0.62);
+    g.translate(x, y);
+    g.rotate(r);
+    g.translate(maju + (maju ? 3 : 0), 0);
+    g.moveTo(s * 1.9, 0);
+    g.lineTo(0, -s);
+    g.lineTo(s * 0.5, 0);
+    g.lineTo(0, s);
+    g.closePath();
+  }
+  g.fillStyle = p.at ? TINK.lampu : TINK.gelap;
+  g.strokeStyle = p.at ? TINK.gelap : TINK.tepi;
+  g.lineWidth = 1.5;
+  g.stroke();
+  g.fill();
+  g.restore();
 }
 
 // Gambar ulang secukupnya: gerak halus saat diperbesar, hemat baterai saat dilihat dari jauh.
 function trainLoop(now) {
   TRAF = 0;
   if (petaMati() || document.hidden || !MAP || CALM.matches) return;
-  if (now - TLAST >= (MAP.getZoom() >= 15 ? 32 : 80)) {
+  if (now - TLAST >= (MAP.getZoom() >= 17 ? 32 : 80)) {
     TLAST = now;
     drawTrains();
     followStep(0.15);

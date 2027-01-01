@@ -526,7 +526,7 @@ await check('peta: Ikuti KA menjaga KA di tengah, dan berhenti saat peta digeser
     await p.locator('.mt[data-l="B"]').first().dispatchEvent('click');
     const no = await p.getAttribute('.mt.sel', 'data-no');
     await p.click('#mif');
-    assert.equal(await p.textContent('#mif'), 'Berhenti Mengikuti');
+    assert.equal(await p.textContent('#mif'), 'Berhenti mengikuti KA');
     // Jarak penanda KA dari tengah ruang di atas kartu rincian
     const off = async () => {
       await tenang(p, true);

@@ -31,7 +31,7 @@ VW.forEach(viewEnd);
 
 // Bantuan dan Pemberitahuan dibuka dari sebuah tombol: fokusnya pindah ke judul halaman, lalu kembali ke
 // tombol itu saat ditutup, sehingga pengguna papan ketik dan pembaca layar tidak kehilangan tempat.
-const isSub = (v) => v == 'vn' || v == 'vh' || v == 'vj';
+const isSub = (v) => v == 'vn' || v == 'vh' || v == 'vj' || v == 'vk';
 let OPENER = null;
 document.querySelectorAll('#vn .vt, #vh .vt').forEach((x) => (x.tabIndex = -1));
 function moveFocus(m, from, byBack) {

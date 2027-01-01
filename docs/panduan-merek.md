@@ -139,7 +139,7 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
   Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
 - Di dalam kartu, aksi terpenting (`.jm`) memakai latar `--pilih`; aksi di sampingnya `.ghost`. Biru penuh hanya untuk
-  satu tombol utama per layar, jadi tombol tukar (`.sw`) dan tombol di kartu peta (`#mif`) juga memakai `--pilih`.
+  satu tombol utama per layar, jadi tombol tukar (`.sw`) dan tombol di kartu peta (`#mif`, `#mjs`) juga memakai `--pilih`.
 - Hasil mendahului formulir: mengganti rute saat hasil tampil langsung mencari dan menciutkan formulirnya lagi, dan Waktu
   tetap dilipat saat formulir dibuka.
 - Peta di atas formulir (ponsel tegak) hanya untuk dilihat; ketukannya membuka menu Peta. Tingginya sisa layar, sehingga
@@ -164,6 +164,15 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
   bila linnya dipilih, 1 pada rute yang ditonjolkan), dan badan KA sewarna linnya, bukan perak. KA selalu bertepi putih lalu
   gelap tipis (`--tx`), supaya lin berwarna muda tetap berkontras 3:1; KA yang dipilih bertepi kuning.
 - Kartu KA di peta menyebut sisa waktu ke stasiun naik pengguna, lalu stasiun turunnya; di luar rutenya, stasiun berikutnya.
+  Di bawahnya garis dengan empat stasiun (lima di layar lebar) dan waktunya. Kartu KA Anda ringkas di peta yang pendek.
+- **KA Anda** selalu kuning (`--yel`) dan bertulisan, tidak hanya berbeda warna. Tulisannya menempel pada keretanya; bila
+  keretanya di luar layar, di tepi dengan panah. Stasiun naik, pindah, dan turun bertulisan "Naik", "Pindah", "Turun".
+- Panah di depan KA berarti melaju ke arah itu; titik stasiun kuning berarti KA sedang berhenti. Keduanya tidak berkedip.
+- Peta hanya bergeser sendiri sekali saat dibuka atau rutenya diganti, saat KA atau stasiun yang diketuk tertutup kartunya,
+  dan selama "Ikuti" dinyalakan pengguna. Dengan pengurangan gerak, peta langsung berpindah.
+- Malam hari (langit `malam`) dasar petanya lebih gelap; nama stasiun dan kartu tetap di atas putih.
+- Nama stasiun tidak boleh bertindih: yang kurang penting disembunyikan sampai peta diperbesar.
+- Arti tanda peta cukup satu baris dan dibuka bila perlu. "Perkiraan menurut jadwal, bukan GPS" selalu terlihat di atas peta.
 - Memuat yang lebih dari 0,4 detik diberi keterangan ("Memuat jadwal…"), bukan layar kosong.
 - Sisa waktu berganti tepat pada menitnya. Tiga menit terakhir "Segera berangkat, …" memakai `--warn`, sama dengan
   "Segera, … menit" di Per Stasiun. Bila tidak ada KA dalam 1 jam, yang tampil hitung mundur ke KA berikutnya atau KA pertama.

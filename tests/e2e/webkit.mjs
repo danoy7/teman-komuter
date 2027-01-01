@@ -76,6 +76,11 @@ await langkah('Peta dengan KA berjalan', async () => {
   await p.tap('#mn [data-m="vp"]');
   await p.waitForSelector('#mpbox .mt', { state: 'attached' });
   assert.match(await p.textContent('#mpc'), /\d+ KA berjalan/);
+  // KA Anda, lalu KA berikutnya di stasiun yang diketuk
+  await p.waitForSelector('#mpi .kta');
+  await p.locator('.ms[aria-label="Stasiun Manggarai"]').dispatchEvent('click');
+  await p.waitForSelector('#mpi .kts button');
+  await p.tap('#mix');
 });
 await langkah('Daftar Lin', async () => {
   await p.tap('#mn [data-m="vl"]');
