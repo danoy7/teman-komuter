@@ -104,7 +104,7 @@ function go() {
   formLine();
   favUi();
   const net = netOf(a, b);
-  const far = legsFor(a, b);
+  const far = pindahFor(a, b);
   const all = markSlower(directOf(a, b, TK, TCK));
   // Satu-satunya KA langsung adalah KA Bandara yang tiketnya berbeda: rute KRL tetap ikut ditampilkan.
   const air = all.some((z) => !useful(a, b)(z.t));
@@ -144,6 +144,11 @@ function go() {
     R = [...R, ...X].sort((p, q) => (AR ? q.y - p.y : p.x - q.x || p.y - q.y));
   }
   let J = [];
+  // Sudah telanjur naik: KA yang sedang berjalan di rute ini (ui/perjalanan.js)
+  const dalam =
+    AUTO && !AR && isToday()
+      ? '<button class="lnk dlm" type="button">Sudah di dalam KA?</button>'
+      : '';
   if (GV == '2' || (GV == '' && !R.length)) {
     J = GV == '2' ? pindah : semua;
     J = AR ? J.slice(-5).reverse() : J.slice(0, 10);
@@ -175,9 +180,10 @@ function go() {
         r.badge = ['lo', endOf(a, b, all).x > l.x ? 'Langsung Terakhir' : 'KA Terakhir'];
     });
     S.textContent = AR
-      ? `${R.length} jadwal, dari yang tibanya paling dekat`
+      ? `${R.length} jadwal, dari yang waktu tibanya paling dekat`
       : `${R.length} jadwal`;
     o.innerHTML =
+      palang((R.some((r) => r.jn) ? longgar() : '') + dalam) +
       listHead +
       R.map((r) =>
         r.jn ? journeyCard({ ...r.jn, badge: r.badge, fast: r.fast }) : directCard(r),
@@ -208,7 +214,11 @@ function go() {
       last = sar;
       return h;
     });
-    o.innerHTML = listHead + cards.join('') + (J.some((x) => x.late && isEnd(x.late)) ? '' : akhir);
+    o.innerHTML =
+      palang(longgar() + dalam) +
+      listHead +
+      cards.join('') +
+      (J.some((x) => x.late && isEnd(x.late)) ? '' : akhir);
   } else {
     const { text, act } = AR
       ? {
@@ -219,7 +229,10 @@ function go() {
       ? `Tidak ada perjalanan yang tiba sebelum pukul ${fm(T3)}.`
       : 'Tidak ada jadwal pada rentang waktu ini.' + text;
     S.className = 'n nil';
-    o.innerHTML = act && `<div class="nila">${act}</div>`;
+    // Waktu pindah 10 menit bisa menjadi sebabnya, jadi tetap dapat diubah dari sini
+    o.innerHTML =
+      (LEGA > 4 && !all.length ? palang(longgar()) : '') +
+      (act && `<div class="nila">${act}</div>`);
   }
   mapRoute(SHOWN[0]); // perjalanan pada kartu pertama ditonjolkan di peta
   if (clip)
@@ -227,11 +240,14 @@ function go() {
   tick();
 }
 
+const longgar = () =>
+  `<select class="lga" aria-label="Waktu pindah KA">${[4, 10].map((m) => `<option value="${m}"${LEGA == m ? ' selected' : ''}>Pindah minimal ${m} menit</option>`).join('')}</select>`;
+const palang = (isi) => `<div class="plh">${isi}</div>`;
 // Tombol yang mencari ulang mulai jam m. Yang biru penuh hanya Lihat Jadwal.
 const atBtn = (label, m, date = '') =>
   `<button type="button" class="ghost" data-at="${m}" data-date="${date}">${label} ${fm(m)}</button>`;
 // Semua keberangkatan sehari untuk rute ini.
-const departuresOf = (a, b, net) => journeys(net, a, b, 0, 1440 + DAY_CUT, legsFor(a, b));
+const departuresOf = (a, b, net) => journeys(net, a, b, 0, 1440 + DAY_CUT, pindahFor(a, b));
 // Sesudah KA terakhir: KA pertama pada hari operasi berikutnya. Bila jenis hari dipilih sendiri, jadwal
 // yang sama dipakai karena tanggalnya tidak diketahui.
 function nextFirst(a, b) {
@@ -239,7 +255,7 @@ function nextFirst(a, b) {
   const d = date ? typeOf(date) : DAY;
   const ts = [...forDay(T, d, date), ...forDay(TC, d, date)].filter(useful(a, b));
   const [x] = departuresOf(a, b, network(ts, detour(a, b)));
-  return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'pada jenis hari ini' } : null;
+  return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'jadwal ini' } : null;
 }
 // Tidak ada KA sampai menit hi: kalimat dan tombol menuju KA berikutnya, atau KA pertama hari berikutnya
 // bila sudah habis. Tombol KA terakhir hanya ada selama KA itu belum berangkat. Untuk layar awal: x, k, dan ket
@@ -253,7 +269,7 @@ function nextInfo(a, b, late, hi) {
       text: ` Perjalanan berikutnya berangkat pukul ${fm(nx.dep)} (tiba pukul ${fm(nx.arr)}).`,
       act: atBtn('Lihat KA Berikutnya', nx.dep),
       x: nx.dep,
-      k: 'KA berikutnya',
+      k: 'Berangkat',
       ket: `Berangkat pukul ${fm(nx.dep)}, tiba pukul ${fm(nx.arr)}.`,
     };
   const last = deps[deps.length - 1].dep;
@@ -262,15 +278,15 @@ function nextInfo(a, b, late, hi) {
   return {
     text:
       ` KA terakhir ${gone ? 'sudah ' : ''}berangkat pukul ${fm(last)}.` +
-      (ed ? ` KA pertama ${ed.day} berangkat pukul ${fm(ed.dep)}.` : ''),
+      (ed ? ` KA pertama berangkat pukul ${fm(ed.dep)} pada ${ed.day}.` : ''),
     act:
       (ed ? atBtn('Lihat KA Pertama', ed.dep, ed.date) : '') +
-      (gone ? '' : atBtn('KA Terakhir', last)),
+      (gone ? '' : atBtn('Lihat KA Terakhir', last)),
     ...(gone &&
       ed?.date && {
         x: ed.dep + 1440,
-        k: 'KA pertama',
-        ket: `${ed.day} pukul ${fm(ed.dep)}. KA terakhir sudah berangkat pukul ${fm(last)}.`,
+        k: 'KA Pertama',
+        ket: `Berangkat pukul ${fm(ed.dep)} pada ${ed.day}. KA terakhir sudah berangkat pukul ${fm(last)}.`,
       }),
   };
 }
@@ -325,15 +341,19 @@ function tick() {
     if (e._t != t) {
       // Angka yang berganti bergulir; yang pertama kali tampil tidak.
       const lama = e._t?.match(/\d.*(?= lagi)/);
-      e.innerHTML = t
-        ? '<span class="sr">. </span>' +
+      // Di kartu utama kedua bagiannya berada di kedua ujung bilah; komanya hanya untuk pembaca layar.
+      e.innerHTML =
+        t &&
+        '<span class="sr">. </span>' +
           (lama ? t.replace(/\d.*(?= lagi)/, `<span class="gl" data-l="${lama}">$&</span>`) : t)
-        : '';
+            .replace(',', '<span class="sr">,</span>')
+            .replace(/ (?=<span class="gl|\d|sekarang)(.*)/, ' <span>$1</span>');
       e._t = t;
     }
     if (on) dekat.add(list);
     e.classList.toggle('on', on);
     e.classList.toggle('sgr', segera);
+    e.classList.toggle('kini', on && !w);
     if (r) r.classList.toggle('gone', gone);
     if (gone) left++;
   });
@@ -385,10 +405,19 @@ function jumpTo(x) {
   } else setMode(AUTO ? 'n' : 'd');
   submit();
 }
+$('o').addEventListener('change', (e) => {
+  if (!e.target.matches('.lga')) return;
+  LEGA = +e.target.value;
+  LS.set('lega', LEGA > 4);
+  go();
+  $('o').querySelector('.lga')?.focus({ preventScroll: true });
+});
 // Buka stasiun singgah yang dilipat.
 $('o').addEventListener('click', (e) => {
   const x = e.target.closest('.nila button, .sar');
   if (x) return jumpTo(x);
+  const k = e.target.closest('.dlm');
+  if (k) return jalan().then(() => SIAP?.dalam(k));
   const m = e.target.closest('li.more button');
   if (!m) return;
   if (m.closest('.post')) {

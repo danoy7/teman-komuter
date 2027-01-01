@@ -18,11 +18,41 @@ Jelas, jujur, tenang, hemat kata. Sapa pengguna dengan "Anda".
 | lin (Lin Bogor)          | lintas, line, jalur Bogor       |
 | KA (satu perjalanan)     | kereta, KRL untuk satu nomor KA |
 | pindah KA                | transit, oper                   |
-| ketuk                    | klik, tap                       |
+| ketuk                    | klik, tap, tekan                |
 | pukul 07.14              | jam 07:14                       |
 | Perkiraan menurut jadwal | posisi langsung, real-time      |
+| KA tambahan              | kereta tambahan, KLB            |
+| Akhir Pekan/Libur        | Sabtu, Minggu, dan Libur        |
+| koneksi internet         | sambungan internet              |
+| sesudah, agar            | setelah, supaya                 |
 
-Tombol dan judul memakai huruf besar di awal kata: "Lihat Jadwal". Bila data berupa perkiraan, katakan.
+Bila data berupa perkiraan, katakan.
+
+### Penulisan
+
+Ejaan mengikuti [EYD V](https://ejaan.kemendikdasmen.go.id/eyd/) dan kosakata mengikuti KBBI. EYD mengatur huruf kapital
+pada judul karya, bukan pada tombol atau kartu, jadi aturan di bawah ini pilihan gaya aplikasi: **nama ditulis dengan huruf
+kapital di tiap kata; keadaan, keterangan, dan kalimat hanya di awal.**
+
+| Jenis teks                                    | Aturan                                             | Benar                   | Salah                   |
+| --------------------------------------------- | -------------------------------------------------- | ----------------------- | ----------------------- |
+| Judul, tombol, tab, label isian, nama lipatan | Kapital di tiap kata, kecuali kata tugas           | Cari Jadwal dari Sini   | Cari jadwal Dari Sini   |
+| Nama pada bilah kartu, lencana, istilah menu  | Sama seperti judul                                 | KA Pertama              | KA pertama              |
+| Keadaan dan hitung mundur, juga pada bilah    | Kapital di awal, tanpa titik                       | Segera berangkat        | Segera Berangkat        |
+| Keterangan dan pesan                          | Kapital di awal; titik hanya untuk kalimat lengkap | Tidak ada perjalanan    | Tidak Ada Perjalanan    |
+| Pertanyaan, termasuk pada tombol              | Kapital di awal, diakhiri tanda tanya              | Terlewat atau salah KA? | Terlewat atau Salah KA? |
+| Label untuk pembaca layar                     | Seperti keterangan                                 | Tukar asal dan tujuan   | Tukar Asal Dan Tujuan   |
+
+- Kata tugas: di, ke, dari, dan, atau, yang, untuk, pada, dengan, per, sampai. Huruf kecil kecuali di awal.
+- Nama menu tetap berhuruf kapital di dalam kalimat: "lalu ketuk Mulai Perjalanan".
+- Dua kalimat dipisahkan titik, bukan koma: "Besok akhir pekan. Jadwalnya berbeda."
+- Waktu memakai titik (07.14), rentang memakai "–" tanpa spasi (17.00–18.00).
+- Sengaja berbeda dari EYD: bilangan pada teks sekilas tetap angka ("8 stasiun lagi") karena lebih cepat dibaca.
+- Sudah benar, jangan diubah: antar-KA, antarstasiun, KA-nya, Idulfitri, Iduladha, Isra Mikraj, tanpa sinyal pun. "Kereta"
+  dipakai untuk bendanya ("Tetap di Kereta"). "Tambah ke Layar Utama" (iPhone) dan "Tambahkan ke layar utama" (Android)
+  mengikuti tulisan di ponsel.
+
+Istilah terlarang serta huruf kapital judul, tombol, dan lencana dijaga `tests/tulisan.test.js`.
 
 ## Warna
 
@@ -84,7 +114,8 @@ Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menol
   menjadi tangan pada semua yang dapat diketuk. Aturannya satu, di `base.css`; jangan membuat gaya sendiri per tombol.
 
 - Ketebalan huruf: 400, 500, 600, 700.
-- Jam KA: 20 px di kartu dan papan, 16 px di baris ringkas dan tabel. Sisa waktu KA terdekat 16 px tebal di atasnya.
+- Jam KA: 18 px tebal (700) untuk KA terdekat, 18 px 600 di kartu hasil lain, 16 px 600 di baris lain. Sisa waktunya 15 px 600 di
+  bilah atau lencana berlatar penuh.
 - Isi kartu mulai 14 px dari tepi kartu. Jarak antarkartu 12 px; di daftar KA yang panjang 8 px.
 - Lama gerak: `--g-cepat` 0,15 detik (panah, warna, isi kartu) dan `--g-pindah` 0,28 detik (menu dan jendela). Ikon yang
   baru ditekan (tukar arah, bintang) bergerak 0,2 detik. Yang boleh berbeda hanya kereta di kepala, penanda posisi KA, dan
@@ -119,8 +150,19 @@ Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau i
 Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 
 - Jadwal mendahului pengaturan: keterangan dan pilihan di atas papan secukupnya, masing-masing satu baris.
-- Di layar awal dan di hasil, KA terdekat adalah kartu utama: sisa waktu 16 px tebal di baris pertama, lalu jam 20 px, di atas latar biru muda (`--pilih` ke
-  `--soft`), bukan warna lin, karena merah muda terkesan peringatan. Hitung mundur KA lain `--mu` biasa.
+- Satu layar hanya punya satu hal yang paling menonjol (tingkat 1). Aturannya sama di semua menu:
+
+  | Tingkat | Isi                                       | Tampilan                                                                    |
+  | ------- | ----------------------------------------- | --------------------------------------------------------------------------- |
+  | 1       | Sisa waktu KA terdekat, perintah saat ini | Latar penuh dengan huruf 15 px 600, **atau** huruf 20–24 px 700 tanpa latar |
+  | 2       | Jam, tujuan, nama stasiun                 | 16–18 px 700                                                                |
+  | 3       | KA lain, nomor KA, keterangan             | 13–16 px 400–600, `--mu` untuk sisa waktu dan keterangannya                 |
+
+- Yang sudah menonjol karena latarnya tidak perlu diperbesar. Artinya tidak boleh bergantung pada warna saja: kata "Segera"
+  atau "sekarang" selalu ikut.
+- Di layar awal dan di hasil, KA terdekat adalah kartu utama: bilah penuh di tepi atasnya berisi "Berangkat" di kiri dan sisa
+  waktu di kanan, dengan huruf yang sama besar. Bilahnya `--tx`; 3 menit terakhir `--warn`; saat berangkat `--ok`. Di bawahnya
+  latar biru muda (`--pilih` ke `--soft`), bukan warna lin, karena merah muda terkesan peringatan.
 - Biru `--hl` berarti dapat diketuk atau sedang dipilih. Judul, kepala tabel, jam, dan hitung mundur tidak memakainya.
 - Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya, dari sebelum berangkat
   sampai tiba, juga pada rute dengan pindah KA. Kalimatnya sama di kartu tertutup, kartu terbuka, dan Mode Perjalanan:
@@ -130,11 +172,13 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Posisi KA `--tx`,
   dan pembuka daftar stasiun tulisan biru tanpa latar, agar "Mulai Perjalanan" paling menonjol.
 - Jam, titik, dan label di daftar stasiun sejajar dengan nama stasiunnya, bukan di tengah baris.
-- Di kartu lin, kepalanya menjawab seberapa sering KA datang dan di stasiun mana. Isinya berurutan: arah, stasiun, KA pertama
+- Di kartu lin, kepalanya menjawab seberapa sering KA datang dan di stasiun mana (15 px). Masa yang sedang berlaku lebih besar
+  daripada KA pertama dan terakhir. Isinya berurutan: arah, stasiun, KA pertama
   dan terakhir, jarak waktu, lalu yang dilipat (grafik, rute, daftar stasiun).
-- Di Per Stasiun, baris KA sama di kedua tab (`kaRow`): jam 20 px, tujuan 16 px, lalu nomor KA dan waktu tiba 13 px, tanpa
-  judul kolom. Sisa waktu yang tidak muat turun ke bawah tujuannya, tidak menutupinya. Di Jadwal Seharian hanya KA berikutnya
-  yang memakai sisa waktu dan latar `--pilih`.
+- Di Per Stasiun, baris KA sama di kedua tab (`kaRow`), tanpa judul kolom. KA terdekat tiap arah (`.dk`): jam 18 px dan tujuan
+  16 px tebal; KA sesudahnya 16 px dan 15 px 600, sisa waktunya tanpa latar. Hanya KA terdekat di arah teratas (`.ut`) yang
+  berlatar biru muda dengan lencana penuh, warnanya sama dengan bilah kartu utama. Sisa waktu yang tidak muat turun ke bawah tujuannya, tidak menutupinya. Di Jadwal Seharian hanya KA berikutnya
+  yang memakai sisa waktu, latar, dan lencana penuh itu.
 - Nama arah paling banyak dua tujuan dan sama di semua menu. Arah yang tidak bisa dipilih tidak dibuatkan tombol.
 - Yang sering dipakai berada di jangkauan jempol: mengetuk Cari Jadwal lagi saat hasil tampil membuka formulirnya, dan
   Akhiri Perjalanan ada di bawah "KA terlambat?", bukan di ujung halaman.
@@ -163,7 +207,7 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Peta: hanya KA yang berwarna penuh. Gambar OpenStreetMap menjadi abu-abu muda, jalur lin tipis dengan kepekatan 0,55 (0,7
   bila linnya dipilih, 1 pada rute yang ditonjolkan), dan badan KA sewarna linnya, bukan perak. KA selalu bertepi putih lalu
   gelap tipis (`--tx`), supaya lin berwarna muda tetap berkontras 3:1; KA yang dipilih bertepi kuning.
-- Kartu KA di peta menyebut sisa waktu ke stasiun naik pengguna, lalu stasiun turunnya; di luar rutenya, stasiun berikutnya.
+- Kartu KA di peta menyebut (20 px) sisa waktu ke stasiun naik pengguna, lalu stasiun turunnya; di luar rutenya, stasiun berikutnya.
   Di bawahnya garis dengan empat stasiun (lima di layar lebar) dan waktunya. Kartu KA Anda ringkas di peta yang pendek.
 - **KA Anda** selalu kuning (`--yel`) dan bertulisan, tidak hanya berbeda warna. Tulisannya menempel pada keretanya; bila
   keretanya di luar layar, di tepi dengan panah. Stasiun naik, pindah, dan turun bertulisan "Naik", "Pindah", "Turun".
@@ -174,17 +218,20 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Nama stasiun tidak boleh bertindih: yang kurang penting disembunyikan sampai peta diperbesar.
 - Arti tanda peta cukup satu baris dan dibuka bila perlu. "Perkiraan menurut jadwal, bukan GPS" selalu terlihat di atas peta.
 - Memuat yang lebih dari 0,4 detik diberi keterangan ("Memuat jadwal…"), bukan layar kosong.
-- Sisa waktu berganti tepat pada menitnya. Tiga menit terakhir "Segera berangkat, …" memakai `--warn`, sama dengan
-  "Segera, … menit" di Per Stasiun. Bila tidak ada KA dalam 1 jam, yang tampil hitung mundur ke KA berikutnya atau KA pertama.
+- Sisa waktu berganti tepat pada menitnya. Tiga menit terakhir berbunyi "Segera berangkat", sama dengan
+  "Segera, … menit" di Per Stasiun. Batasnya bukan 5 menit, supaya pada jam sibuk peringatannya tidak terus-menerus tampil. Bila tidak ada KA dalam 1 jam, yang tampil hitung mundur ke KA berikutnya atau KA pertama.
 - Di samping judul KA Berikutnya: jarak antar-KA satu jam ke depan, lalu jenis waktunya (jam sibuk, akhir pekan,
   libur nasional) bila muat sebaris.
 - Penanda Mode Perjalanan (`#jb`) di semua menu memakai latar `--pilih`, bukan biru penuh.
-- Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px), juga saat angkanya bergulir. Kartu utamanya menjawab tiga hal
+- Mode Perjalanan: sisa waktu adalah tulisan terbesar (24 px), juga saat angkanya bergulir; 3 menit terakhir sebelum naik
+  berlatar `--tx`. Saat bersiap turun dan tiba, perintahnya yang 24 px. Keterlambatan isian pengguna disebut di samping jamnya. Kartu utamanya menjawab tiga hal
   berurutan: apa yang dilakukan sekarang, berapa lama lagi, dan langkah sesudahnya beserta waktu sampai di tujuan akhir.
   Di bawah garis perjalanan selalu ada letak KA dengan kata-kata dan nama stasiunnya.
 - Pada menit keberangkatan semua menu menulis "Sekarang". Penumpang baru dianggap di dalam KA sesudah menit itu lewat.
 - Keterlambatan hanya berasal dari pengguna, jadi selalu ditulis "menurut isian Anda" atau "isian Anda" di Peta dan Per
   Stasiun. Jadwal Seharian, Daftar Lin, dan hasil pencarian tetap memuat jadwal resminya.
+- "Jangan salah naik" berlatar `--warnbg` dengan tulisan `--tx`, satu kotak di bawah tombol kartu dan di bawah kartu utama Mode
+  Perjalanan. Hanya tampil bila memang ada KA yang mirip, dan selalu menyebut nomor, pukul, dan akibatnya.
 - "Tertinggal KA ini?" cukup satu baris sampai KA berangkat. Waktu pindah di bawah 4 menit selalu disebut.
 - Tindakan yang mengganti atau mengakhiri perjalanan langsung berlaku, dengan "Urungkan" selama 6 detik di atas menu
   (`pesan` di `perjalanan.js`), bukan pertanyaan "Anda yakin?".

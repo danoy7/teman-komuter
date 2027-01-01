@@ -124,17 +124,30 @@ details[open] > summary .uj::after {
   margin-top: 0;
 }
 
-/* Jam sama gayanya dengan kartu hasil (.kjt) */
+/* Hanya KA terdekat tiap arah (.dk) yang jam dan lencananya menonjol, sama dengan kartu hasil. Yang teratas (.ut)
+   satu-satunya dengan latar dan lencana penuh. */
 .fbr .ti {
-  font-size: var(--f-2xl);
-  font-weight: 700;
+  font-size: var(--f-lg);
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.dk .ti {
+  font-size: var(--f-xl);
+  font-weight: 700;
+}
+.ut {
+  background: var(--soft) linear-gradient(var(--pilih), var(--soft));
+}
 .dn b {
-  font-size: var(--f-lg);
+  font-size: var(--f-md);
+  font-weight: 600;
   display: inline;
+}
+.dk .dn b {
+  font-size: var(--f-lg);
+  font-weight: 700;
 }
 .dn small {
   font-size: var(--f-xs);
@@ -157,7 +170,23 @@ details[open] > summary .uj::after {
   background: var(--warnbg);
   color: var(--warn);
 }
-.stt.now {
+.fbr:not(.dk) .stt:not(.sg, .now) {
+  padding-inline: 0;
+  background: none;
+  color: var(--mu);
+  font-weight: 400;
+}
+.ut .stt {
+  padding: 4px 10px;
+  background: var(--tx);
+  color: var(--on);
+  font-size: var(--f-md);
+}
+.ut .stt.sg {
+  background: var(--warn);
+  color: var(--on);
+}
+.fbr .stt.now {
   background: var(--ok);
   color: var(--on);
   animation: go 1.2s 3;

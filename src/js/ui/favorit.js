@@ -48,7 +48,7 @@ function favNext() {
       let z = isToday() ? FNX.get(id) : { x: n, h: '' };
       if (!z || n > z.x) {
         const [u] = upcoming(a, b, n, 1);
-        const v = u ? { dep: u.x, arr: u.y } : bestJourney(netOf(a, b), a, b, n, legsFor(a, b));
+        const v = u ? { dep: u.x, arr: u.y } : bestJourney(netOf(a, b), a, b, n, pindahFor(a, b));
         const w = v || nextFirst(a, b);
         z = {
           x: v ? v.dep : 1 / 0,

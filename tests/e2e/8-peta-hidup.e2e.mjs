@@ -1,6 +1,20 @@
 // Peta yang hidup: KA Anda, kartu KA, kartu stasiun, arti tanda, dan nama stasiun (ui/peta-hidup.js).
 import assert from 'node:assert/strict';
-import { akhiri, buka, check, diam, fresh, jalan, lama, maju, tenang } from './alat.mjs';
+import {
+  akhiri,
+  at,
+  buka,
+  check,
+  diam,
+  fakeTiles,
+  fresh,
+  jalan,
+  lama,
+  maju,
+  pw,
+  server,
+  tenang,
+} from './alat.mjs';
 
 const keMenu = async (p) => {
   await p.click('#mn [data-m="vp"]');
@@ -165,6 +179,39 @@ await check('kartu stasiun: KA berikutnya ke tiap arah, dan ketukan membuka KA-n
   assert.equal(await p.evaluate(() => document.activeElement.closest('#mpi') != null), true);
   await p.context().close();
 });
+
+await check(
+  'kartu stasiun: nama arah yang panjang tidak terpotong, juga pada huruf 200%',
+  async () => {
+    for (const huruf of [16, 32]) {
+      const b = await pw.chromium.launch({ args: [`--blink-settings=defaultFontSize=${huruf}`] });
+      const c = await b.newContext({ viewport: { width: 360, height: 740 } });
+      await fakeTiles(c);
+      const p = await c.newPage();
+      await p.clock.install({ time: at('22:10:05', '2027-01-02') });
+      await p.goto(server.url);
+      await p.waitForSelector('main:not(.booting)');
+      await keMenu(p);
+      for (const st of ['Tanah Abang', 'Cikarang', 'Manggarai']) {
+        await p.locator(`.ms[aria-label="Stasiun ${st}"]`).dispatchEvent('click');
+        await p.waitForFunction((s) => document.querySelector('.kth .mis')?.textContent == s, st);
+        const buruk = await p.$eval('#mpi .kts', (k) => {
+          const kanan = k.getBoundingClientRect().right + 0.5;
+          return [...k.children]
+            .filter(
+              (e) =>
+                e.getBoundingClientRect().right > kanan ||
+                e.scrollWidth > e.clientWidth ||
+                e.lastElementChild.getBoundingClientRect().right > e.getBoundingClientRect().right,
+            )
+            .map((e) => e.innerText);
+        });
+        assert.deepEqual(buruk, [], `${st}, huruf ${huruf}px`);
+      }
+      await b.close();
+    }
+  },
+);
 
 await check('nama stasiun tidak bertindih, dari seluruh jaringan sampai satu stasiun', async () => {
   for (const viewport of [

@@ -14,7 +14,7 @@ function upcoming(a, b, n, max = 3) {
   const inn = (m) => m >= n && m <= n + SPAN;
   const R = all.filter((z) => inn(z.x) && !z.dom).map((z) => ({ ...z, air }));
   const js = [
-    ...journeys(netOf(a, b), a, b, n, n + SPAN, legsFor(a, b)).filter(
+    ...journeys(netOf(a, b), a, b, n, n + SPAN, pindahFor(a, b)).filter(
       (j) => !R.length || unggul(a, b, all, air, j),
     ),
     ...late.filter((j) => inn(j.dep)),
@@ -42,7 +42,7 @@ function kabar(a, b, R) {
   const besok = addDays(opDate(), 1);
   if (typeOf(besok) == DAY) return '';
   const why = reasonOf(besok);
-  return `<div class="hidn">${IC.cal}<span>Besok <b>${esc(why || 'hari kerja')}</b>, jadwalnya berbeda.</span></div>`;
+  return `<div class="hidn">${IC.cal}<span>Besok <b>${esc(why || 'hari kerja')}</b>. Jadwalnya berbeda.</span></div>`;
 }
 // Seberapa sering KA datang pada jam ini, dan jenis waktunya: "KA tiap ±6 menit · jam sibuk"
 function irama(a, b, n) {
@@ -79,7 +79,7 @@ function awUi() {
   AWK = a + b;
   $('aw').hidden = !on;
   AWR = R;
-  if (!LZ) $('s').textContent = on ? '' : 'Pilih stasiun asal dan tujuan, lalu tekan Lihat Jadwal.';
+  if (!LZ) $('s').textContent = on ? '' : 'Pilih stasiun asal dan tujuan, lalu ketuk Lihat Jadwal.';
   const info = (z) => infoRow(z.jn ? journeyInfo(z.jn) : directInfo(z), z) + altNote(z);
   // KA terdekat menjadi kartu utama; sesudahnya cukup baris ringkas.
   const [z0, ...lain] = R;

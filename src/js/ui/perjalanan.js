@@ -26,7 +26,7 @@ $('vh').insertAdjacentHTML(
 <div class="jp" id="jp"><b id="jt" role="status"></b><p id="js"></p><div id="jo"><span class="posg" id="jg" aria-hidden="true"></span><span id="jz"></span></div><p id="jf"></p></div>
 <div id="jw"></div>
 <div class="jl" id="jl" role="group" aria-label="Keterlambatan KA"><span id="jq"></span><button type="button" data-n="-1" aria-label="Kurangi 1 menit">−</button><output id="jn"></output><button type="button" data-n="1" aria-label="Tambah 1 menit">+</button><div id="jy"></div></div>
-<div id="jct" hidden></div><div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button><button class="ghost" id="jr" type="button">Terlewat atau Salah KA?</button></div>
+<div id="jct" hidden></div><div class="ja"><button class="ghost" id="jk" type="button" aria-pressed="false">Jaga Layar Menyala</button><button class="ghost" id="je" type="button">Akhiri Perjalanan</button><button class="ghost" id="jr" type="button">Terlewat atau salah KA?</button></div>
 <div class="r jr" id="jd"></div>
 <p class="n">Perkiraan menurut jadwal, bukan GPS. Biarkan aplikasi terbuka dan tetap perhatikan pengumuman di kereta dan stasiun.</p>
 </div>
@@ -204,6 +204,86 @@ const say = (j) => {
 };
 const none = 'tidak ada KA pengganti lagi hari ini';
 
+// ---- Jangan salah naik ----
+// KA yang berangkat sebelum KA penumpang dari stasiun yang sama ke arah yang sama, tetapi tidak sampai, atau baru
+// sampai sesudah memutar. Dicari dalam 15 menit sebelum KA-nya; n: menit sekarang.
+function tertukar(l, n) {
+  const [a, m] = l.t.st[l.i];
+  const b = code(l, l.j);
+  const ok = useful(a, b);
+  const ke = lanjut(l.t, l.i);
+  const hari = [T, TC].map((x) => forDay(x, dayType(), viewDate()).filter(ok));
+  const sampai = (t, i) => t.st.find((s, k) => k > i && s[0] == b && s[1] != null)?.[1];
+  return hari[0]
+    .map((t) => [
+      t,
+      t.st.findIndex(([c, x]) => c == a && x != null && x >= n && x >= m - 15 && x < m),
+    ])
+    .filter(([t, i]) => i >= 0 && lanjut(t, i) == ke)
+    .map(([t, i]) => ({
+      t,
+      i,
+      y: [t, ...hari[1].filter((c) => c.legs[0].no == t.no)]
+        .map((x) => sampai(x, i))
+        .find((x) => x),
+    }))
+    .filter((z) => !(z.y <= time(l, l.j) + 10))
+    .sort((x, y) => y.t.st[y.i][1] - x.t.st[x.i][1])
+    .slice(0, 2)
+    .reverse();
+}
+const awas = (l, n) => {
+  const z = tertukar(l, n);
+  if (!z.length) return '';
+  const b = esc(N[code(l, l.j)]);
+  return `<div class="awas">${IC.info}<div><b>Jangan salah naik</b>${z
+    .map(({ t, i, y }) => {
+      const v = lewat(t, i, t.st.length);
+      const sama = dst(t) == dst(l.t.legs ? l.t.legs[0] : l.t);
+      return `<p><b>KA ${esc(t.no)}</b> pukul ${fm(time({ t }, i))}${sama ? ' juga' : ''} ke ${esc(dst(t))}${y ? `, tetapi memutar lewat ${esc(N[v] || 'jalur lain')} dan baru tiba di ${b} pukul ${fm(y)}` : ` dan tidak sampai ${b}`}.</p>`;
+    })
+    .join('')}</div></div>`;
+};
+// ---- Sudah di dalam KA: KA yang sedang berjalan di rute yang dicari, untuk langsung dipandu ----
+function dalam(k) {
+  const [a, b] = [ca(), cb()];
+  const n = tpNow();
+  const ok = useful(a, b);
+  const ada = new Set();
+  const Z = today()
+    .filter(ok)
+    .flatMap((t) => {
+      const i = t.st.findIndex(([c, m]) => c == a && m != null && m <= n && m > n - 90);
+      const j = i < 0 ? -1 : t.st.findIndex(([c, m], q) => q > i && c == b && m > n);
+      const no = (t.legs?.[0] || t).no;
+      if (j < 0 || ada.has(no) || (t.legs && i >= t.cut - 1)) return [];
+      ada.add(no);
+      return [{ legs: [{ t, i, j }] }];
+    });
+  // Rute dengan pindah KA: KA pertamanya masih berjalan
+  if (!Z.length)
+    for (let m = Math.floor(n); m > n - 60; m--) {
+      const j = bestJourney(netOf(a, b), a, b, m);
+      const f = j?.legs[0];
+      if (!f || time(f, f.i) > n || time(f, f.j) <= n || ada.has(f.t.no)) continue;
+      ada.add(f.t.no);
+      Z.push(j);
+    }
+  Z.sort((x, y) => time(y.legs[0], y.legs[0].i) - time(x.legs[0], x.legs[0].i)).splice(4);
+  const e = document.createElement('div');
+  e.className = 'dla';
+  e.innerHTML = Z.length
+    ? `<b id="dlb" tabindex="-1">Anda di KA yang mana?</b>${Z.map(({ legs: [l] }, q) => `<button type="button" data-q="${q}">${ico(l.t.line, 'sm')}<span><b>KA ${esc((l.t.legs?.[0] || l.t).no)}</b> → ${esc(dst(l.t.legs?.[0] || l.t))}${viaBeda(l.t, l.i)}<small>Berangkat ${fm(time(l, l.i))} · ${esc(posisiKa(l.t, n))}</small></span><i class="chv" aria-hidden="true"></i></button>`).join('')}<small>Posisi KA adalah perkiraan menurut jadwal. Nomor KA diumumkan di kereta dan stasiun.</small>`
+    : `<b id="dlb" tabindex="-1">Tidak ada KA yang sedang berjalan</b><small>Menurut jadwal, belum ada KA dari ${esc(N[a])} ke ${esc(N[b])} yang masih di jalan.</small>`;
+  e.onclick = (x) => {
+    const q = x.target.closest('button');
+    if (q) start(Z[q.dataset.q].legs);
+  };
+  k.closest('.plh').after(e);
+  k.remove();
+  $('dlb').focus({ preventScroll: true });
+}
+
 // ---- Isi halaman ----
 const put = (id, h) => {
   if ($(id)._h !== h) $(id).innerHTML = $(id)._h = h;
@@ -246,7 +326,7 @@ function draw() {
   tibaUi();
   $('jb').hidden = !trip;
   $('jx').hidden = !trip;
-  put('jh', trip ? `Perjalanan ke ${esc(N[goal()])}` : 'Tidak Ada Perjalanan');
+  put('jh', trip ? `Perjalanan ke ${esc(N[goal()])}` : 'Tidak ada perjalanan');
   if (!trip) return;
   const { legs, late } = trip;
   const s = tripState(legs, late, n);
@@ -265,11 +345,13 @@ function draw() {
   };
   const off = at(code(l, l.j));
   const kaOf = (x) =>
-    `${ico(x.t.line, 'sm')}<span>${esc(LINES[x.t.line].name)} · tujuan ${esc(signDst(x.t))}</span>`;
+    `${ico(x.t.line, 'sm')}<span>${esc(LINES[x.t.line].name)} · tujuan ${esc(signDst(x.t))}${viaBeda(x.t, x.i)}</span>`;
+  // Jam di kartu ini sudah termasuk keterlambatan isian penumpang; sebabnya disebut, kecuali sudah tertulis besar
+  const telat = late[s.k] && trip.tahan != s.k ? `, terlambat ${dm(late[s.k])}` : '';
   let t, d;
   if (s.f == 'naik') {
     t = `${trip.tahan == s.k ? 'Menunggu' : s.k ? 'Pindah ke' : 'Naik ke'} KA ${esc(l.t.no)} di ${at(code(l, l.i))}`;
-    d = `${wait(s.dep)}<span class="br">Berangkat pukul <b>${fm(s.dep)}</b></span>${kaOf(l)}`;
+    d = `${wait(s.dep)}<span class="br">Berangkat pukul <b>${fm(s.dep)}</b>${telat}</span>${kaOf(l)}`;
   } else if (s.f == 'tiba') {
     t = `Anda sudah tiba di ${off}`;
     d = '<span>Periksa kembali barang bawaan Anda sebelum turun.</span>';
@@ -281,9 +363,9 @@ function draw() {
       s.f == 'siap'
         ? `Bersiap turun di ${off}${s.left > 1 ? `, sesudah ${at(s.next[0])}` : ''}`
         : `Turun di ${off}, ${s.left > 1 ? s.left + ' stasiun lagi' : 'stasiun berikutnya'}`;
-    d = `${wait(s.arr)}<span class="br">Tiba pukul <b>${fm(s.arr)}</b></span>`;
+    d = `${wait(s.arr)}<span class="br">Tiba pukul <b>${fm(s.arr)}</b>${telat}</span>`;
   }
-  $('jp').className = 'jp ' + s.f;
+  $('jp').className = `jp ${s.f}${s.f == 'naik' && s.dep - n <= 3 ? ' sgr' : ''}`;
   put('jt', t);
   put('js', d);
   $('jo').hidden = $('jf').hidden = s.f == 'tiba' || s.f == 'lepas';
@@ -376,7 +458,7 @@ function draw() {
         ? `<details class="jg"><summary>Tertinggal KA ini?</summary>${ganti}</details>`
         : `<div class="jg warn"><span><b>KA terakhir</b> ke ${at(goal())} hari ini.</span></div>`;
   }
-  put('jw', w);
+  put('jw', (s.f == 'naik' ? awas(l, Math.floor(n)) : '') + w);
   // Menyamakan aplikasi dengan keadaan sebenarnya, tanpa menghitung menit
   put(
     'jy',
@@ -496,6 +578,12 @@ const lengkapi = (card, legs) => {
     card.querySelector('.jm').onclick = () => start(legs);
     if (jln) card.querySelector('.jpt').onclick = () => trackKa(jln.no);
   }
+  const hati = awas(legs[0], now ? Math.floor(tpNow()) : 0);
+  if (hati)
+    (card.querySelector('.jmr') || card.querySelector('summary')).insertAdjacentHTML(
+      'afterend',
+      hati,
+    );
   if (card.querySelector('.jt')) return;
   const a = code(legs[0], legs[0].i);
   card.querySelectorAll('.xf').forEach((x, k) => {

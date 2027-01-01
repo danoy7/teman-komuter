@@ -359,7 +359,10 @@ await check(
     await page.click('#tmk [data-k="a"]');
     await page.fill('#t3', '07:30');
     await page.click('#go');
-    assert.match(await page.textContent('#s'), /^\d+ jadwal, dari yang tibanya paling dekat$/);
+    assert.match(
+      await page.textContent('#s'),
+      /^\d+ jadwal, dari yang waktu tibanya paling dekat$/,
+    );
     assert.match(await page.textContent('#fsm'), /Tiba paling lambat pukul 07\.30/);
     await openForm();
     await waktu(page);
@@ -502,7 +505,7 @@ await check(
     const lanjut = p6.locator('#pbd .fbr[data-l]').first();
     const baris = await lanjut.textContent();
     assert.match(baris, /^\d\d\.\d\dKampung Bandan\s*KA \S+ · tiba\s\d\d\.\d\d/);
-    const akhir = baris.match(/Tetap di kereta sampai (Bekasi|Cikarang|Manggarai)/)[1];
+    const akhir = baris.match(/Tetap di Kereta sampai (Bekasi|Cikarang|Manggarai)/)[1];
     await lanjut.locator('summary').click();
     assert.match(await lanjut.locator('li').last().textContent(), new RegExp(akhir));
     assert.match(

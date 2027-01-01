@@ -442,9 +442,12 @@ await check(
 await check(
   'peta di atas formulir: paling banyak empat gambar peta, dan kartu utama tidak tertutup menu',
   async () => {
-    for (const [width, height] of [
+    // Dari Cikarang, tujuan KA-nya "Kampung Bandan via Manggarai", dua baris di layar sempit
+    for (const [width, height, a = 'BKS', nama = 'Bekasi'] of [
       [360, 640],
+      [360, 640, 'CKR', 'Cikarang'],
       [375, 667],
+      [375, 667, 'CKR', 'Cikarang'],
       [390, 664],
       [390, 844],
       [430, 932],
@@ -452,7 +455,7 @@ await check(
       const p = await buka(
         '07:20:00',
         '2026-12-08',
-        { last: { a: 'BKS', b: 'SUD' }, baru: '2027-01-01' },
+        { last: { a, b: 'SUD' }, baru: '2027-01-02' },
         { viewport: { width, height } },
       );
       // Tanpa pemberitahuan: di layar pendek, barisnya membuat petanya tidak tampil.
@@ -461,7 +464,7 @@ await check(
       await p.waitForSelector('#ptx .mt', { state: 'attached' });
       assert.ok((await p.locator('#ptx .leaflet-tile').count()) <= 4, `${width}x${height}`);
       const peta = await p.locator('#ptx').boundingBox();
-      const st = await p.locator('#ptx .ms[aria-label="Stasiun Bekasi"]').boundingBox();
+      const st = await p.locator(`#ptx .ms[aria-label="Stasiun ${nama}"]`).boundingBox();
       assert.ok(st.x > peta.x && st.x + st.width < peta.x + peta.width, 'stasiun asal terlihat');
       const kartu = await p.locator('#aw .uta').boundingBox();
       const menu = await p.locator('#mn').boundingBox();

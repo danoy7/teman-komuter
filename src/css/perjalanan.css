@@ -92,6 +92,21 @@ main:has(#vj:not([hidden])) #jb {
   font-size: var(--f-3xl);
   line-height: var(--l-rapat);
 }
+/* Bersiap turun dan tiba: perintahnya yang terbesar, sisa waktunya mengikuti */
+.jp:is(.siap, .tiba) > b {
+  font-size: var(--f-3xl);
+}
+.siap .jsw {
+  font-size: var(--f-xl);
+}
+/* 3 menit terakhir sebelum naik */
+.jp.sgr .jsw {
+  flex: 0 1 auto;
+  padding: 0 10px;
+  border-radius: var(--r-m);
+  background: var(--tx);
+  color: var(--on);
+}
 .jp .ic {
   background: var(--card);
 }
@@ -551,4 +566,95 @@ details.jg button {
 
 .posk small {
   font-size: inherit;
+}
+
+/* Jangan salah naik: keterangan, hanya judulnya yang tebal */
+.awas {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: var(--r-m);
+  background: var(--warnbg);
+  color: var(--tx);
+  font-size: var(--f-md);
+  line-height: var(--l-sedang);
+}
+#jw .awas {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  background: var(--card) linear-gradient(var(--warnbg), var(--warnbg));
+}
+.awas .si {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+.awas p {
+  margin: 2px 0 0;
+}
+.dla {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.dla small {
+  display: block;
+  color: var(--mu);
+  font-size: var(--f-xs);
+  line-height: var(--l-sedang);
+}
+.dla button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--soft);
+  color: var(--tx);
+  font-size: var(--f-md);
+  text-align: left;
+}
+.dla button > span:last-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.dla .chv {
+  transform: rotate(-45deg);
+}
+
+.plh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-bottom: 4px;
+}
+.plh:empty {
+  display: none;
+}
+/* Baris "6 jadwal" dan tombol ini berdampingan, kecuali hurufnya sangat besar */
+@media (min-width: 19rem) {
+  .plh:not(:has(.lga)):has(.dlm) {
+    margin-top: -40px;
+  }
+}
+.lga {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hl);
+  font-size: var(--f-xs);
+  font-weight: 600;
+}
+.dlm {
+  width: auto;
+  margin: 0 0 0 auto;
 }

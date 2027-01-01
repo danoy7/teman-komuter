@@ -103,8 +103,11 @@ function pkRender() {
     if (list.length)
       h += `<li class="gh">Tidak ada di ${esc(LINES[PKF].name)}. ${best > 0 ? 'Yang mirip' : 'Ada'} di lin lain:</li>`;
   }
-  h += list.map((c) => pkRow(c)).join('');
-  if (!list.length)
+  // Nama tempat (core/tempat.js), sesudah stasiun yang tepat dan mendahului nama yang hanya mirip
+  const t = (q && SIAP?.tempat(raw, PK?.ex)) || '';
+  const s = list.map((c) => pkRow(c)).join('');
+  h = t && best ? t : h + s + t;
+  if (!list.length && !t)
     h += `<li class="gh">Stasiun tidak ditemukan</li><li class="pk0"><p>Periksa ejaannya. Aplikasi ini hanya memuat stasiun Commuter Line, bukan stasiun MRT, LRT, atau KA jarak jauh.</p><button class="ghost" type="button">Hapus Pencarian</button></li>`;
   $('pkl').innerHTML = h;
   $('pks').scrollTop = 0;

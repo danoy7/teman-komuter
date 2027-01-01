@@ -43,7 +43,7 @@ async function ppr() {
   if (SIAP) SIAP.seharian(TK, DAY, VDATE, baru);
   else
     $('pp').innerHTML =
-      '<p class="n">Jadwal seharian tidak bisa dimuat. Periksa sambungan internet, lalu coba lagi.</p>';
+      '<p class="n">Jadwal seharian tidak bisa dimuat. Periksa koneksi internet, lalu coba lagi.</p>';
 }
 
 // Kata terakhir nama tujuan (.uj) menyatu dengan panah buka/tutup, supaya panahnya tidak turun baris sendirian.
@@ -87,7 +87,7 @@ function stopsAfter(no, lanjut) {
 function kaRow(r, { cls = '', attr = '', pula = '', sisa = true } = {}) {
   const chips =
     pula +
-    (r.thr ? `<span class="kb ol">Tetap di kereta sampai ${esc(r.thr.dst)}</span>` : '') +
+    (r.thr ? `<span class="kb ol">Tetap di Kereta sampai ${esc(r.thr.dst)}</span>` : '') +
     (r.ev ? `<span class="kb">${esc(r.ev.name)}</span>` : '') +
     (r.la ? '<span class="kb lo">KA Terakhir</span>' : '') +
     (r.lk ? `<span class="kb lo">KA Terakhir ke ${esc(r.dst)}</span>` : '') +
@@ -168,11 +168,12 @@ function brd() {
   if (bx._sig !== sig) {
     const sesudah = bx._sig && SIAP?.geser(bx);
     bx._sig = sig;
+    let ke = 0; // arah teratas yang masih punya KA: KA terdekatnya satu-satunya yang berlatar penuh
     redraw(
       bx,
       G.map(
         (g) =>
-          `<div class="fb" data-g="${esc(g.line + g.dir)}" style="--lc:${lc(g.line)}">${kepalaArah(g)}${g.rows.map((r) => kaRow(r)).join('') || habis(g)}</div>`,
+          `<div class="fb" data-g="${esc(g.line + g.dir)}" style="--lc:${lc(g.line)}">${kepalaArah(g)}${g.rows.map((r, k) => kaRow(r, { cls: k ? '' : ke++ ? ' dk' : ' dk ut' })).join('') || habis(g)}</div>`,
       ).join('') ||
         `<div class="n">Tidak ada KA yang berangkat dari ${esc(N[PS.dataset.c])}.</div>`,
     );

@@ -32,8 +32,11 @@
   white-space: nowrap;
 }
 .kth .mis {
-  font-size: var(--f-lg);
+  font-size: var(--f-md);
   line-height: var(--l-rapat);
+}
+.kth .mis span {
+  font-size: var(--f-2xl);
 }
 .kth .ktd {
   min-height: 44px;
@@ -113,9 +116,10 @@
   display: block;
   margin-top: 6px;
 }
+/* Dua kolom; satu kolom bila hurufnya terlalu besar untuk dua */
 .kts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8rem, 34%)), 1fr));
   gap: 8px;
   max-height: 122px;
   margin-top: 8px;
@@ -133,6 +137,10 @@
   color: var(--tx);
   text-align: left;
   line-height: var(--l-rapat);
+}
+.kts button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .kts small:first-child {
   display: block;

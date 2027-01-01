@@ -67,6 +67,82 @@ new MutationObserver(() => {
   lihat();
 }
 
+// ---- Asal dan tujuan ditukar: kedua namanya bertukar tempat ----
+function tukar(...tombol) {
+  const [p, q] = tombol.map((e) => e.querySelector('b'));
+  const jarak = q.getBoundingClientRect().left - p.getBoundingClientRect().left;
+  goyang(p, `translateX(${jarak}px)`, 'none');
+  goyang(q, `translateX(${-jarak}px)`, 'none');
+}
+
+// ---- Hasil pencarian bergerak masuk ----
+// Kartu utama berpindah dari layar awal (utama: letaknya tadi) ke tempatnya di hasil; kartu lain menyusul satu per satu.
+function masuk(utama) {
+  if (CALM.matches) return;
+  [...$('o').querySelectorAll('.r:not(.hid)')].slice(0, 6).forEach((e, k) => {
+    const u = e.querySelector('.cdn.on');
+    e.animate(
+      u
+        ? { transform: [`translateY(${utama - e.getBoundingClientRect().top}px)`, 'none'] }
+        : { opacity: [0, 1], transform: ['translateY(16px)', 'none'] },
+      {
+        duration: u ? 280 : 220,
+        delay: u ? 0 : 60 + k * 40,
+        easing: 'ease-out',
+        fill: 'backwards',
+      },
+    );
+  });
+}
+
+// ---- Pemilih stasiun: nama tempat dan stasiun untuk menuju ke sana. kec: stasiun yang tidak boleh dipilih ----
+function tempat(teks, kec) {
+  return cariTempat(teks)
+    .slice(0, 3)
+    .map((t) => {
+      const l = t.st.filter((c) => c != kec);
+      const n = esc(t.nama);
+      if (!l.length) return '';
+      const kata =
+        t.nama == 'Gambir'
+          ? 'KRL tidak berhenti di Gambir. Stasiun terdekatnya:'
+          : t.naik
+            ? `Ke ${n}: turun di sini, lalu lanjut naik ${t.naik}`
+            : `Stasiun terdekat dari ${n}`;
+      return `<li class="gh">${kata}</li>` + l.map((c) => pkRow(c)).join('');
+    })
+    .join('');
+}
+
+// ---- Pasang di Layar Utama: Safari menghapus data situs yang 7 hari tidak dibuka, aplikasi di Layar Utama tidak ----
+// Ditawarkan di ponsel mulai hari kedua, atau begitu ada favorit atau catatan, sampai ditutup. Di iPhone datanya
+// terpisah dari Safari, jadi yang sudah punya favorit diberi tahu untuk menyimpannya lagi.
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches)
+  navigator.storage?.persist?.().catch(() => {});
+else if (matchMedia('(pointer: coarse)').matches) {
+  const tawar = () => {
+    const isi = FAV.length || daftar('catat').length;
+    const mulai = LS.get('pasang', '');
+    if (!mulai) LS.set('pasang', opDate());
+    if (mulai == 1 || document.querySelector('.psg') || (!isi && (!mulai || mulai == opDate())))
+      return;
+    const ios = 'standalone' in navigator;
+    $('kb').insertAdjacentHTML(
+      'afterend',
+      `<div class="tip psg"><span><b>Pasang di Layar Utama</b> ${
+        ios
+          ? `agar favorit dan catatan Anda tidak mudah terhapus. Ketuk ikon Bagikan di Safari, lalu Tambah ke Layar Utama.${isi ? ' Favorit dan catatan di sini tidak ikut pindah, jadi simpan lagi di sana.' : ''}`
+          : 'agar cepat dibuka. Buka menu browser, lalu pilih Tambahkan ke layar utama.'
+      }</span><button type="button" data-tutup aria-label="Tutup petunjuk memasang aplikasi">✕</button></div>`,
+    );
+    document
+      .querySelector('.psg [data-tutup]')
+      .addEventListener('click', () => LS.set('pasang', 1));
+  };
+  setTimeout(tawar); // sesudah baris Catatan Perjalanan (ui/catatan.js) tersusun
+  $('fav').addEventListener('click', tawar);
+}
+
 // ---- Arah pagi dan sore: dicatat setiap kali pengguna mencari (dipakai arah() di ui/favorit.js) ----
 function ingatArah() {
   const [a, b, h] = [ca(), cb(), half()];
@@ -93,13 +169,13 @@ if (LS.get('baru', '') != BARU) {
     $('nban').insertAdjacentHTML(
       'afterend',
       `<div class="baru"><details><summary>Hal Baru pada Aplikasi</summary><ul>
+<li><b>Jangan salah naik</b>: kartu jadwal memperingatkan KA lain yang mirip.</li>
+<li><b>Sudah di dalam KA?</b> Pilih KA Anda di hasil pencarian, lalu langsung dipandu.</li>
+<li><b>Waktu Pindah KA</b> dapat diperpanjang menjadi minimal 10 menit.</li>
+<li><b>Nama Tempat</b>: cari Kota Tua, Monas, atau GBK, lalu pilih stasiunnya.</li>
 <li><b>Catatan Perjalanan</b>: kalender, cerita tiap bulan, dan jejak stasiun Anda.</li>
 <li><b>KA Anda di Peta</b>: letak KA pada rute Anda dan sisa waktunya.</li>
-<li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu tekan Mulai Perjalanan.</li>
-<li><b>Posisi KA</b> yang akan datang tampil di kartu jadwal terdekat.</li>
-<li><b>Arah pulang otomatis</b>: rute yang biasa Anda cari berbalik sendiri pagi dan sore.</li>
-<li><b>Tanpa sinyal</b>: jadwal terakhir tetap bisa dibuka.</li>
-<li><b>Jika tertinggal</b>: KA penggantinya ada di setiap tempat pindah.</li>
+<li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu ketuk Mulai Perjalanan.</li>
 </ul></details><button type="button" data-tutup aria-label="Tutup Hal Baru pada Aplikasi">✕</button></div>`,
     );
   // Tampil sampai ditutup atau dibaca; pengguna baru tidak perlu melihatnya.
@@ -259,12 +335,12 @@ function hidup() {
   let box = $('aw').querySelector('.r');
   let legs = box && awTop();
   if (!box && isToday()) {
-    // Hasil pencarian: KA yang berangkat paling dekat
+    // Hasil pencarian: KA yang berangkat paling dekat, sampai menit berangkatnya lewat (sama dengan kartu utama)
     let dekat = Infinity;
     for (const e of $('o').querySelectorAll('.r[data-k]:not(.hid)')) {
       const l = awTop(e.dataset.k);
       const m = l[0].t.st[l[0].i][1];
-      if (m >= n && m < dekat) [dekat, box, legs] = [m, e.querySelector('summary'), l];
+      if (m > n - 1 && m < dekat) [dekat, box, legs] = [m, e.querySelector('summary'), l];
     }
   }
   // KA yang tadi terdekat sudah berangkat

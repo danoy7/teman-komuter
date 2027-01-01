@@ -240,9 +240,11 @@ await check('Mode Perjalanan: keterlambatan sama di Peta dan Per Stasiun', async
   await p.waitForSelector('#vj:not([hidden])');
   const no = (await p.textContent('#jt')).match(/KA (\S+)/)[1];
   for (let i = 0; i < 5; i++) await p.click('#jl [data-n="1"]');
+  assert.match(await p.textContent('#js .br'), /^Berangkat pukul \d\d\.\d\d, terlambat 5 menit$/);
   await p.click('#mn [data-m="vs"]');
   const baris = p.locator(`#pbd .fbr[data-no="${no}"]`);
   await baris.locator('.tlt').waitFor();
+  assert.equal(await p.locator('#pbd .ut').count(), 1, 'hanya satu KA yang berlatar penuh');
   assert.match(await baris.textContent(), /^17\.07.*Terlambat 5 menit, isian Anda/);
   await baris.locator('summary').click();
   assert.match(await baris.locator('ol li').first().textContent(), /^17\.07/);
@@ -405,11 +407,19 @@ await check('jalur: kartu dan papan membedakan via Manggarai dan via Pasar Senen
     .evaluateAll((l) => l.filter((e) => tumpuk(e)).map((e) => e.innerText));
   assert.deepEqual(tabrak, []);
   await p.context().close();
-  // Hanya satu jalur: kartu tetap ringkas
+  // Rutenya hanya lewat Manggarai, tetapi dari Bekasi ada KA searah lewat Pasar Senen: jalurnya menyertai tujuan KA
   const q = await fresh('09:18:00', '2026-12-08', { hash: '#r=BKS-MRI' });
   await q.waitForSelector('#o .r');
-  assert.equal(await q.locator('.via').count(), 0);
+  assert.match(
+    await q.locator('#o .kix').first().textContent(),
+    /^C? ?KA \S+ (tujuan )?→ (Kampung Bandan|Angke) via Manggarai$/,
+  );
   await q.context().close();
+  // Semua KA lewat jalur yang sama: kartu tetap ringkas
+  const s = await fresh('09:18:00', '2026-12-08', { hash: '#r=MRI-BOO' });
+  await s.waitForSelector('#o .r');
+  assert.equal(await s.locator('.via').count(), 0);
+  await s.context().close();
 });
 
 await akhiri();

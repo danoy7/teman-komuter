@@ -17,7 +17,8 @@ await check('Cari Jadwal: mengganti rute langsung mencari dan menciutkan formuli
     assert.equal(await p.locator('#tmf').evaluate((d) => d.open), false, 'Waktu tetap dilipat');
     await ganti();
     await p.locator('#form').waitFor({ state: 'hidden' });
-    assert.ok(Math.abs((await atas()) - ciut) <= 24, `${await atas()} dari ${ciut}`);
+    // Rute dengan pindah KA punya satu baris lagi di atas hasilnya (waktu pindah)
+    assert.ok(Math.abs((await atas()) - ciut) <= 40, `${await atas()} dari ${ciut}`);
     assert.equal(await p.evaluate(() => document.activeElement.id), 'fsm');
   }
   assert.match(await p.textContent('#fsmt'), /^Sudirman → Bogor/);

@@ -156,7 +156,7 @@ function buku() {
   const semua = semuaCatatan();
   const k = $('kk');
   if (!semua.length) {
-    k.innerHTML = `<div class="ct-ks ct-ksk"><small>Halaman pertama</small><b class="ct-kj">Belum ada perjalanan</b><div class="posg ct-kg" style="--lc:var(--pri)"><b style="--v:0"></b><b style="--v:1"></b><i style="--v:0">${KRL}</i></div><p>Buka satu jadwal, lalu ketuk <b>Mulai Perjalanan</b>. Setelah tiba, perjalanan Anda tercatat di sini.</p></div><p class="ct-kn2">Hanya tersimpan di perangkat ini.</p>`;
+    k.innerHTML = `<div class="ct-ks ct-ksk"><small>Halaman pertama</small><b class="ct-kj">Belum ada perjalanan</b><div class="posg ct-kg" style="--lc:var(--pri)"><b style="--v:0"></b><b style="--v:1"></b><i style="--v:0">${KRL}</i></div><p>Buka satu jadwal, lalu ketuk <b>Mulai Perjalanan</b>. Sesudah tiba, perjalanan Anda tercatat di sini.</p></div><p class="ct-kn2">Hanya tersimpan di perangkat ini.</p>`;
     return;
   }
   const th = bulan.slice(0, 4);
@@ -175,7 +175,7 @@ function buku() {
 <div class="ct-kw"><div>${sampul(ini, semua)}</div>
 <div>${tahunan ? bulanBulan(ini, th) : kalender(ini, nama)}${kaki}</div></div>
 <section class="ct-kl ct-jj" id="kj"></section>
-<p class="ct-kn2">Sejak ${fdate(semua[0][0])}: ${semua.length} perjalanan. Dicatat dari Mode Perjalanan menurut jadwal, dan hanya tersimpan di perangkat ini.</p>
+<p class="ct-kn2">Sejak ${fdate(semua[0][0])}: ${semua.length} perjalanan. Dicatat dari Mode Perjalanan menurut jadwal dan hanya tersimpan di perangkat ini.</p>
 <div id="kx"><button type="button" class="ghost" data-x="1">Hapus Semua Catatan</button></div>`;
   if (!tahunan) rinci();
   jejak(semua);

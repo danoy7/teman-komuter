@@ -161,6 +161,8 @@ const core = [
   'cekVersi',
   'norm',
   'matchName',
+  'expand',
+  'cariTempat',
   'nearest',
   'kmTxt',
   'validateNotice',

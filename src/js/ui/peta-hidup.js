@@ -148,7 +148,7 @@ function kartuSt(c, n) {
   return `<div class="mic kt"><div class="kth"><div><b class="mis">${esc(N[c])}</b><small>${G.length ? 'KA berikutnya ke tiap arah' : pertama(c)}</small></div><button id="mjs" type="button">Jadwal<span class="sr"> Stasiun ${esc(N[c])}</span></button><button class="pkx" id="mix" type="button" aria-label="Tutup">✕</button></div><div class="kts">${G.map(
     (g) => {
       const [r, r2] = g.rows;
-      return `<button type="button" data-ka="${esc(r.no)}">${ico(g.line, 'sm')}<span><small>${esc(g.lab)}</small><b${r.st[0] == 'sg' ? ' class="sg"' : ''}>${r.st[0] == 'now' ? 'Sekarang' : sisa(r.m, n)}</b>${r2 ? `<small class="ktl">, lalu ${r2.k}</small>` : ''}</span></button>`;
+      return `<button type="button" data-ka="${esc(r.no)}">${ico(g.line, 'sm')}<span><small>${lab(g.lab)}</small><b${r.st[0] == 'sg' ? ' class="sg"' : ''}>${r.st[0] == 'now' ? 'Sekarang' : sisa(r.m, n)}</b>${r2 ? `<small class="ktl">, lalu ${r2.k}</small>` : ''}</span></button>`;
     },
   ).join('')}</div></div>`;
 }
@@ -297,7 +297,7 @@ $('mlg').insertAdjacentHTML(
     contoh('<circle r="11" class="k-st hn"/>', 'KA berhenti di stasiun'),
     contoh('<circle r="11" class="k-st"/>', 'Stasiun'),
     contoh('<circle r="11" class="k-st fd"/>', 'Pudar: tidak dilayani'),
-    `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Transit Lin ${MOWN.map((k) => LINES[k].short)
+    `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Pindah ke Lin ${MOWN.map((k) => LINES[k].short)
       .join(', ')
       .replace(/,( \w+)$/, ', dan$1')}</span>`,
     '<span><b class="kb kta">KA Anda</b> KA terdekat pada rute terakhir Anda</span>',
