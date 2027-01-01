@@ -200,6 +200,8 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Pada menit keberangkatan semua menu menulis "Sekarang". Penumpang baru dianggap di dalam KA sesudah menit itu lewat.
 - Keterlambatan hanya berasal dari pengguna, jadi selalu ditulis "menurut isian Anda" atau "isian Anda" di Peta dan Per
   Stasiun. Jadwal Seharian, Daftar Lin, dan hasil pencarian tetap memuat jadwal resminya.
+- "Jangan salah naik" berlatar `--warnbg` dengan tulisan `--tx`, satu kotak di bawah tombol kartu dan di bawah kartu utama Mode
+  Perjalanan. Hanya tampil bila memang ada KA yang mirip, dan selalu menyebut nomor, pukul, dan akibatnya.
 - "Tertinggal KA ini?" cukup satu baris sampai KA berangkat. Waktu pindah di bawah 4 menit selalu disebut.
 - Tindakan yang mengganti atau mengakhiri perjalanan langsung berlaku, dengan "Urungkan" selama 6 detik di atas menu
   (`pesan` di `perjalanan.js`), bukan pertanyaan "Anda yakin?".

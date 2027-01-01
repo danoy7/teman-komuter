@@ -37,11 +37,7 @@ const goyang = (e, ...transform) =>
 $('sw').onclick = () => {
   goyang($('sw').firstElementChild, 'none', 'rotate(180deg)');
   setRoute(cb(), ca());
-  // Kedua nama bertukar tempat
-  const [p, q] = [A, B].map((e) => e.querySelector('b'));
-  const jarak = q.getBoundingClientRect().left - p.getBoundingClientRect().left;
-  goyang(p, `translateX(${jarak}px)`, 'none');
-  goyang(q, `translateX(${-jarak}px)`, 'none');
+  SIAP?.tukar(A, B);
   if (LZ) keHasil();
 };
 function setGv(v) {
@@ -209,22 +205,7 @@ function keHasil(e) {
     $('fsm').focus({ preventScroll: true });
     // Pemberitahuan ikut terlihat utuh, tidak terpotong di balik jam iPhone
     ($('nban').firstChild ? $('nban') : $('fsr')).scrollIntoView();
-    // Kartu utama berpindah dari layar awal ke tempatnya di hasil; kartu lain menyusul satu per satu.
-    if (utama && !CALM.matches)
-      [...$('o').querySelectorAll('.r:not(.hid)')].slice(0, 6).forEach((e, k) => {
-        const u = e.querySelector('.cdn.on');
-        e.animate(
-          u
-            ? { transform: [`translateY(${utama - e.getBoundingClientRect().top}px)`, 'none'] }
-            : { opacity: [0, 1], transform: ['translateY(16px)', 'none'] },
-          {
-            duration: u ? 280 : 220,
-            delay: u ? 0 : 60 + k * 40,
-            easing: 'ease-out',
-            fill: 'backwards',
-          },
-        );
-      });
+    if (utama) SIAP?.masuk(utama);
   } else if ($('s').getBoundingClientRect().top > window.innerHeight * 0.6)
     $('s').scrollIntoView({ block: 'center' });
 }

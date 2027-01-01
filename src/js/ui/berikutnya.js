@@ -14,7 +14,7 @@ function upcoming(a, b, n, max = 3) {
   const inn = (m) => m >= n && m <= n + SPAN;
   const R = all.filter((z) => inn(z.x) && !z.dom).map((z) => ({ ...z, air }));
   const js = [
-    ...journeys(netOf(a, b), a, b, n, n + SPAN, legsFor(a, b)).filter(
+    ...journeys(netOf(a, b), a, b, n, n + SPAN, pindahFor(a, b)).filter(
       (j) => !R.length || unggul(a, b, all, air, j),
     ),
     ...late.filter((j) => inn(j.dep)),

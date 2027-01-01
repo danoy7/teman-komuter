@@ -93,6 +93,9 @@ function legsFor(a, b) {
     );
   return FARS.get(k) ? { legs: 5 } : {};
 }
+// Waktu pindah KA yang dipilih pengguna (menit), tersimpan di perangkat ini. KA terakhir tetap dihitung dengan batas biasa.
+let LEGA = LS.get('lega', 0) ? 10 : 4;
+const pindahFor = (a, b) => ({ ...legsFor(a, b), mt: LEGA });
 // KA sesudah semua pilihan lain habis, untuk rute yang menghindari salah satu cabang.
 const LAST = new Map();
 function lateOf(a, b, Z) {
@@ -219,6 +222,15 @@ function viaOf(t, i, j) {
   const id = [a, b, DAY, viewDate()].join();
   if (!JLR.has(id)) JLR.set(id, duaJalur(directOf(a, b, TK, TCK).map((z) => lewat(z.t, z.i, z.j))));
   return JLR.get(id) ? viaTag(lewat(t, i, j)) : '';
+}
+// KA lain dari stasiun naik yang sama, ke arah yang sama, lewat jalur lain: jalurnya perlu disebut bersama tujuannya.
+const lanjut = (t, i) => t.st.slice(i + 1).find((s) => s[1] != null)?.[0];
+function viaBeda(t, i) {
+  const jalur = (x) => {
+    const k = x.st.findIndex((s) => s[0] == t.st[i][0] && s[1] != null);
+    return k >= 0 && lanjut(x, k) == lanjut(t, i) ? lewat(x, k) : '';
+  };
+  return duaJalur(TK.map(jalur)) ? viaTag(jalur(t)) : '';
 }
 const legLines = (t) => (t.legs ? [...new Set(t.legs.map((x) => x.line))] : [t.line]);
 const tags = (t) => {

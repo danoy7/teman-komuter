@@ -160,7 +160,7 @@ function directInfo({ t, i, j }) {
     .map((k) => ico(k, 'sm'))
     .join(
       '',
-    )}<span><b>KA ${esc(no)}</b>${via || `${t.legs ? ' · arah' : '<span class="sr"> tujuan</span> →'} ${esc(signDst(t))}`}</span>`;
+    )}<span><b>KA ${esc(no)}</b>${via || `${t.legs ? ' · arah' : '<span class="sr"> tujuan</span> →'} ${esc(signDst(t))}${viaBeda(t, i)}`}</span>`;
 }
 function directCard(z) {
   const t = z.t;

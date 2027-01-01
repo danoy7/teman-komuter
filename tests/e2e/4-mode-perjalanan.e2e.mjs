@@ -407,11 +407,19 @@ await check('jalur: kartu dan papan membedakan via Manggarai dan via Pasar Senen
     .evaluateAll((l) => l.filter((e) => tumpuk(e)).map((e) => e.innerText));
   assert.deepEqual(tabrak, []);
   await p.context().close();
-  // Hanya satu jalur: kartu tetap ringkas
+  // Rutenya hanya lewat Manggarai, tetapi dari Bekasi ada KA searah lewat Pasar Senen: jalurnya menyertai tujuan KA
   const q = await fresh('09:18:00', '2026-12-08', { hash: '#r=BKS-MRI' });
   await q.waitForSelector('#o .r');
-  assert.equal(await q.locator('.via').count(), 0);
+  assert.match(
+    await q.locator('#o .kix').first().textContent(),
+    /^C? ?KA \S+ (tujuan )?→ (Kampung Bandan|Angke) via Manggarai$/,
+  );
   await q.context().close();
+  // Semua KA lewat jalur yang sama: kartu tetap ringkas
+  const s = await fresh('09:18:00', '2026-12-08', { hash: '#r=MRI-BOO' });
+  await s.waitForSelector('#o .r');
+  assert.equal(await s.locator('.via').count(), 0);
+  await s.context().close();
 });
 
 await akhiri();
