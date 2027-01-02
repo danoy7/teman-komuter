@@ -47,9 +47,6 @@ p.jt {
   flex: 1 1 100%;
 }
 /* Di Peta, kartu KA Anda sudah menyebut KA dan stasiunnya */
-main:has(#vp:not([hidden])):has(#jb:not([hidden])) {
-  --jbh: 74px;
-}
 main:has(#vp:not([hidden]) #mpi > *) #jb span {
   display: none;
 }

@@ -43,10 +43,10 @@
   /* lapisan Leaflet tidak menutupi menu bawah dan pemilih stasiun */
 }
 #mpbox {
-  /* seluruh bingkai beserta keterangannya muat di antara kepala halaman dan menu bawah; di layar pendek (--jbh: tinggi
-     bilah perjalanan) setidaknya sampai kartu KA-nya */
+  /* seluruh bingkai beserta keterangannya muat di antara kepala halaman dan menu bawah; di layar pendek setidaknya
+     sampai kartu KA-nya (--atas: letak peta, diukur di ui/peta-hidup.js) */
   height: clamp(
-    max(180px, min(260px, 100dvh - 340px - var(--jbh, 0px))),
+    max(180px, min(260px, 100dvh - var(--atas, 300px) + 22px - var(--mnh))),
     100dvh - 374px - var(--mnh),
     640px
   );

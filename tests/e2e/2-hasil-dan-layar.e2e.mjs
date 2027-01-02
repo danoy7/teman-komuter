@@ -791,7 +791,7 @@ await check('ponsel mendatar dengan huruf 200%: menu tetap di kiri', async () =>
   await c.close();
 });
 
-await check('layar sempit: ikon lin, tujuan KA, dan kartu KA Anda tidak terpotong', async () => {
+await check('layar sempit: ikon lin tetap di dalam kartu', async () => {
   const q = await buka('12:40:00', '2027-01-04', TIMUR, { viewport: { width: 320, height: 583 } });
   const lewat = await q.evaluate(() => {
     const k = document.querySelector('.route').getBoundingClientRect();
@@ -802,10 +802,14 @@ await check('layar sempit: ikon lin, tujuan KA, dan kartu KA Anda tidak terpoton
   });
   assert.ok(lewat[0] > 5 && lewat[1] <= 0, String(lewat));
   await q.context().close();
+});
+
+// Tujuan yang panjang membuat bilah perjalanan dua baris, seperti pada huruf perangkat yang lebih lebar
+const kartuKa = async (b) => {
   const p = await buka(
     '07:20:00',
     '2027-01-04',
-    { last: { a: 'BKS', b: 'SUD' } },
+    { last: { a: 'BKS', b } },
     { viewport: { width: 360, height: 672 } },
   );
   await p.click('#go');
@@ -825,11 +829,15 @@ await check('layar sempit: ikon lin, tujuan KA, dan kartu KA Anda tidak terpoton
       gelap: getComputedStyle(document.documentElement).colorScheme,
     };
   });
-  assert.ok(r.kartu <= r.menu, `${r.kartu} > ${r.menu}`);
+  assert.ok(r.kartu <= r.menu, `${b}: ${r.kartu} > ${r.menu}`);
   assert.equal(r.terpotong, false);
   assert.equal(r.cubit, 'pan-x pan-y');
   assert.match(r.gelap, /only/);
   await p.context().close();
-});
+};
+await check(
+  'peta di ponsel: kartu KA Anda utuh di atas menu, juga saat bilah perjalanan tinggi',
+  () => Promise.all(['SUD', 'BST'].map(kartuKa)),
+);
 
 await akhiri();

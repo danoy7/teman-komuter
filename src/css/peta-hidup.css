@@ -343,9 +343,3 @@
     padding-top: 8px;
   }
 }
-/* Lebar 320 px: nama wilayahnya dua baris */
-@media (max-width: 350px) {
-  main:has(#vp:not([hidden])) {
-    --jbh: 42px;
-  }
-}
