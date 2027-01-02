@@ -261,6 +261,7 @@ export function build({ out = join(root, 'dist') } = {}) {
     'data/version.json',
     'data/pemberitahuan.json',
     'favicon.svg',
+    'logo.svg',
   ];
   const sw = read('sw.js')
     .replace('{{BERKAS}}', simpan.join(' '))

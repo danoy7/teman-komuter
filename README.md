@@ -1,6 +1,6 @@
 # Teman Komuter
 
-_Teman perjalanan Anda._ Sebelumnya bernama "Jadwal Commuter Line" (sampai versi 2.1.1); dengan nama baru, nomor versinya dimulai lagi dari 1.0.
+_Jadwal KRL dalam sekali lihat._ Sebelumnya bernama "Jadwal Commuter Line" (sampai versi 2.1.1); dengan nama baru, nomor versinya dimulai lagi dari 1.0.
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 
@@ -79,7 +79,7 @@ src/
 tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), merek.mjs (ikon dan gambar pratinjau)
 docs/                   panduan-merek.md
 promosi/                video dan gambar promosi beserta skripnya (hanya di komputer, tidak masuk Git)
-public/                 manifest, ikon, og.jpg (pratinjau tautan), 404.html, robots.txt
+public/                 manifest, ikon, logo.svg (nama di kepala aplikasi), og.jpg (pratinjau tautan), 404.html, robots.txt
 scripts/                build.js, headers.js, serve.js
 tests/                  uji unit (node:test); e2e/ uji browser (Playwright), sembilan berkas dengan alat bersama alat.mjs
 ```

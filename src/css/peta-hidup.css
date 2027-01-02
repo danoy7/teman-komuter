@@ -1,6 +1,11 @@
 /* ===== Peta: KA Anda, kartu KA ringkas, dan kartu stasiun (ui/peta-hidup.js) ===== */
-.kt.mic {
+.mic {
   padding: 10px;
+  border: 1px solid var(--bd);
+  border-radius: var(--r-m);
+  background: var(--card);
+  box-shadow: var(--lift);
+  font-size: var(--f-md);
 }
 .mis {
   display: block;

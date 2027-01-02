@@ -354,4 +354,50 @@ await check('bantuan: bagian kartu dapat diketuk, juga saat hasil tampil', async
   await p.context().close();
 });
 
+await check('logo nama: dibaca sebagai judul, termuat, dan tidak menyentuh kereta', async () => {
+  for (const [width, height] of [
+    [320, 640],
+    [360, 740],
+    [740, 360],
+    [1280, 720],
+  ]) {
+    // Tanpa gerak: kereta langsung diam di tempatnya, tidak diukur saat meluncur masuk
+    const p = await lama(
+      '14:00:00',
+      '2027-01-06',
+      {},
+      { viewport: { width, height }, reducedMotion: 'reduce' },
+    );
+    assert.equal(await p.getByRole('heading', { level: 1, name: 'Teman Komuter' }).count(), 1);
+    const [logo, tag, muka, asli] = await p.evaluate(() => {
+      const kanan = (s) => document.querySelector(s).getBoundingClientRect().right;
+      const r = document.createRange();
+      r.selectNodeContents(document.querySelector('.hi small'));
+      return [
+        kanan('.hi img'),
+        r.getBoundingClientRect().right,
+        document.querySelector('.ha .ha-o').getBoundingClientRect().left,
+        document.querySelector('.hi img').naturalWidth,
+      ];
+    });
+    assert.ok(asli > 0, 'logo termuat');
+    assert.ok(Math.max(logo, tag) < muka, `${width}: ${logo}, ${tag}, kereta mulai ${muka}`);
+    await p.context().close();
+  }
+});
+
+await check('logo nama: terlihat pada mode kontras tinggi, terang dan gelap', async () => {
+  for (const [colorScheme, filter] of [
+    ['light', 'invert(1)'],
+    ['dark', 'none'],
+  ]) {
+    const p = await lama('14:00:00', '2027-01-06', {}, { forcedColors: 'active', colorScheme });
+    await p.waitForFunction(
+      (f) => window.getComputedStyle(document.querySelector('.hi img')).filter == f,
+      filter,
+    );
+    await p.context().close();
+  }
+});
+
 await akhiri();
