@@ -6,8 +6,19 @@ $('form').insertAdjacentHTML('beforeend', '<div id="aw" hidden></div>');
 // KA Bandara (air), semuanya ditampilkan.
 const unggul = (a, b, all, air, j) =>
   air || detour(a, b).size || !all.some((z) => z.x >= j.dep && z.y < j.arr + 10);
-function upcoming(a, b, n, max = 3) {
+// KA langsung hari itu. KA yang memutar jauh (Lin Dhoho dan Penataran, mis. Sepanjang–Tanggulangin lewat Malang dan
+// Kertosono) ditandai bila berangkat sesudahnya dengan pindah KA tiba sedikitnya 1 jam lebih awal.
+function langsungOf(a, b) {
   const all = markSlower(directOf(a, b, TK, TCK));
+  for (const z of all)
+    if (z.y - z.x > 180) {
+      const j = earliest(netOf(a, b), a, b, z.x + 1, pindahFor(a, b));
+      if (j?.arr < z.y - 59) z.dom = j;
+    }
+  return all;
+}
+function upcoming(a, b, n, max = 3) {
+  const all = langsungOf(a, b);
   const air = all.some((z) => !useful(a, b)(z.t));
   // Pilihan terakhir (lateOf) hanya ada larut malam; pada jam lain tidak perlu dihitung.
   const late = n < 21 * 60 ? [] : lateOf(a, b, all);
@@ -24,7 +35,7 @@ function upcoming(a, b, n, max = 3) {
     else if (!all.some((z) => z.x == j.dep))
       R.push({ ...j.legs[0], x: j.dep, y: j.arr, alt: j.alt });
   R.sort((p, q) => p.x - q.x || p.y - q.y);
-  const z = R[R.length - 1];
+  const z = R.at(-1);
   if (z && z.x >= endOf(a, b, all).x && !late.some((j) => j.dep > z.x))
     z.badge = ['lo', 'KA Terakhir'];
   return R.slice(0, max);
@@ -76,7 +87,7 @@ function awUi() {
   const [z0, ...lain] = R;
   let h = z0
     ? `<button type="button" class="r uta">${times(z0.x, z0.y)}${info(z0)}</button>` +
-      (SIAP ? SIAP.kabar(a, b, R[R.length - 1].x, DAY, DAYAUTO) : '') +
+      (SIAP ? SIAP.kabar(a, b, R.at(-1).x, DAY, DAYAUTO) : '') +
       (lain.length
         ? `<div class="rks">${lain.map((z) => `<button type="button" class="r">${ringkasRow(z.x, z.y)}${info(z)}</button>`).join('')}</div>`
         : '')

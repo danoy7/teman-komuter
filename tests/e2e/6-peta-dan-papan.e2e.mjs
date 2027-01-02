@@ -254,6 +254,7 @@ await check(
     await c.setOffline(true);
     await muatUlang(p);
     await p.waitForSelector('.lur');
+    assert.ok(await p.$eval('.hi img', (e) => e.decode().then(() => e.naturalWidth)), 'logo');
     await jam(p);
     await p.fill('#t1', '07:00');
     await p.click('#go');

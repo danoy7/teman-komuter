@@ -74,7 +74,7 @@ export const lewat = (t, i, j) =>
 // Kedua jalur ada di daftar kode jalur ini, jadi perlu dibedakan.
 export const duaJalur = (codes) => codes.includes('MRI') && codes.includes('PSE');
 
-export const last = (t) => t.st[t.st.length - 1];
+export const last = (t) => t.st.at(-1);
 export const dst = (t) => N[last(t)[0]];
 
 // Lintas yang benar-benar berhenti di tiap stasiun (stasiun yang hanya dilintasi tidak dihitung).

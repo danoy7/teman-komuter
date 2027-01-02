@@ -101,8 +101,6 @@ const DMAX = Object.keys(HOLIDAYS).sort().pop().slice(0, 4) + '-12-31'; // libur
 let DLAIN = false; // kolom tanggal sedang dibuka
 // Pemilih tanggal di iPhone tetap menawarkan tanggal di luar batas. Alasan tanggalnya tidak dipakai
 // disebut tepat di bawah kolomnya.
-$('dtl').insertAdjacentHTML('afterend', '<span class="dayn" id="dte" role="status"></span>');
-$('dt').setAttribute('aria-describedby', 'dte');
 function dateErr(t) {
   if ($('dte').textContent != t) $('dte').textContent = t;
   $('dte').classList.toggle('warn', !!t);
@@ -136,7 +134,7 @@ const dayUi = () => {
   dn.innerHTML =
     DAY == auto
       ? esc(`Dipilih secara otomatis: ${hari} ${why || 'hari kerja'}.`) +
-        (VDATE ? ' Pukul 00.00–02.59 berarti sesudah tengah malam pada tanggal itu.' : '')
+        (VDATE ? ' Pukul 00.00–01.59 berarti sesudah tengah malam pada tanggal itu.' : '')
       : `<b>Bukan jadwal ${esc(hari)}.</b> Anda melihat jadwal ${nm(DAY)}, sedangkan ${esc(hari)} ${esc(
           why || 'hari kerja',
         )} memakai jadwal ${nm(auto)}. <button type="button" id="dayr">Kembali ke Jadwal Otomatis</button>`;
@@ -307,9 +305,6 @@ if (WIDE.matches) {
   $('vp').hidden = false;
   mapUpd();
 }
-
-// Safari di iPhone baru menampilkan gaya :active bila ada pendengar sentuhan.
-document.addEventListener('touchstart', () => {}, { passive: true });
 
 // Aksesibilitas: status tombol (kelas .on) disalin ke atribut ARIA.
 {

@@ -106,7 +106,7 @@ function go() {
   favUi();
   const net = netOf(a, b);
   const far = pindahFor(a, b);
-  const all = markSlower(directOf(a, b, TK, TCK));
+  const all = langsungOf(a, b);
   // Satu-satunya KA langsung adalah KA Bandara yang tiketnya berbeda: rute KRL tetap ikut ditampilkan.
   const air = all.some((z) => !useful(a, b)(z.t));
   // Pilihan terakhir larut malam; dicari di siang hari, KA ini tidak disebut.
@@ -128,7 +128,9 @@ function go() {
     ...journeys(net, a, b, m, n, opt),
     ...[...DN, ...LT].filter((j) => j.legs.length > 1 && j.dep >= m && j.dep <= n),
   ];
-  const direct1 = all.filter((z) => (AR ? z.y <= T3 && z.y >= T3 - SPAN : z.x >= lo && z.x <= hi));
+  const direct1 = all.filter((z) =>
+    AR ? z.y <= T3 && z.y >= T3 - SPAN && !z.dom : z.x >= lo && z.x <= hi,
+  );
   const semua = AR
     ? jr(T3 - 600, T3, far).filter((x) => x.arr <= T3)
     : jr(lo, hi, { keepDominated: true, ...far });
@@ -137,19 +139,14 @@ function go() {
   $('g').hidden = !(direct1.length && pindah.length);
   if ($('g').hidden) setGv('');
   let R = GV == '2' ? [] : direct1;
-  if (AR) R.sort((p, q) => q.y - p.y);
   // Rute pindah KA yang tiba lebih awal daripada menunggu KA langsung berikutnya (mis. dari Cikarang, pindah di Bekasi).
   if (GV == '' && R.length) {
-    const X = jr(AR ? T3 - 240 : lo, AR ? T3 : hi, far)
-      .filter(
-        (j) =>
-          j.legs.length > 1 &&
-          (!AR || (j.arr <= T3 && j.arr >= T3 - SPAN)) &&
-          (j.after || unggul(a, b, all, air, j)),
-      )
+    const X = pindah
+      .filter((j) => (AR ? j.arr >= T3 - SPAN : !j.dom) && (j.after || unggul(a, b, all, air, j)))
       .map((j) => ({ x: j.dep, y: j.arr, jn: j }));
-    R = [...R, ...X].sort((p, q) => (AR ? q.y - p.y : p.x - q.x || p.y - q.y));
+    R = [...R, ...X];
   }
+  R.sort((p, q) => (AR ? q.y - p.y : p.x - q.x || p.y - q.y));
   let J = [];
   const dekat = (l) => `${l.length} jadwal, dari yang waktu tibanya paling dekat`;
   // Sudah telanjur naik: KA yang sedang berjalan di rute ini (ui/perjalanan.js)
@@ -178,7 +175,7 @@ function go() {
     );
     if (air) R.forEach((r) => (r.air = !r.jn));
     const f = all[0],
-      l = all[all.length - 1];
+      l = all.at(-1);
     R.forEach((r) => {
       if (r.badge || (air && !GV)) return;
       // Rute dengan pindah KA bisa berangkat jauh lebih pagi daripada KA langsung pertama.
@@ -219,6 +216,7 @@ function go() {
     const isEnd = (z) => z.dep == endOf(a, b, all)?.x;
     let last = '';
     const cards = J.map((x) => {
+      if (isEnd(x) && !LT[0]) x.badge ||= ['lo', 'KA Terakhir'];
       if (x.legs.length == 1) return directCard({ ...x, ...x.legs[0], x: x.dep, y: x.arr });
       const sar = x.late ? lateBtn(x.late, x.arr, isEnd(x.late)) : '';
       const h = (sar == last ? '' : sar) + journeyCard(x);
@@ -292,7 +290,7 @@ function nextInfo(a, b, late, hi) {
       k: 'Berangkat',
       ket: `Berangkat pukul ${fm(nx.dep)}, tiba pukul ${fm(nx.arr)}.`,
     };
-  const last = deps[deps.length - 1].dep;
+  const last = deps.at(-1).dep;
   const gone = isToday() && last < opMin(nowMin());
   const ed = nextFirst(a, b);
   return {
@@ -431,6 +429,8 @@ $('o').addEventListener('change', (e) => {
   if (!e.target.matches('.lga')) return;
   LEGA = +e.target.value;
   LS.set('lega', LEGA > 4);
+  LAST.clear();
+  ENDS.clear();
   go();
   $('o').querySelector('.lga')?.focus({ preventScroll: true });
 });

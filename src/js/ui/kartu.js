@@ -50,7 +50,7 @@ function trainAt(t) {
   const n = opMin(nowMin());
   const s = t.st;
   const timed = s.map((z, k) => [k, z[1]]).filter((x) => x[1] != null);
-  if (n < timed[0][1] || n >= timed[timed.length - 1][1]) return null;
+  if (n < timed[0][1] || n >= timed.at(-1)[1]) return null;
   for (let q = 0; q < timed.length - 1; q++) {
     const [k0, m0] = timed[q];
     const [k1, m1] = timed[q + 1];

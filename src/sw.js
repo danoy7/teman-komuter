@@ -40,7 +40,7 @@ async function lengkap(kunci, req) {
   await (await caches.open(NAMA)).put(kunci, r.clone());
   return r;
 }
-// Halaman, version.json, dan pemberitahuan: jaringan didahulukan.
+// Halaman, version.json, pemberitahuan, dan logo: jaringan didahulukan.
 async function terbaru(e, kunci) {
   const jaringan = lengkap(kunci, e.request);
   e.waitUntil(jaringan.catch(() => {}));
@@ -60,6 +60,6 @@ self.addEventListener('fetch', (e) => {
   if (method != 'GET' || !url.startsWith(akar)) return;
   const jalur = url.slice(akar.length).split(/[?#]/)[0];
   if (/^(assets\/|data\/jadwal\.)/.test(jalur)) e.respondWith(berhash(url, e.request));
-  else if (/^data\//.test(jalur)) e.respondWith(terbaru(e, akar + jalur));
+  else if (/^data\/|^logo\.svg$/.test(jalur)) e.respondWith(terbaru(e, akar + jalur));
   else if (mode == 'navigate' && /^(index\.html)?$/.test(jalur)) e.respondWith(terbaru(e, akar));
 });

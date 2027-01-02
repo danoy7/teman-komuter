@@ -15,10 +15,6 @@ const LS = {
     } catch (e) {}
   },
 };
-// Fitur "Simpan rute" sudah dihapus: bersihkan sisa data lamanya dari perangkat.
-try {
-  localStorage.removeItem('jkrl_fav');
-} catch (e) {}
 
 // Layar lebar: menu di kiri dan peta selalu tampil di kanan (css/wide.css). Yang bergulir adalah
 // <main>, bukan halaman.
@@ -123,7 +119,7 @@ function legsFor(a, b) {
     );
   return FARS.get(k) ? { legs: 5 } : {};
 }
-// Waktu pindah KA yang dipilih pengguna (menit), tersimpan di perangkat ini. KA terakhir tetap dihitung dengan batas biasa.
+// Waktu pindah KA yang dipilih pengguna (menit), tersimpan di perangkat ini. Berlaku juga untuk KA terakhir.
 let LEGA = LS.get('lega', 0) ? 10 : 4;
 const pindahFor = (a, b) => ({ ...legsFor(a, b), mt: LEGA });
 // KA sesudah semua pilihan lain habis, untuk rute yang menghindari salah satu cabang.
@@ -131,7 +127,8 @@ const LAST = new Map();
 function lateOf(a, b, Z) {
   if (!detour(a, b).size) return [];
   const k = a + b;
-  if (!LAST.has(k)) LAST.set(k, lastResort(netOf(a, b), netOf(a, b, new Set()), a, b, Z));
+  if (!LAST.has(k))
+    LAST.set(k, lastResort(netOf(a, b), netOf(a, b, new Set()), a, b, Z, pindahFor(a, b)));
   return LAST.get(k);
 }
 // Nama jalur yang biasanya dihindari, untuk keterangan "Memutar lewat ..."
@@ -155,8 +152,8 @@ const ENDS = new Map();
 function endOf(a, b, direct1) {
   const k = a + b;
   if (!ENDS.has(k)) {
-    const z = direct1[direct1.length - 1];
-    const j = lastJourney(netOf(a, b), a, b, legsFor(a, b));
+    const z = direct1.at(-1);
+    const j = lastJourney(netOf(a, b), a, b, pindahFor(a, b));
     const last = j && (!z || j.dep > z.x) ? { x: j.dep, y: j.arr, n: j.legs.length } : null;
     ENDS.set(k, last || (z ? { x: z.x, y: z.y, n: 1 } : null));
   }
@@ -272,7 +269,7 @@ const noKa = (no) =>
   no[0] == 'Y'
     ? `${no[1] > 2 ? 'YIA Xpress' : 'Bandara YIA'} ${no.slice(2, 4)}.${no.slice(4)}`
     : esc(no);
-const trainDst = (t) => (t.legs ? N[t.legs[1].st[t.legs[1].st.length - 1][0]] : dst(t));
+const trainDst = (t) => (t.legs ? N[t.legs[1].st.at(-1)[0]] : dst(t));
 // Penanda jalur Lin Cikarang; kosong bila tidak ada yang perlu dibedakan.
 const viaTag = (c) => (c ? ` <span class="via ${c}">via ${N[c]}</span>` : '');
 const JLR = new Map();

@@ -181,4 +181,72 @@ await check(
   },
 );
 
+const hasil = async (jam, a, b, isi = {}) => {
+  const p = await buka(jam, '2027-01-04', { last: { a, b }, baru: 'x', ...isi });
+  await p.click('#go');
+  await p.waitForSelector('#o .r');
+  return p;
+};
+
+await check('KA terakhir dengan pindah KA diberi lencana, yang bukan terakhir tidak', async () => {
+  const p = await hasil('22:30:00', 'AK', 'DAR');
+  const kartu = await p
+    .locator('#o > details.r')
+    .evaluateAll((l) =>
+      l.map((e) => [
+        e.querySelector('.kjt').textContent.match(/\d\d\.\d\d/)[0],
+        e.querySelector('.kb')?.textContent || '',
+      ]),
+    );
+  assert.deepEqual(kartu.at(-1), ['23.03', 'KA Terakhir']);
+  assert.ok(kartu.slice(0, -1).every((k) => k[1] == ''));
+  await p.context().close();
+});
+
+await check('KA terakhir mengikuti waktu pindah yang dipilih', async () => {
+  const p = await hasil('17:00:00', 'AC', 'KEN', { lega: true });
+  const terakhir = async () =>
+    (await p.textContent('#o'))
+      .match(/pukul (\d\d\.\d\d) \(KA terakhir\)|KA terakhir berangkat pukul (\d\d\.\d\d)/)
+      .slice(1)
+      .find(Boolean);
+  assert.equal(await terakhir(), '18.09');
+  await p.selectOption('.lga', '4');
+  assert.equal(await terakhir(), '18.39');
+  await p.selectOption('.lga', '10');
+  assert.equal(await terakhir(), '18.09');
+  await p.context().close();
+});
+
+await check('KA langsung yang memutar berjam-jam tidak disarankan', async () => {
+  // KA 439 berangkat pukul 12.00 dan baru tiba pukul 22.03; yang berangkat pukul 13.09 tiba pukul 14.09
+  const p = await buka('12:00:00', '2027-01-04', { last: { a: 'SPJ', b: 'TGA' }, baru: 'x' });
+  await p.waitForSelector('#aw [data-at]');
+  assert.match(await p.textContent('#aw'), /13\.09/);
+  assert.doesNotMatch(await p.textContent('#aw'), /22\.03/);
+  await p.click('#go');
+  await p.waitForSelector('#o .r');
+  assert.match(
+    await p.textContent('#o .r.hid'),
+    /Berangkat pukul 13\.09, tiba lebih cepat, yaitu pukul 14\.09/,
+  );
+  await p.context().close();
+});
+
+await check(
+  'tanggal lain: batas sesudah tengah malam sama dengan hitungannya (pukul 02.00)',
+  async () => {
+    const p = await hasil('12:00:00', 'SB', 'SGU');
+    await p.evaluate(() => {
+      for (const d of document.querySelectorAll('#form, #form details')) d.open = true;
+      document.querySelector('#form').hidden = false;
+      const e = document.querySelector('#dt');
+      e.value = '2027-01-08';
+      e.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    assert.match(await p.textContent('#dayn'), /Pukul 00\.00–01\.59 berarti sesudah tengah malam/);
+    await p.context().close();
+  },
+);
+
 await akhiri();
