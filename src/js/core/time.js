@@ -21,8 +21,9 @@ export const nowF = (now = new Date()) => Math.floor(dayMs(now) / 1e3) / 60;
 export const dm = (m) =>
   m > 59 ? ((m / 60) | 0) + ' jam' + (m % 60 ? ' ' + (m % 60) + ' menit' : '') : m + ' menit';
 
-// Batas hari operasi: sebelum pukul 03.00, KA yang masih berjalan adalah milik hari sebelumnya.
-export const DAY_CUT = 180;
+// Batas hari operasi: sebelum pukul 02.00, KA yang masih berjalan adalah milik hari sebelumnya. KA pertama
+// berangkat pukul 02.18 (Lin Supas dari Surabaya Kota).
+export const DAY_CUT = 120;
 
 // Hari libur nasional (SKB 3 Menteri). Cuti bersama TIDAK termasuk: Gapeka hanya menyebut
 // "Sabtu, Minggu, dan Libur Nasional". Sumber: SKB 2025 (libur 2026) dan SKB 15 Sep 2026 (libur 2027).
@@ -48,7 +49,7 @@ export const HOLIDAYS = {
   '2027-12-26': 'Isra Mikraj',
 };
 
-// Tanggal hari operasi (YYYY-MM-DD, WIB): sebelum 03.00 masih ikut hari sebelumnya.
+// Tanggal hari operasi (YYYY-MM-DD, WIB): sebelum 02.00 masih ikut hari sebelumnya.
 export const opDate = (now = new Date()) =>
   new Date(now.getTime() + (WIB - DAY_CUT) * 6e4).toISOString().slice(0, 10);
 
@@ -74,5 +75,5 @@ export const dayType = (now = new Date()) => typeOf(opDate(now));
 // Jam sibuk hari kerja: 06.00-09.00 dan 16.00-19.00 (sama dengan PERIODS di core/headway.js)
 export const sibuk = (n) => (n >= 360 && n < 540) || (n >= 960 && n < 1140);
 
-// Menit sekarang dalam hari operasi (00.00-02.59 menjadi 1440-1619).
+// Menit sekarang dalam hari operasi (00.00-01.59 menjadi 1440-1559).
 export const opMin = (n) => (n < DAY_CUT ? n + 1440 : n);

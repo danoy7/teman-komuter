@@ -4,21 +4,22 @@ _Teman perjalanan Anda._ Sebelumnya bernama "Jadwal Commuter Line" (sampai versi
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 
-Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Bandara, Merak, Walahar, Garut, dan Bandung Raya. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota); berbeda dari pendahulunya, aplikasi ini tetap bisa dibuka tanpa sinyal.
+Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Bandara, Merak, Walahar, Garut, dan Bandung Raya; di wilayah Yogyakarta: Lin Yogyakarta, Prameks, dan Bandara YIA; di Jawa Timur: Dhoho, Penataran, Arjonegoro, Blorasura, Supas, dan Jenggala. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota); berbeda dari pendahulunya, aplikasi ini tetap bisa dibuka tanpa sinyal.
 
 Fitur:
 
 - **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari Lin Bandara, Merak, Walahar, Garut, dan Bandung Raya serta untuk pasangan yang tidak terjangkau dengan 2 kali pindah, mis. Lin Tangerang ke JIS; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan rute awal Bekasi–Manggarai (atau pencarian terakhir). Rute tidak ditulis di alamat; tautan lama (`#r=BKS-THB`) tetap bisa dibuka, lalu alamatnya dibersihkan. KA Bandara (tiketnya berbeda) hanya ditawarkan untuk rute bandara atau bila menjadi satu-satunya KA langsung, mis. Sudirman Baru–Bogor. Saringan "Semua Rute / Langsung / Pindah KA" hanya muncul bila rute itu punya keduanya.
+- **Pilihan wilayah** (Jabodetabek, Yogyakarta, Jawa Timur) di Peta, Daftar Lin, dan pemilih stasiun, tersimpan di perangkat (`jkrl_wil`, `wilayah` di `util.js`). Wilayah tiap lin diambil dari `area` di `jadwal.json` (kosong berarti Jabodetabek). Mengetik nama di pemilih stasiun mencari di semua wilayah. Rute antarwilayah dijelaskan tidak tersambung.
 - **KA berikutnya di layar awal**: sebelum mencari, tiga KA berikutnya untuk rute yang tertera sudah tampil; ketuk satu KA untuk melihat semua jadwal dengan kartu KA itu langsung terbuka.
 - **Stasiun terdekat**: di pemilih stasiun, jarak lurus dari lokasi pengguna (`core/jarak.js`, koordinat dari `geo.json`).
 - **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); tiap rute menampilkan KA berikutnya (atau KA pertama besok bila sudah habis); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
 - **Tidak memutar lewat cabang lain Lin Cikarang**: untuk rute di dalam Manggarai–Kampung Bandan, atau antara Cikarang–Jatinegara (dan Matraman) dan Manggarai–Tanah Abang, dua arah, KA lewat Pasar Senen tidak ditawarkan (`detour` di `core/route.js`). Sebaliknya, antara Rajawali–Pondok Jati dan Jatinegara–Cikarang, dua arah, KA lewat Manggarai tidak ditawarkan. Pada keduanya, KA yang memutar tetap tampil larut malam, sesudah semua pilihan lain habis (`lastResort`). Rute pindah KA yang lebih cepat ikut tampil di Semua Rute.
-- **Dini hari**: pukul 00.00–02.59 masih hari operasi semalam, tetapi pencarian untuk pukul 03.00 ke atas memakai tanggal hari itu (`dawnDate` di `cari.js`). Bila KA sudah habis, layar awal menampilkan KA pertama.
+- **Dini hari**: pukul 00.00–01.59 masih hari operasi semalam, tetapi pencarian untuk pukul 02.00 ke atas memakai tanggal hari itu (`dawnDate` di `cari.js`). Bila KA sudah habis, layar awal menampilkan KA pertama.
 - Pada jam yang sama, **Jadwal Seharian** dan **Daftar Lin** menampilkan hari yang akan dimulai (`dawnDay` di `util.js`), bukan hari operasi semalam.
 - **KA terakhir** untuk rute yang dicari disebut di bawah hasil (`lastRow` di `kartu.js`, dihitung oleh `lastJourney` di `route.js`). Bila KA langsung sudah habis tetapi masih bisa dengan pindah KA, keduanya dibedakan.
 - **Sinyal lemah**: sesudah 8 detik jadwal belum juga termuat, muncul pesan dan tombol "Coba Lagi" (`bootSlow` di `boot.js`); pemuatannya tetap berjalan.
 - **Nama lin**: tombol "Nama Lin" di Peta dan pemilih stasiun menampilkan nama di samping ikon.
-- **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `hasil.js`).
+- **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 02.00 (`dayCheck` di `nav.js`, `refreshStale` di `hasil.js`).
 - **Pencarian stasiun** menerima singkatan ("jkt kota") dan salah ketik ringan ("mangarai"). Daftar singkatan ada di `src/js/core/cocok.js`.
 - **Kabar menurut waktu** (`src/js/ui/kabar.js`, bagian dari `assets/jalan.*`): KA terakhir dua arah sejak pukul 12.00, lalu sejak pukul 20.00 KA terakhir rute ini dan "Besok pagi" satu ketukan. Arah dan waktunya dari Catatan Perjalanan atau kebiasaan mencari; bila belum ada, kebalikan arah malam ini mulai pukul 06.00. Berkas yang sama mengisi 7 Hari ke Depan di Pemberitahuan, KA yang biasa dinaiki di Catatan, KA pertama di Peta larut malam, dan cara membaca kartu di Bantuan.
 - **Nama tempat**: pemilih stasiun juga menerima nama tempat (Kota Tua, GBK, Blok M) dan menawarkan stasiun untuk menuju ke sana, termasuk penjelasan bahwa KRL tidak berhenti di Gambir. Daftarnya di `src/js/core/tempat.js` (bagian dari `assets/jalan.*`): disusun sendiri dari jarak di peta dan sumber umum, **bukan data resmi**, jadi periksa lagi setiap kali ada stasiun baru.
@@ -76,7 +77,7 @@ src/
     stasiun, peta, rangkaian, trainpos, notice, nav, picker, util
     jalan                      pemuat berkas kedua: perjalanan, hidup, lintas, seharian, noticecard
   css/                  base (token), components, board, map, skin, pemberitahuan, kartu-pemberitahuan, daftar-lin, seharian, cards, wide, mendatar, huruf-besar
-tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), lin-bandung.py dan pdf-teks.swift (Lin Garut dan Bandung Raya), geo.py (jalur rel dari OSM), merek.mjs (ikon dan gambar pratinjau)
+tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), lin-bandung.py dan pdf-teks.swift (Lin Garut dan Bandung Raya), lin-daerah.py (Yogyakarta dan Jawa Timur), geo.py (jalur rel dari OSM), merek.mjs (ikon dan gambar pratinjau)
 docs/                   panduan-merek.md
 promosi/                video dan gambar promosi beserta skripnya (hanya di komputer, tidak masuk Git)
 public/                 manifest, ikon, logo.svg (nama di kepala aplikasi), og.jpg (pratinjau tautan), 404.html, robots.txt
@@ -123,10 +124,13 @@ python3 -I tools/convert.py /tmp/raw.json src/data/jadwal.json /tmp/lama.json
 python3 -I tools/lin-tambahan.py Basoetta.pdf Merak.pdf Wilayah_2.pdf src/data/jadwal.json   # Lin Bandara, Merak, dan Walahar
 swift tools/pdf-teks.swift Wilayah_2_Bandung.pdf /tmp/w                                      # hanya di macOS
 python3 -I tools/lin-bandung.py /tmp/w1.txt /tmp/w2.txt src/data/jadwal.json                # Lin Garut dan Bandung Raya
+python3 -I tools/lin-daerah.py yk1.txt yia1.txt w81.txt w82.txt w83.txt w84.txt w85.txt src/data/jadwal.json   # Yogyakarta dan Jawa Timur; berkas .txt dari pdf-teks.swift
 npm test && npm run build
 ```
 
 Lin Bandara (`A`), Lin Merak (`L`), dan Lin Walahar (`W`, PDF "Wilayah 2") punya PDF dan tata letak sendiri. `convert.py` tidak membawanya, jadi `lin-tambahan.py` selalu dijalankan sesudahnya. Stasiun KRL yang dilintasi KA Bandara dicatat `Ls` agar jalurnya di peta mengikuti rel; aplikasi tidak menyebutnya sebagai stasiun yang dilewati (`serves` di `trips.js`). Di `lines`, `extra` berarti lin di luar jaringan KRL (dari ujungnya perjalanan boleh lebih dari 3 KA), dan `only` berarti lin itu hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu.
+
+Lin wilayah Yogyakarta (`Y` Yogyakarta, `X` Prameks, `I` Bandara YIA) dan Jawa Timur (`H` Dhoho, `N` Penataran, `V` Arjonegoro, `O` Blorasura, `U` Supas, `J` Jenggala) berasal dari empat PDF Gapeka 2026 dan dibaca `lin-daerah.py`. `area` di `lines` menentukan wilayahnya. PDF Bandara YIA tidak memuat nomor KA: pengenalnya `Y`, arah (1 dan 2 biasa, 3 dan 4 YIA Xpress), lalu waktu berangkat, dan ditampilkan sebagai nama dan waktu (`noKa` di `util.js`). Waktu tiba di Kertosono pada KA yang berganti nomor, dan di Surabaya Pasar Turi pada KA yang berbalik arah, tidak ada di PDF; yang dicatat waktu berangkatnya. Jarak antarstasiunnya dihitung dari panjang rel di OpenStreetMap, bukan dari KAI.
 
 Lin Garut (`G`) dan Lin Bandung Raya (`D`) berasal dari PDF "Jadwal Commuter Line Wilayah 2" dan dibaca `lin-bandung.py`. PDF itu memakai huruf C dan B, sama dengan Lin Cikarang dan Bogor, jadi ikonnya di sini `LG` dan `LB`. PDF menulis "Haupugur"; aplikasi memakai nama yang benar, Haurpugur. Jalur relnya ditambahkan dengan `geo.py … --tambah`.
 
@@ -182,7 +186,7 @@ Contoh satu butir di dalam `items`:
 - `id`: huruf kecil, angka, dan tanda hubung; harus unik. Pakai `id` baru agar tampil lagi sebagai "Baru".
 - `level`: `info`, `penting`, atau `gangguan`. `title` paling panjang 90 huruf, `body` 600 huruf (`\n` = baris baru).
 - `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok, `A` Bandara, `L` Merak, `W` Walahar, `G` Garut, `D` Bandung Raya; `[]` bila umum.
-- `from` dan `until`: `YYYY-MM-DD`, boleh `""`. Tanggal mengikuti hari operasi, yang berganti pukul 03.00.
+- `from` dan `until`: `YYYY-MM-DD`, boleh `""`. Tanggal mengikuti hari operasi, yang berganti pukul 02.00.
   `until` boleh memakai jam WIB, mis. `2026-12-30T04:00`: pengumuman hilang tepat pada jam itu.
 - `updated`: tanggal berkas terakhir diubah.
 

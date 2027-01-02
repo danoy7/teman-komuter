@@ -34,12 +34,16 @@ function tiba(av, a, b, t0, max) {
   return pre.get(b) ?? Infinity;
 }
 
+const JABO = ALFA.filter((c) => !LINES[STL[c][0]].area); // wilayah lain tidak tersambung
+const wilayah = (c) => ALFA.filter((x) => LINES[STL[x][0]].area == LINES[STL[c][0]].area);
+
 test('waktu tiba tercepat sama dengan penghitung pembanding di 600 pasangan stasiun', () => {
   let q = 20261230;
   const acak = (n) => (q = (q * 48271) % 2147483647) % n;
   for (let i = 0; i < 600; i++) {
     const a = ALFA[acak(ALFA.length)];
-    const b = ALFA[acak(ALFA.length)];
+    const B = wilayah(a);
+    const b = B[acak(B.length)];
     if (a == b) continue;
     const t0 = 240 + acak(1260);
     const av = detour(a, b);
@@ -49,7 +53,7 @@ test('waktu tiba tercepat sama dengan penghitung pembanding di 600 pasangan stas
 });
 
 test('setiap stasiun bisa mencapai JIS, paling banyak dengan 5 KA', () => {
-  for (const a of ALFA) {
+  for (const a of JABO) {
     if (a == 'JIS' || a == 'BST') continue; // BST: KA Bandara tidak ikut di jaringan ini
     if (STL[a].every((k) => 'GD'.includes(k))) continue; // tiba di Purwakarta pukul 17.26, terlalu sore untuk JIS
     assert.ok(earliest(netOf(detour(a, 'JIS')), a, 'JIS', 300, { legs: 5 }), a);

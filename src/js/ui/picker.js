@@ -7,7 +7,13 @@ RECENT = RECENT.filter(isSt).slice(0, 6);
 
 // Saringan lin: satu baris ikon, sama seperti di Peta. Di bawahnya tombol stasiun terdekat, dan tombol
 // untuk kembali ke semua lin selama ada yang disaring.
-$('pkf').innerHTML = lineBtns('f');
+const PKW = $('pkf').previousElementSibling; // pilihan wilayah
+isiLin($('pkf'), lineBtns('f'));
+WILCB.push(() => {
+  isiLin($('pkf'), lineBtns('f'));
+  setPkf('');
+  if (PK) pkRender();
+});
 $('pkf').insertAdjacentHTML(
   'afterend',
   `<div id="pka"><button id="pkn" type="button"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Stasiun Terdekat</button>${nameBtn('pkd')}<button id="pku" type="button" hidden>Semua Lin</button></div><div class="n" id="pkm" role="status" hidden></div>`,
@@ -30,7 +36,8 @@ $('pkn').onclick = async () => {
     const { stations } = await geoData();
     if (PK != p) return; // pemilih sudah ditutup
     NEAR = nearest([at.coords.latitude, at.coords.longitude], stations);
-    const d = NEAR.find((x) => STL[x[0]])[1];
+    const [c, d] = NEAR.find((x) => STL[x[0]]);
+    wilayah(wilSt(c));
     nearMsg(
       d > FAR_KM
         ? `Lokasi Anda jauh dari jalur Commuter Line. Stasiun yang paling dekat pun berjarak ${kmTxt(d)}.`
@@ -67,14 +74,15 @@ $('pku').onclick = () => {
 };
 
 function pkRow(c, d) {
-  return `<li role="option" tabindex="-1" data-c="${c}"${PK && PK.cur == c ? ' aria-selected="true"' : ''}><span class="nm"><b>${esc(N[c])}</b><small>${esc(scode(c))}${d >= 0 ? ' · ' + kmTxt(d) : ''}</small></span><span class="ics">${dots(c)}${modes(c)}</span></li>`;
+  return `<li role="option" tabindex="-1" data-c="${c}"${PK && PK.cur == c ? ' aria-selected="true"' : ''}><span class="nm"><b>${esc(N[c])}</b><small>${esc(scode(c))}${wilSt(c) == WIL ? '' : ' · ' + wilSt(c)}${d >= 0 ? ' · ' + kmTxt(d) : ''}</small></span><span class="ics">${dots(c)}${modes(c)}</span></li>`;
 }
 
 function pkRender() {
   const raw = $('pkq').value;
   const q = norm(raw);
-  $('pkf').hidden = $('pka').hidden = !!q && !PKF; // sisakan tempat untuk hasil saat papan ketik terbuka
-  const ok = (c) => (!PKF || stl(c).includes(PKF)) && !(PK && PK.ex == c);
+  PKW.hidden = $('pkf').hidden = $('pka').hidden = !!q && !PKF; // sisakan tempat untuk hasil saat papan ketik terbuka
+  // Mengetik nama mencari di semua wilayah
+  const ok = (c) => (q || wilSt(c) == WIL) && (!PKF || stl(c).includes(PKF)) && !(PK && PK.ex == c);
   let h = '';
   if (!q && NEAR) {
     const r = NEAR.filter((x) => STL[x[0]] && ok(x[0])).slice(0, 4);
@@ -162,6 +170,7 @@ function pickStation(c) {
   const cb = PK.cb;
   RECENT = [c, ...RECENT.filter((x) => x != c)].slice(0, 6);
   LS.set('recent', RECENT);
+  wilayah(wilSt(c));
   closePicker();
   cb(c);
 }

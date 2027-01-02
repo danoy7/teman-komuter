@@ -200,7 +200,7 @@ const mine = () => (nets ||= jaring(code(trip.legs[0], trip.legs[0].i), goal()))
 // "KA 1203 pukul 07.50, tiba 08.22 (pindah di Citayam)"
 const say = (j) => {
   const [f, x] = j.legs;
-  return `<b>KA ${esc(f.t.no)} pukul ${fm(j.dep)}</b>, tiba di ${esc(N[code(j.legs[j.legs.length - 1], j.legs[j.legs.length - 1].j)])} pukul ${fm(j.arr)}${x ? ` (pindah di ${esc(N[code(x, x.i)])})` : ''}`;
+  return `<b>KA ${noKa(f.t.no)} pukul ${fm(j.dep)}</b>, tiba di ${esc(N[code(j.legs[j.legs.length - 1], j.legs[j.legs.length - 1].j)])} pukul ${fm(j.arr)}${x ? ` (pindah di ${esc(N[code(x, x.i)])})` : ''}`;
 };
 const none = 'tidak ada KA pengganti lagi hari ini';
 
@@ -240,7 +240,7 @@ const awas = (l, n) => {
     .map(({ t, i, y }) => {
       const v = lewat(t, i, t.st.length);
       const sama = dst(t) == dst(l.t.legs ? l.t.legs[0] : l.t);
-      return `<p><b>KA ${esc(t.no)}</b> pukul ${fm(time({ t }, i))}${sama ? ' juga' : ''} ke ${esc(dst(t))}${y ? `, tetapi memutar lewat ${esc(N[v] || 'jalur lain')} dan baru tiba di ${b} pukul ${fm(y)}` : ` dan tidak sampai ${b}`}.</p>`;
+      return `<p><b>KA ${noKa(t.no)}</b> pukul ${fm(time({ t }, i))}${sama ? ' juga' : ''} ke ${esc(dst(t))}${y ? `, tetapi memutar lewat ${esc(N[v] || 'jalur lain')} dan baru tiba di ${b} pukul ${fm(y)}` : ` dan tidak sampai ${b}`}.</p>`;
     })
     .join('')}</div></div>`;
 };
@@ -273,7 +273,7 @@ function dalam(k) {
   const e = document.createElement('div');
   e.className = 'dla';
   e.innerHTML = Z.length
-    ? `<b id="dlb" tabindex="-1">Anda di KA yang mana?</b>${Z.map(({ legs: [l] }, q) => `<button type="button" data-q="${q}">${ico(l.t.line, 'sm')}<span><b>KA ${esc((l.t.legs?.[0] || l.t).no)}</b> → ${esc(dst(l.t.legs?.[0] || l.t))}${viaBeda(l.t, l.i)}<small>Berangkat ${fm(time(l, l.i))} · ${esc(posisiKa(l.t, n))}</small></span><i class="chv" aria-hidden="true"></i></button>`).join('')}<small>Posisi KA adalah perkiraan menurut jadwal. Nomor KA diumumkan di kereta dan stasiun.</small>`
+    ? `<b id="dlb" tabindex="-1">Anda di KA yang mana?</b>${Z.map(({ legs: [l] }, q) => `<button type="button" data-q="${q}">${ico(l.t.line, 'sm')}<span><b>KA ${noKa((l.t.legs?.[0] || l.t).no)}</b> → ${esc(dst(l.t.legs?.[0] || l.t))}${viaBeda(l.t, l.i)}<small>Berangkat ${fm(time(l, l.i))} · ${esc(posisiKa(l.t, n))}</small></span><i class="chv" aria-hidden="true"></i></button>`).join('')}<small>Posisi KA adalah perkiraan menurut jadwal. Nomor KA diumumkan di kereta dan stasiun.</small>`
     : `<b id="dlb" tabindex="-1">Tidak ada KA yang sedang berjalan</b><small>Menurut jadwal, belum ada KA dari ${esc(N[a])} ke ${esc(N[b])} yang masih di jalan.</small>`;
   e.onclick = (x) => {
     const q = x.target.closest('button');
@@ -350,13 +350,13 @@ function draw() {
   const telat = late[s.k] && trip.tahan != s.k ? `, terlambat ${dm(late[s.k])}` : '';
   let t, d;
   if (s.f == 'naik') {
-    t = `${trip.tahan == s.k ? 'Menunggu' : s.k ? 'Pindah ke' : 'Naik ke'} KA ${esc(l.t.no)} di ${at(code(l, l.i))}`;
+    t = `${trip.tahan == s.k ? 'Menunggu' : s.k ? 'Pindah ke' : 'Naik ke'} KA ${noKa(l.t.no)} di ${at(code(l, l.i))}`;
     d = `${wait(s.dep)}<span class="br">Berangkat pukul <b>${fm(s.dep)}</b>${telat}</span>${kaOf(l)}`;
   } else if (s.f == 'tiba') {
     t = `Anda sudah tiba di ${off}`;
     d = '<span>Periksa kembali barang bawaan Anda sebelum turun.</span>';
   } else if (s.f == 'lepas') {
-    t = `KA ${esc(nx.t.no)} sudah berangkat`;
+    t = `KA ${noKa(nx.t.no)} sudah berangkat`;
     d = `<span>KA itu berangkat dari ${off} sebelum Anda tiba.</span>`;
   } else {
     t =
@@ -377,13 +377,13 @@ function draw() {
   put(
     'jf',
     s.miss
-      ? `Sambungan ke KA ${esc(nx.t.no)} di ${off} tidak terkejar`
+      ? `Sambungan ke KA ${noKa(nx.t.no)} di ${off} tidak terkejar`
       : s.f == 'naik'
         ? nx
           ? `Turun di <b>${off}</b> pukul ${fm(s.arr)}, ${sempit ? kilat : ''}${sampai2}`
           : `S${sampai2.slice(1)}`
         : nx
-          ? `Lalu pindah ke <b>KA ${esc(nx.t.no)}</b> pukul ${fm(time(nx, nx.i) + (late[s.k + 1] || 0))}, ${sempit ? kilat : ''}${sampai2}`
+          ? `Lalu pindah ke <b>KA ${noKa(nx.t.no)}</b> pukul ${fm(time(nx, nx.i) + (late[s.k + 1] || 0))}, ${sempit ? kilat : ''}${sampai2}`
           : '',
   );
   if (!$('jo').hidden) {
@@ -442,15 +442,15 @@ function draw() {
     if (j) sub = { m, legs: j.legs };
     const why = !s.miss
       ? m > s.k
-        ? `Jika tertinggal KA ${esc(x.t.no)}, penggantinya`
+        ? `Jika tertinggal KA ${noKa(x.t.no)}, penggantinya`
         : awal
           ? 'Ada KA yang lebih awal:'
           : 'Tertinggal KA ini?'
       : s.f == 'lepas'
         ? 'Penggantinya'
-        : `Karena terlambat, KA ${esc(x.t.no)} pukul ${fm(time(x, x.i))} di ${off} tidak terkejar. Penggantinya`;
+        : `Karena terlambat, KA ${noKa(x.t.no)} pukul ${fm(time(x, x.i))} di ${off} tidak terkejar. Penggantinya`;
     const lipat = s.f == 'naik' && !s.miss && !awal;
-    const ganti = `<span>${lipat ? 'Naik' : why} ${j ? say(j) : none}.</span>${j && (s.miss || m == s.k) ? `<button class="ghost" type="button">Ganti ke KA ${esc(j.legs[0].t.no)}</button>` : ''}`;
+    const ganti = `<span>${lipat ? 'Naik' : why} ${j ? say(j) : none}.</span>${j && (s.miss || m == s.k) ? `<button class="ghost" type="button">Ganti ke KA ${noKa(j.legs[0].t.no)}</button>` : ''}`;
     // Belum berangkat: belum ada yang tertinggal, jadi cukup satu baris
     w = !lipat
       ? `<div class="jg${m > s.k ? ' warn' : ''}">${ganti}</div>`
@@ -492,7 +492,7 @@ function draw() {
       .slice(s.k)
       .map((x, q) => {
         const nxt = legs[s.k + q + 1];
-        return `${q ? `<div class="tz xf">${IC.swap}<span>Pindah KA di <b>${at(code(x, x.i))}</b></span></div>` : ''}<div class="leg" style="--lc:${lc(x.t.line)}"><div class="lgh">${kaOf(x).replace('<span>', `<b>KA ${esc(x.t.no)}</b><span>`)}</div>${stopList(shift(x.t, late[s.k + q]), x.i, x.j, x.i, x.j, nxt?.t)}</div>`;
+        return `${q ? `<div class="tz xf">${IC.swap}<span>Pindah KA di <b>${at(code(x, x.i))}</b></span></div>` : ''}<div class="leg" style="--lc:${lc(x.t.line)}"><div class="lgh">${kaOf(x).replace('<span>', `<b>KA ${noKa(x.t.no)}</b><span>`)}</div>${stopList(shift(x.t, late[s.k + q]), x.i, x.j, x.i, x.j, nxt?.t)}</div>`;
       })
       .join(''),
   );

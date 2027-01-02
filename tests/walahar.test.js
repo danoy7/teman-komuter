@@ -1,15 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T, TC, forDay, ALFA, STL, serves } from '../src/js/core/trips.js';
-import { NT } from '../src/js/core/data.js';
+import { NT, LINES } from '../src/js/core/data.js';
 import { network, journeys } from '../src/js/core/route.js';
 
+const JABO = ALFA.filter((c) => !LINES[STL[c][0]].area); // wilayah lain tidak tersambung
 const net = network([...forDay(T, 'L'), ...forDay(TC, 'L')]);
 
 test('semua stasiun tersambung ke Purwakarta lewat Cikarang, pergi dan pulang', () => {
   // Stasiun yang hanya dilayani Lin Garut dan Bandung Raya diuji di bandung.test.js.
   const garut = (x) => STL[x].every((k) => 'GD'.includes(k));
-  for (const c of ALFA.filter((x) => !serves('W', x) && !garut(x)))
+  for (const c of JABO.filter((x) => !serves('W', x) && !garut(x)))
     for (const [a, b] of [
       [c, 'PWK'],
       ['PWK', c],

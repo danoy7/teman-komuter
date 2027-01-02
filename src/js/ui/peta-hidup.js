@@ -121,7 +121,7 @@ function kartuKa(no, P, n) {
         : naik && naik == s[0]
           ? `<b class="mis">Berangkat dari ${esc(N[naik[0]])} <span>${sisa(naik[1], n)} lagi</span></b>`
           : sisaKa(no, s, nx, n, tuju, anda && PKA.ikut);
-  const isi = `<small>${anda ? '<b class="kb kta">KA Anda</b> ' : ''}${ico(t.line, 'xs')} KA ${esc(no)} → ${esc(dst(t))}${ringkas ? '' : ' ' + fm(end[1])}</small>${judul}`;
+  const isi = `<small>${anda ? '<b class="kb kta">KA Anda</b> ' : ''}${ico(t.line, 'xs')} KA ${noKa(no)} → ${esc(dst(t))}${ringkas ? '' : ' ' + fm(end[1])}</small>${judul}`;
   const bawah = lalu
     ? ''
     : p
@@ -297,12 +297,19 @@ $('mlg').insertAdjacentHTML(
     contoh('<circle r="11" class="k-st hn"/>', 'KA berhenti di stasiun'),
     contoh('<circle r="11" class="k-st"/>', 'Stasiun'),
     contoh('<circle r="11" class="k-st fd"/>', 'Pudar: tidak dilayani'),
-    `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Pindah ke Lin ${MOWN.map((k) => LINES[k].short)
-      .join(', ')
-      .replace(/,( \w+)$/, ', dan$1')}</span>`,
+    '<span id="mkp"></span>',
     '<span><b class="kb kta">KA Anda</b> KA terdekat pada rute terakhir Anda</span>',
   ].join('')}</div>`,
 );
+const tandaPindah = () => {
+  const l = MOWN();
+  const nama = l.map((k) => LINES[k].short);
+  const akhir = nama.pop();
+  $('mkp').innerHTML =
+    `${l.map((k) => ico(k, 'xs')).join('')}Pindah ke Lin ${nama.join(', ')}, dan ${akhir}`;
+};
+tandaPindah();
+WILCB.push(tandaPindah);
 $('mka').onclick = () => {
   const buka = $('mks').hidden;
   $('mks').hidden = !buka;

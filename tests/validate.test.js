@@ -28,7 +28,7 @@ test('nama stasiun, lintas, dan catatan tidak boleh memuat markup', () => {
 test('kode, pola, dan baris harus berbentuk Gapeka', () => {
   bad((d) => (d.stations['<x>'] = 'Nama'));
   bad((d) => d.patterns.B1.st.push('ZZZ'));
-  bad((d) => (d.patterns.B1.line = 'X'));
+  bad((d) => (d.patterns.B1.line = 'Z'));
   bad((d) => (d.rows[0] = '1125 B1 DP 0405 <script>'));
   bad((d) => (d.rows[0] = 'bukan baris'));
   bad((d) => (d.rows[0] = '1125 Z9 DP 0405 0409'));
@@ -37,6 +37,8 @@ test('kode, pola, dan baris harus berbentuk Gapeka', () => {
   bad((d) => (d.fullRacket[0] = '5704"'));
   bad((d) => (d.distance[0][2] = -1));
   bad((d) => (d.rows = []));
+  bad((d) => (d.lines.Y.area = '<b>'));
+  bad((d) => (d.rows[0] = 'Y50428 B1 DP 0405 0409'));
 });
 
 test('bentuk dasar salah ditolak', () => {

@@ -361,7 +361,7 @@ await check('rute favorit: KA berikutnya tampil dan berganti setelah berangkat',
   await p.clock.runFor(20000);
   assert.notEqual((await isi()).slice(0, 5), awal.slice(0, 5));
   await p.context().close();
-  const q = await fresh('02:00:00', '2026-12-09');
+  const q = await fresh('01:50:00', '2026-12-09');
   await q.evaluate(
     () => (localStorage.jkrl_rute = '[{"a":"MRI","b":"BKS"},{"a":"BKS","b":"MRI"}]'),
   );

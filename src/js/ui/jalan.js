@@ -28,6 +28,7 @@ async function lintas() {
     $('lns').innerHTML =
       '<p class="n">Daftar lin tidak bisa dimuat. Periksa koneksi internet, lalu buka lagi menu ini.</p>';
 }
+WILCB.push(() => $('vl').hidden || lintas());
 $('o').addEventListener(
   'toggle',
   (e) => {

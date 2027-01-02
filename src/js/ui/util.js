@@ -62,10 +62,41 @@ const nowTrips = () => (isToday() ? TK : forDay(T, dayType(), opDate()));
 const TLT = { f: (l) => l };
 let TK = forDay(T, DAY, evDate());
 let TCK = forDay(TC, DAY, evDate());
+// Wilayah: jaringan yang tidak saling tersambung. Peta, Daftar Lin, dan pemilih stasiun menampilkan satu wilayah.
+const wilLin = (k) => LINES[k].area || 'Jabodetabek';
+const wilSt = (c) => wilLin(STL[c][0]);
+const WILS = [...new Set(LK.map(wilLin))];
+let WIL = WILS.find((w) => w == LS.get('wil', '')) || WILS[0];
+const LKW = () => LK.filter((k) => wilLin(k) == WIL); // lin di wilayah yang dipilih
+const WILCB = [];
+function wilayah(w) {
+  if (w == WIL) return;
+  WIL = w;
+  LS.set('wil', w);
+  wilUi();
+  WILCB.forEach((f) => f());
+}
+// Pilihan wilayah dipasang sebelum tiap unsur ini
+for (const id of ['mpf', 'lday', 'pkf'])
+  $(id).insertAdjacentHTML(
+    'beforebegin',
+    `<div class="seg sm wil" role="group" aria-label="Wilayah">${WILS.map((w) => `<button type="button" data-w="${w}">${w}</button>`).join('')}</div>`,
+  );
+const wilUi = () =>
+  document.querySelectorAll('.wil button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.w == WIL);
+    b.setAttribute('aria-pressed', b.dataset.w == WIL);
+  });
+wilUi();
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.wil button');
+  if (b) wilayah(b.dataset.w);
+});
 // Lin bertiket khusus (KA Bandara) hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu;
 // selain itu penumpang KRL akan diarahkan ke kereta yang tiketnya berbeda. Pengecualiannya di directOf.
 const useful = (a, b) => (t) =>
-  !LINES[t.line].only || [a, b].some((c) => STL[c].length == 1 && STL[c][0] == t.line);
+  wilLin(t.line) == wilSt(a) &&
+  (!LINES[t.line].only || [a, b].some((c) => STL[c].length == 1 && STL[c][0] == t.line));
 // KA langsung a-b. KA Bandara juga ditawarkan bila hanya itu yang langsung, mis. Sudirman Baru-Bogor.
 function directOf(a, b, t, tc) {
   const ok = useful(a, b);
@@ -132,7 +163,7 @@ function setDate(iso, geser = false) {
   VDATE = isIso(iso) && iso > opDate() ? iso : '';
   setDay(autoDay());
 }
-// Dini hari sebelum pukul 03.00 masih jadwal malam sebelumnya, jadi sebutannya ikut bergeser.
+// Dini hari sebelum pukul 02.00 masih jadwal malam sebelumnya, jadi sebutannya ikut bergeser.
 const dayNames = () => (nowMin() < DAY_CUT ? ['Malam Ini', 'Hari Ini'] : ['Hari Ini', 'Besok']);
 // Dini hari, jadwal seharian yang dicari orang adalah jadwal hari yang akan dimulai, bukan hari operasi
 // semalam yang hampir habis. '' pada jam lain, atau bila tanggal atau jenis harinya dipilih sendiri.
@@ -150,10 +181,18 @@ const ico = (k, cls) => icoRaw(LINES[k].icon, lc(k), LINES[k].name, cls);
 const modeIco = (m, cls) => icoRaw(m, LNM[m][0], LNM[m][1] + ' (' + LNM[m][2] + ')', cls);
 // Saringan lin di Peta dan pemilih stasiun: satu baris ikon. Namanya tampil setelah "Nama Lin" diketuk.
 const lineBtns = (d) =>
-  LK.map(
-    (k) =>
-      `<button type="button" data-${d}="${k}" title="${esc(LINES[k].name)}" aria-pressed="false">${ico(k)}<span class="nl" aria-hidden="true">${esc(LINES[k].short)}</span></button>`,
-  ).join('');
+  LKW()
+    .map(
+      (k) =>
+        `<button type="button" data-${d}="${k}" title="${esc(LINES[k].name)}" aria-pressed="false">${ico(k)}<span class="nl" aria-hidden="true">${esc(LINES[k].short)}</span></button>`,
+    )
+    .join('');
+// Sebaris di ponsel: semuanya bila sampai enam lin, lima bila lebih (css/skin.css)
+function isiLin(box, html) {
+  const n = LKW().length;
+  box.innerHTML = html;
+  box.style.setProperty('--n', n > 6 ? 5 : n);
+}
 const nameBtn = (id) =>
   `<button id="${id}" class="nlb" type="button" aria-expanded="false">Nama Lin<i class="chv" aria-hidden="true"></i></button>`;
 function showNames(btn, row, on = !row.classList.contains('nama')) {
@@ -211,6 +250,12 @@ const scode = (c) => {
       .join(' · ') || c
   );
 };
+// Nomor KA untuk ditampilkan. Jadwal KA Bandara YIA tidak memuat nomor: disebut dengan nama dan waktu berangkatnya.
+// Pengenalnya di data: Y, 1/2 (biasa) atau 3/4 (YIA Xpress), lalu waktu, mis. Y30600.
+const noKa = (no) =>
+  no[0] == 'Y'
+    ? `${no[1] > 2 ? 'YIA Xpress' : 'Bandara YIA'} ${no.slice(2, 4)}.${no.slice(4)}`
+    : esc(no);
 const trainDst = (t) => (t.legs ? N[t.legs[1].st[t.legs[1].st.length - 1][0]] : dst(t));
 // Penanda jalur Lin Cikarang; kosong bila tidak ada yang perlu dibedakan.
 const viaTag = (c) => (c ? ` <span class="via ${c}">via ${N[c]}</span>` : '');

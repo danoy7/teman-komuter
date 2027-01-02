@@ -1,4 +1,5 @@
 // Ukuran, jumlah kereta, dan letak rangkaian KRL tampak atas di peta. Digambar oleh ui/rangkaian.js.
+import { LINES } from './data.js';
 import { STL } from './trips.js';
 
 // Panjang dan lebar satu kereta (piksel) per tingkat perbesaran 9..18. Dilebihkan dari skala asli agar
@@ -30,9 +31,18 @@ export const CARS = {
   W: [8],
   G: [7],
   D: [6, 7],
+  Y: [8],
+  X: [5],
+  I: [6],
+  H: [7],
+  N: [7],
+  V: [5],
+  O: [6],
+  U: [5],
+  J: [4],
 };
-// Lin Merak, Walahar, Garut, dan Bandung Raya ditarik lokomotif: yang terdepan digambar sebagai lokomotif.
-export const HAULED = new Set(['L', 'W', 'G', 'D']);
+// Lin Merak, Walahar, Garut, Bandung Raya, Dhoho, Penataran, dan Blorasura ditarik lokomotif: yang terdepan digambar sebagai lokomotif.
+export const HAULED = new Set(['L', 'W', 'G', 'D', 'H', 'N', 'O']);
 export function carCount(line, no) {
   const a = CARS[line] || [10];
   return a[(parseInt(String(no).replace(/\D/g, ''), 10) >> 1) % a.length];
@@ -60,7 +70,8 @@ export function trainPath(line, codes, stations, rail, project) {
     p.at.push(p.d[p.d.length - 1]);
     ends.push(p.d.length - 1);
     const n = (STL[b] || []).indexOf(line);
-    if (n > 0) p.lane.push([p.at[i], n]);
+    // Di luar Jabodetabek KA jarang dan banyak lin berbagi rel yang sama sepanjang rute: tetap di relnya.
+    if (n > 0 && !LINES[line].area) p.lane.push([p.at[i], n]);
   });
   for (const k of ends) {
     if (!k || k == p.d.length - 1) continue;

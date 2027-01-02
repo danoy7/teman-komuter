@@ -5,12 +5,13 @@ import { mn, opMin } from './time.js';
 
 // Baris: "<no KA> <pola> <stasiun awal> <jam HHMM atau Ls ...>"; "Ls" = KA tidak berhenti.
 // Jam yang lebih kecil dari jam sebelumnya berarti lewat tengah malam (+1440). KA yang berangkat
-// sebelum pukul 03.00 juga milik hari operasi sebelumnya.
+// sebelum pukul 02.00 juga milik hari operasi sebelumnya.
 export const parseTrips = (rows, pat = PAT) =>
   rows.map((l) => {
     const p = l.trim().split(/\s+/);
     const P = pat[p[1]];
     const i = P.st.indexOf(p[2]);
+    const ev = EV.find((e) => e.trains.includes(p[0])) || null;
     let pv = -1;
     return {
       no: p[0],
@@ -19,11 +20,12 @@ export const parseTrips = (rows, pat = PAT) =>
       dir: P.dir,
       wd: WD.includes(p[0]),
       fr: FR.includes(p[0]),
-      ev: EV.find((e) => e.trains.includes(p[0])) || null,
+      ev,
       st: p.slice(3).map((x, k) => {
         if (x == 'Ls') return [P.st[i + k], null];
         let m = mn(x);
-        if (pv < 0) m = opMin(m);
+        if (pv < 0)
+          m = ev && m < 180 ? m + 1440 : opMin(m); // KA tambahan malam berangkat sampai pukul 03.00
         else if (m < pv) m += 1440;
         pv = m;
         return [P.st[i + k], m];
@@ -118,6 +120,14 @@ export function lineSections(k, pat = PAT, trips = T) {
       out.push({ main: false, st: part });
       i = j;
     }
+  }
+  // Lin yang melingkar (Dhoho, Penataran): rute utamanya diteruskan pola arah lain yang mulai dari ujungnya.
+  const ujung = out[0].st.at(-1)[0];
+  const sambung = ps.find(([, p]) => p.dir != d && p.st[0] == ujung && !seen.has(p.st[1]));
+  if (sambung) {
+    const s = sambung[1].st;
+    const n = s.findIndex((c, i) => i && seen.has(c));
+    out[0].st.push(...s.slice(1, n).map((c) => [c, false]), [s[n], true]);
   }
   return out.map((x) => ({ ...x, st: x.st.filter(([c]) => serves(k, c)) }));
 }

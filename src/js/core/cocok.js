@@ -28,6 +28,10 @@ const SHORT = {
   bdg: 'bandung',
   dpk: 'depok',
   tng: 'tangerang',
+  sby: 'surabaya',
+  jogja: 'yogyakarta',
+  yogya: 'yogyakarta',
+  mlg: 'malang',
   mgr: 'manggarai',
   st: '',
   sta: '',
@@ -60,6 +64,8 @@ export function prefixDist(q, s) {
 // Sebutan lain yang umum dipakai penumpang.
 const ALIAS = {
   'Bandara Soekarno-Hatta': ['soetta', 'cgk', 'cengkareng', 'airport', 'basoetta'],
+  'Bandara YIA': ['kulonprogo', 'airport', 'bandarayogya', 'bandarajogja'],
+  Yogyakarta: ['tugu'],
   'Sudirman Baru': ['bnicity'],
 };
 

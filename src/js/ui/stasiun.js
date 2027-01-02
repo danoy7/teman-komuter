@@ -76,7 +76,7 @@ function stopsAfter(no, lanjut) {
           : '';
     const x =
       (n == ganti
-        ? `<span class="xl">Lanjut pukul ${fm(b.st[0][1])} sebagai KA ${esc(b.no)}</span>`
+        ? `<span class="xl">Lanjut pukul ${fm(b.st[0][1])} sebagai KA ${noKa(b.no)}</span>`
         : '') + (n && m != null ? xferChips(c, t.line) : '');
     return `<li class="${cls}"><b>${m == null ? '–' : fm(m)}</b><span>${esc(N[c])}${x ? `<span class="sb tx">${x}</span>` : ''}</span>${note}</li>`;
   });
@@ -93,7 +93,7 @@ function kaRow(r, { cls = '', attr = '', pula = '', sisa = true } = {}) {
     (r.lk ? `<span class="kb lo">KA Terakhir ke ${esc(r.dst)}</span>` : '') +
     (r.ls.length ? `<span class="lsw">Tidak berhenti di ${esc(r.ls.join(', '))}</span>` : '');
   const buka = SOPEN.has(r.no);
-  return `<details class="fbr${cls}" data-no="${esc(r.no)}"${r.thr ? ` data-l="${esc(r.thr.no)}"` : ''}${attr}${buka ? ' open' : ''}><summary><span class="fr1"><b class="ti">${r.k}</b><span class="fr2"><span class="dn">${dstHtml(r.dst)}<small>KA ${esc(r.no)} · tiba\u00a0${r.ar}${viaTag(r.via)}</small></span>${sisa ? `<span class="stt ${r.st[0]}">${stt(r.st[1])}</span>` : ''}${chips ? `<span class="tbt">${chips}</span>` : ''}</span></span></summary>${buka ? stopsAfter(r.no, r.thr?.no) : ''}</details>`;
+  return `<details class="fbr${cls}" data-no="${esc(r.no)}"${r.thr ? ` data-l="${esc(r.thr.no)}"` : ''}${attr}${buka ? ' open' : ''}><summary><span class="fr1"><b class="ti">${r.k}</b><span class="fr2"><span class="dn">${dstHtml(r.dst)}<small>KA ${noKa(r.no)} · tiba\u00a0${r.ar}${viaTag(r.via)}</small></span>${sisa ? `<span class="stt ${r.st[0]}">${stt(r.st[1])}</span>` : ''}${chips ? `<span class="tbt">${chips}</span>` : ''}</span></span></summary>${buka ? stopsAfter(r.no, r.thr?.no) : ''}</details>`;
 }
 const kepalaArah = (g) =>
   `<div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm').replace('role="img"', 'aria-hidden="true"')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div>`;

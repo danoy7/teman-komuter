@@ -201,7 +201,7 @@ DAYCB.push(() => {
 });
 dayUi();
 
-// Aplikasi bisa terbuka berhari-hari: saat hari operasi berganti (pukul 03.00), jenis hari, hasil,
+// Aplikasi bisa terbuka berhari-hari: saat hari operasi berganti (pukul 02.00), jenis hari, hasil,
 // papan, dan peta ikut diperbarui. Pilihan jenis hari dari pengguna tetap dihormati.
 let ODATE = opDate();
 let ONAME = dayNames()[0];

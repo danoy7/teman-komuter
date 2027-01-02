@@ -58,7 +58,8 @@ test('arah: nama resmi lin, tanpa bagian yang tidak dituju dari stasiun itu', ()
   for (const o of Object.keys(STL))
     for (const g of groups(o, K)) {
       const n = g.lab.split('/');
-      assert.ok(n.length <= 2 && !n.includes(N[o]), o + ' ' + g.lab);
+      // KA Dhoho dan Penataran berputar lewat Kertosono dan Blitar: sampai tiga tujuan
+      assert.ok(n.length <= ('HN'.includes(g.line) ? 3 : 2) && !n.includes(N[o]), o + ' ' + g.lab);
       for (const x of n)
         assert.ok(
           menuju(g, (c) => N[c] == x),

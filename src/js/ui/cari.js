@@ -52,7 +52,7 @@ document.querySelectorAll('#g button').forEach(
     }),
 );
 
-// Rentang jam dalam menit hari operasi. Jam 00.00-02.59 dianggap lanjutan malam sebelumnya.
+// Rentang jam dalam menit hari operasi. Jam 00.00-01.59 dianggap lanjutan malam sebelumnya.
 function windowMin() {
   let lo = mn((t1.value || '00:00').replace(':', ''));
   let hi = mn((t2.value || '23:59').replace(':', ''));
@@ -78,7 +78,7 @@ function syncNow() {
 [t1, t2].forEach((x) => x.addEventListener('input', () => (AUTO = false)));
 t1.addEventListener('input', plus2);
 t1.addEventListener('change', plus2);
-// Pukul 00.00–02.59, waktu mulai pukul 03.00 berarti pagi nanti, bukan hari operasi semalam yang sudah
+// Pukul 00.00–01.59, waktu mulai pukul 02.00 berarti pagi nanti, bukan hari operasi semalam yang sudah
 // lewat. Tanggalnya digeser sendiri, dan kembali bila waktunya diubah lagi.
 const forMorning = () => {
   const t = t3.value || (AUTO ? '' : t1.value);

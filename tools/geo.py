@@ -3,7 +3,8 @@
 
 Pakai: python3 -I tools/geo.py <stasiun.json> <rel.json> src/data/jadwal.json src/data/geo.json
      Tambahkan --tambah di akhir untuk lin baru: stasiun dan petak yang sudah ada di geo.json dipakai apa adanya,
-     sehingga kotak Overpass cukup meliputi wilayah barunya (Purwakarta-Garut: -7.30,107.35,-6.45,108.05).
+     sehingga kotak Overpass cukup meliputi wilayah barunya (Purwakarta-Garut: -7.30,107.35,-6.45,108.05;
+     Kebumen-Palur: -8.00,109.55,-7.45,110.98; Jawa Timur: -8.35,111.50,-6.95,113.30).
 Kedua berkas pertama adalah hasil Overpass (https://overpass-turbo.eu), kotak -6.75,105.95,-5.9,107.55:
   stasiun: [out:json];(node[railway~"^(station|halt)$"]({{bbox}});way[railway=station]({{bbox}}););out center tags;
   rel    : [out:json];way[railway=rail][!service]({{bbox}});out geom tags;
@@ -35,7 +36,9 @@ for e in json.load(open(fst))['elements']:
     # Hanya stasiun kereta api: LRT dan MRT bernama sama (Cawang, Manggarai, Matraman) dilewati.
     if 'lat' not in c or t.get('station') in ('light_rail', 'subway', 'monorail'):
         continue
-    if not str(t.get('operator', '')).startswith(('KAI', 'PT K', 'Kereta Api')):
+    # Ada stasiun yang operatornya belum diisi di OSM (mis. Sidoarjo): dikenali dari kodenya.
+    op = t.get('operator')
+    if not (op.startswith(('KAI', 'PT K', 'Kereta Api')) if op else t.get('railway:ref') in N):
         continue
     p = (c['lat'], c['lon'])
     by_ref.setdefault(t.get('railway:ref') or t.get('ref'), p)
