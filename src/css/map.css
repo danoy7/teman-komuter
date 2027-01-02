@@ -4,15 +4,6 @@
   overflow: hidden;
   border: 1px solid var(--bd);
 }
-/* Layar 351–385 px: melebar sedikit supaya kedelapan tombol lin tetap 44 px */
-@media (min-width: 351px) and (max-width: 385px) {
-  .mpw {
-    margin: 0 -14px;
-  }
-  #vp {
-    --arah: 0 !important; /* sudah selebar layar: masuk tanpa bergeser */
-  }
-}
 .mpbar {
   display: flex;
   align-items: center;
@@ -53,8 +44,8 @@
 }
 #mpbox {
   /* seluruh bingkai beserta keterangannya muat di antara kepala halaman dan menu bawah */
-  height: clamp(260px, calc(100vh - 262px - var(--mnh)), 640px);
-  height: clamp(260px, calc(100dvh - 262px - var(--mnh)), 640px);
+  height: clamp(260px, calc(100vh - 308px - var(--mnh)), 640px);
+  height: clamp(260px, calc(100dvh - 308px - var(--mnh)), 640px);
   background: var(--soft);
   font: inherit;
 }

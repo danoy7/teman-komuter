@@ -11,9 +11,11 @@ const nets = Object.fromEntries(
 // Rentang siang sudah cukup untuk memastikan kedua stasiun tersambung.
 const all = (d, a, b, legs) => journeys(nets[d], a, b, 600, 900, { legs });
 const L5 = 5;
+// Dari Lin Garut dan Bandung Raya ke Merak atau bandara perjalanannya tidak selesai dalam sehari.
+const JAUH = (x) => STL[x].every((k) => 'GD'.includes(k));
 
 test('semua stasiun tersambung ke Merak lewat Rangkasbitung, pergi dan pulang', () => {
-  for (const c of ALFA.filter((x) => !serves('L', x)))
+  for (const c of ALFA.filter((x) => !serves('L', x) && !JAUH(x)))
     for (const [a, b] of [
       [c, 'MER'],
       ['MER', c],
@@ -30,7 +32,9 @@ test('semua stasiun tersambung ke Merak lewat Rangkasbitung, pergi dan pulang', 
 });
 
 test('semua stasiun KRL tersambung ke bandara paling banyak dengan 4 KA', () => {
-  for (const c of ALFA.filter((x) => x != 'BST' && !['L', 'W'].includes(STL[x].join(''))))
+  for (const c of ALFA.filter(
+    (x) => x != 'BST' && !['L', 'W', 'WG'].includes(STL[x].join('')) && !JAUH(x),
+  ))
     for (const [a, b] of [
       [c, 'BST'],
       ['BST', c],

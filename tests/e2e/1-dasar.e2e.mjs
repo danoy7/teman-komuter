@@ -108,7 +108,7 @@ await check('peta menampilkan KA berjalan dan detail saat diketuk', async () => 
   await page.click('#mn [data-m="vp"]');
   await page.waitForSelector('.mt');
   assert.ok((await page.locator('.mt').count()) > 40);
-  assert.equal(await page.locator('.ms').count(), 105);
+  assert.equal(await page.locator('.ms').count(), 134);
   assert.match(await page.textContent('#mpbox'), /OpenStreetMap/); // atribusi wajib
   assert.ok(tiles.length > 0);
   // OpenStreetMap menolak permintaan tanpa asal situs; yang dikirim hanya nama situsnya.
@@ -218,10 +218,10 @@ await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', as
   assert.equal((await page.textContent('#mn [data-m="vl"]')).trim(), 'Daftar Lin');
   await page.waitForSelector('#lns .lnc');
   assert.equal(await page.title(), 'Daftar Lin · Teman Komuter');
-  assert.equal(await page.locator('#lns .lnc').count(), 8);
+  assert.equal(await page.locator('#lns .lnc').count(), 10);
   assert.match(await page.textContent('#lns .hwt'), /Rata-rata.*Sibuk Pagi 06\.00–09\.00\d+ menit/);
   assert.equal(await page.locator('#lns .ov').count(), 0);
-  assert.equal(await page.locator('#lns .hwt').count(), 8); // Priok dan Bandara satu kalimat, Merak dan Walahar daftar jam
+  assert.equal(await page.locator('#lns .hwt').count(), 10); // Priok dan Bandara satu kalimat; Merak, Walahar, dan Garut daftar jam
   assert.match(
     await page.textContent('#lns .lnc[data-l="W"] .hflat'),
     /Stasiun Cikarang, pukul 06\.14, 08\.05, 11\.03, 13\.25, 15\.34, 18\.50, 21\.05/,
@@ -428,14 +428,15 @@ await check('tombol utama selalu terlihat dan hasil kosong punya jalan keluar', 
   await p.click('.nila [data-noar]');
   assert.equal(await p.inputValue('#t3'), '');
   assert.ok(await p.locator('#o details.r').count());
-  // peta: kedelapan lin dalam satu baris, nama stasiun di atas ikon KRL
+  // peta: kesepuluh lin dalam dua baris, lima sebaris; nama stasiun di atas ikon KRL
   await p.click('#mn [data-m="vp"]');
   await p.waitForSelector('.mt');
   const tops = await p
     .locator('#mpf button:visible')
     .evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
-  assert.equal(tops.length, 8);
-  assert.equal(new Set(tops).size, 1, 'filter lin lebih dari satu baris');
+  assert.equal(tops.length, 10);
+  assert.equal(new Set(tops).size, 2, 'saringan lin bukan dua baris');
+  assert.equal(tops.filter((y) => y == tops[0]).length, 5);
   await p.locator('#mpf [data-l="P"]').click();
   const z = (sel) => p.locator(sel).evaluateAll((l) => l.map((e) => +getComputedStyle(e).zIndex));
   assert.ok(Math.min(...(await z('.ml'))) > Math.max(...(await z('.mt'))));

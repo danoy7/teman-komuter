@@ -1,13 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { T, TC, forDay, ALFA, serves } from '../src/js/core/trips.js';
+import { T, TC, forDay, ALFA, STL, serves } from '../src/js/core/trips.js';
 import { NT } from '../src/js/core/data.js';
 import { network, journeys } from '../src/js/core/route.js';
 
 const net = network([...forDay(T, 'L'), ...forDay(TC, 'L')]);
 
 test('semua stasiun tersambung ke Purwakarta lewat Cikarang, pergi dan pulang', () => {
-  for (const c of ALFA.filter((x) => !serves('W', x)))
+  // Stasiun yang hanya dilayani Lin Garut dan Bandung Raya diuji di bandung.test.js.
+  const garut = (x) => STL[x].every((k) => 'GD'.includes(k));
+  for (const c of ALFA.filter((x) => !serves('W', x) && !garut(x)))
     for (const [a, b] of [
       [c, 'PWK'],
       ['PWK', c],

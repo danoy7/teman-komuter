@@ -2,7 +2,7 @@
 // setiap KA dari ujung ke ujung, sekali per jumlah KA. Keduanya harus menemukan waktu tiba yang sama.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { T, TC, ALFA, forDay } from '../src/js/core/trips.js';
+import { T, TC, ALFA, STL, forDay } from '../src/js/core/trips.js';
 import { LINES } from '../src/js/core/data.js';
 import { network, detour, earliest, journeys, MIN_TRANSFER } from '../src/js/core/route.js';
 
@@ -51,6 +51,7 @@ test('waktu tiba tercepat sama dengan penghitung pembanding di 600 pasangan stas
 test('setiap stasiun bisa mencapai JIS, paling banyak dengan 5 KA', () => {
   for (const a of ALFA) {
     if (a == 'JIS' || a == 'BST') continue; // BST: KA Bandara tidak ikut di jaringan ini
+    if (STL[a].every((k) => 'GD'.includes(k))) continue; // tiba di Purwakarta pukul 17.26, terlalu sore untuk JIS
     assert.ok(earliest(netOf(detour(a, 'JIS')), a, 'JIS', 300, { legs: 5 }), a);
   }
 });

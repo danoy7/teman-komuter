@@ -25,6 +25,7 @@ const SHORT = {
   psr: 'pasar',
   bks: 'bekasi',
   bgr: 'bogor',
+  bdg: 'bandung',
   dpk: 'depok',
   tng: 'tangerang',
   mgr: 'manggarai',

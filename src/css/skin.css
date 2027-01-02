@@ -497,14 +497,14 @@ li.more .si {
   font-weight: 600;
   cursor: pointer;
 }
-/* Layar sangat sempit: dua baris, supaya tiap tombol tetap selebar 44 px */
-@media (max-width: 350px) {
+/* Sepuluh lin dalam dua baris, lima sebaris, supaya tiap tombol tetap selebar 44 px */
+@media (max-width: 560px) {
   #mpf button,
   #pkf button {
-    flex-basis: 22%;
+    flex-basis: 18%;
   }
 }
-/* Ponsel: lebar baris dipakai kedelapan lin; mengetuk lagi lin yang dipilih menampilkan semua. */
+/* Ponsel: "Semua" disembunyikan; mengetuk lagi lin yang dipilih menampilkan semua. */
 #mpf button:first-child {
   display: none;
 }

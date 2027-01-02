@@ -326,7 +326,7 @@ await check('daftar lin: siluet KA per jam, jam ini ditandai', async () => {
   const p = await lama('07:58:00', '2027-01-06', {}, layar);
   await p.click('#mn [data-m=vl]');
   await p.waitForSelector('.lsp');
-  assert.equal(await p.locator('.lsp').count(), 8);
+  assert.equal(await p.locator('.lsp').count(), 10);
   const jam = () => p.locator('.lnc[data-l=K] .lsp .on').getAttribute('data-h');
   assert.equal(await jam(), '7');
   await p.clock.fastForward('00:03:00');

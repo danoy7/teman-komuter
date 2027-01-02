@@ -227,7 +227,9 @@ function go() {
       : nextInfo(a, b, LT, hi);
     S.textContent = AR
       ? `Tidak ada perjalanan yang tiba sebelum pukul ${fm(T3)}.`
-      : 'Tidak ada jadwal pada rentang waktu ini.' + text;
+      : endOf(a, b, all)
+        ? 'Tidak ada jadwal pada rentang waktu ini.' + text
+        : 'Perjalanan ini tidak bisa selesai dalam satu hari dengan jadwal yang ada.'; // mis. Garut ke Merak
     S.className = 'n nil';
     // Waktu pindah 10 menit bisa menjadi sebabnya, jadi tetap dapat diubah dari sini
     o.innerHTML =

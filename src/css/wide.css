@@ -111,6 +111,12 @@
       display: none;
     }
   }
+  /* "Semua" dan sepuluh lin belum muat sebaris: dua baris yang seimbang */
+  @media (min-width: 1180px) and (max-width: 1399px) {
+    #vp #mpf button:nth-child(n) {
+      flex: 1 0 15%;
+    }
+  }
   .mpw {
     flex: 1;
     min-height: 0;
