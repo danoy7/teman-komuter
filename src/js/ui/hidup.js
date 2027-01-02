@@ -114,6 +114,14 @@ function tempat(teks, kec) {
     .join('');
 }
 
+// Fitur "Simpan rute" sudah dihapus: bersihkan sisa data lamanya dari perangkat.
+try {
+  localStorage.removeItem('jkrl_fav');
+} catch (e) {}
+
+// Safari di iPhone baru menampilkan gaya :active bila ada pendengar sentuhan.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 // ---- Pasang di Layar Utama: Safari menghapus data situs yang 7 hari tidak dibuka, aplikasi di Layar Utama tidak ----
 // Ditawarkan di ponsel mulai hari kedua, atau begitu ada favorit atau catatan, sampai ditutup. Di iPhone datanya
 // terpisah dari Safari, jadi yang sudah punya favorit diberi tahu untuk menyimpannya lagi.

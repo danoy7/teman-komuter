@@ -10,7 +10,7 @@ export function departures(o, trips) {
   trips.forEach((t) => {
     const i = t.st.findIndex((z) => z[0] == o && z[1] != null);
     if (i < 0 || i == t.st.length - 1) return;
-    const e = t.st[t.st.length - 1];
+    const e = t.st.at(-1);
     const nx = THR[t.no] && by.get(THR[t.no]);
     // KA lanjutan yang kembali ke stasiun ini, atau ke stasiun yang sudah dilewati, tidak disebut.
     const akhir = nx && last(nx)[0];

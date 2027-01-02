@@ -128,7 +128,7 @@ function timeLine() {
   const lain =
     DAY == autoDay() ? '' : DAY == 'L' ? ' · Jadwal Akhir Pekan/Libur' : ' · Jadwal Hari Kerja';
   const [kini, nanti] = dayNames();
-  // Pukul 00.00–02.59 tanggalnya masih tanggal kemarin, jadi disebut malamnya
+  // Pukul 00.00–01.59 tanggalnya masih tanggal kemarin, jadi disebut malamnya
   const hari =
     VDATE || nanti == 'Besok'
       ? dateShort(viewDate())

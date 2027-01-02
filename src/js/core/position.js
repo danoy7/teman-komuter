@@ -17,7 +17,7 @@ export function positions(trips, n, dwell = 0) {
   const out = [];
   for (const t of trips) {
     const s = t.st.filter((z) => z[1] != null);
-    if (n < s[0][1] || n > s[s.length - 1][1]) continue;
+    if (n < s[0][1] || n > s.at(-1)[1]) continue;
     let k = 0;
     while (k < s.length - 2 && s[k + 1][1] <= n) k++;
     const [a, m0] = s[k];

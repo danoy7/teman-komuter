@@ -201,7 +201,10 @@
                       ><button data-t="b" type="button">Besok</button
                       ><button data-t="l" type="button">Tanggal Lain</button>
                     </div>
-                    <label id="dtl" hidden>Tanggal Berangkat<input id="dt" type="date" /></label>
+                    <label id="dtl" hidden
+                      >Tanggal Berangkat<input id="dt" type="date" aria-describedby="dte"
+                    /></label>
+                    <span class="dayn" id="dte" role="status"></span>
                     <span class="lbl dyj">Jenis Jadwal</span>
                     <div class="seg sm" id="day" role="group" aria-label="Jenis hari">
                       <button data-d="K" type="button">Hari Kerja</button
@@ -449,9 +452,9 @@
             </p>
             <p>
               <b>Lin Dhoho dan Penataran</b>: sebagian KA berganti nomor di Kertosono, tetapi Anda
-              tetap di kereta. Waktu tiba di Kertosono pada KA itu tidak tercantum di jadwal resmi;
-              yang tampil waktu berangkatnya. Sebaliknya di Surabaya Pasar Turi pada KA 468/469 dan
-              472/473: yang tampil waktu tibanya.
+              tetap di kereta. Waktu tiba di Kertosono pada KA itu, dan di Surabaya Pasar Turi pada
+              KA 468/469 dan 472/473, tidak tercantum di jadwal resmi; yang tampil waktu
+              berangkatnya.
             </p>
             <p>Aplikasi ini tidak menampilkan tarif; lihat saluran resmi KAI Commuter.</p>
           </details>

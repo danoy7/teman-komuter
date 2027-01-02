@@ -375,6 +375,7 @@ body:has(main:not(.booting)) .hd {
 .hi img {
   width: min(12.8rem, 100%); /* garis relnya berhenti sebelum badan KA */
   height: auto;
+  max-height: 2rem; /* Safari: gambar yang gagal dimuat menjadi kotak selebar itu */
 }
 .hi small {
   /* tagline; tinggi kepala tetap sama */

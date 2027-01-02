@@ -26,7 +26,16 @@ function kabar(a, b, hi, hari, auto) {
   if (n < 720) return '';
   const malam = n >= 1200;
   const iso = addDays(opDate(), 1);
-  const k = [a, b, iso, hari, auto, malam ? hi : Math.floor(n / 5), n < 1440].join();
+  const k = [
+    a,
+    b,
+    iso,
+    hari,
+    auto,
+    malam ? hi : Math.floor(n / 5),
+    n < 1440,
+    LS.get('lega', 0),
+  ].join();
   if (KBR.k == k) return KBR.h;
   const ujung = (x, y) => endOf(x, y, langsung(x, y, opDate(), hari));
   let h = '';
