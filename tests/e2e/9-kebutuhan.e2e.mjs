@@ -423,19 +423,105 @@ await check(
     await p.click('#vp [data-w="Jabodetabek"]');
     assert.equal(await p.locator('.ms').count(), 134);
     await p.click('#vp [data-w="Yogyakarta"]');
-    // Mengetik nama mencari di semua wilayah; memilihnya memindahkan wilayah
+    // Mengetik nama hanya mencari di wilayah yang dipilih; wilayah lain disebut dan tinggal dipilih
     await p.click('#mn [data-m="vs"]');
     await p.click('#ps');
     assert.equal(await p.locator('#pkf button').count(), 3);
     await p.fill('#pkq', 'sidoarjo');
     const baris = p.locator('#pkl [data-c="SDA"]').first();
-    assert.match(await baris.innerText(), /Jawa Timur/);
+    assert.equal(await baris.count(), 0);
+    assert.match(await p.innerText('#pkl'), /Tidak ada di Yogyakarta, tetapi ada di Jawa Timur/);
+    await p.click('#pk [data-w="Jawa Timur"]');
     await baris.click();
     await p.waitForSelector('#pbd .fbr');
     assert.equal(await p.evaluate(() => JSON.parse(localStorage.jkrl_wil)), 'Jawa Timur');
     await p.context().close();
   },
 );
+
+await check('wilayah: pencarian stasiun dan rute tidak melewati batas wilayah', async () => {
+  const p = await buka('08:00:00', '2027-01-04', {
+    last: { a: 'BBT', b: 'SGU' },
+    wil: 'Jawa Timur',
+  });
+  const rute = () => p.$$eval('#a, #b', (l) => l.map((e) => e.dataset.c));
+  const isi = () => p.$$eval('#pkl [data-c]', (l) => l.map((e) => e.dataset.c));
+  const tik = async (q) => {
+    await p.fill('#pkq', q);
+    await p.waitForFunction(() => document.querySelector('#pkl').children.length);
+  };
+  // "pasar" hanya Surabaya Pasar Turi, bukan Pasar Minggu atau Pasar Senen
+  await p.click('#b');
+  await tik('pasar');
+  assert.deepEqual(await isi(), ['SBI']);
+  // Tujuan mengikuti wilayah asalnya: pilihan wilayah tidak ditawarkan, dan alasannya disebut
+  assert.equal(await p.locator('#pk .wil').isVisible(), false);
+  for (const q of ['bekasi', 'lempuyangan']) {
+    await tik(q);
+    assert.deepEqual(await isi(), []);
+    assert.match(await p.innerText('#pkl'), /tidak tersambung dengan stasiun asal/);
+  }
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !history.state.pk);
+  // Asal di wilayah lain: tujuannya langsung ditanyakan; batal berarti rute lama tetap
+  const asalBekasi = async () => {
+    await p.click('#a');
+    await p.click('#pk [data-w="Jabodetabek"]');
+    await tik('bekasi');
+    await p.click('#pkl [data-c="BKS"]');
+    await p.waitForFunction(() => document.querySelector('#pkt').textContent == 'Stasiun Tujuan');
+    assert.match(await p.innerText('#pk'), /Bekasi ada di Jabodetabek\. Pilih tujuan/);
+    await tik('gubeng');
+    assert.deepEqual(await isi(), []);
+  };
+  await asalBekasi();
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#pk', { state: 'hidden' });
+  await p.waitForFunction(() => !history.state.pk);
+  assert.deepEqual(await rute(), ['BBT', 'SGU']);
+  await asalBekasi();
+  await tik('sudirman');
+  await p.click('#pkl [data-c="SUD"]');
+  await p.waitForSelector('#pk', { state: 'hidden' });
+  assert.deepEqual(await rute(), ['BKS', 'SUD']);
+  await p.click('#go');
+  await p.waitForSelector('#o .r');
+  // Dari Per Stasiun: asal di wilayah lain juga menanyakan tujuannya dahulu
+  await p.click('#mn [data-m="vs"]');
+  await p.click('#ps');
+  await p.click('#pk [data-w="Yogyakarta"]');
+  await p.click('#pkl [data-c="YK"]');
+  await p.waitForSelector('#pk', { state: 'hidden' });
+  await p.click('#dari');
+  await p.waitForSelector('#pk:not([hidden])');
+  await tik('palur');
+  await p.click('#pkl [data-c="PL"]');
+  await p.waitForSelector('#pk', { state: 'hidden' });
+  assert.deepEqual(await rute(), ['YK', 'PL']);
+  await p.context().close();
+});
+
+await check('label Asal dan Tujuan tidak tertutup ikon lin, di lebar apa pun', async () => {
+  const p = await buka('08:00:00', '2027-01-04', { last: { a: 'WO', b: 'SGU' } });
+  for (const width of [320, 360, 402, 1280]) {
+    await p.setViewportSize({ width, height: 800 });
+    const tindih = await p.$$eval(
+      '#a, #b',
+      (l) =>
+        l.filter((e) => {
+          const r = document.createRange();
+          r.selectNodeContents(e.querySelector('small'));
+          const [x, y] = [
+            r.getBoundingClientRect(),
+            e.querySelector('.ics').getBoundingClientRect(),
+          ];
+          return x.right > y.left && x.left < y.right && x.bottom > y.top && x.top < y.bottom;
+        }).length,
+    );
+    assert.equal(tindih, 0, `lebar ${width}`);
+  }
+  await p.context().close();
+});
 
 await check(
   'wilayah: rute yang tidak tersambung dijelaskan, dan KA YIA disebut dengan waktunya',

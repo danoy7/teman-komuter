@@ -47,10 +47,10 @@
 }
 /* Peta di atas formulir memberi tempat bagi baris kabar */
 main:has(#aw > .kbr, #aw > .sar) .pta {
-  --atas: 620px;
+  --atas: 568px;
 }
 #vc:has(#nban > *):has(#aw > .kbr, #aw > .sar) .pta {
-  --atas: 676px;
+  --atas: 624px;
 }
 .kbr span b {
   font-size: var(--f-md);

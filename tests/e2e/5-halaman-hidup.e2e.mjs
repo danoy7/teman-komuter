@@ -19,7 +19,7 @@ import {
 await check('sambutan: hanya untuk pengguna baru, dan hilang setelah ditutup', async () => {
   const p = await fresh('07:10:00', '2026-12-08', { viewport: { width: 375, height: 667 } });
   await p.waitForSelector('.sapa');
-  assert.equal(await p.locator('.baru').count(), 0);
+  assert.equal(await p.locator('#vc .baru').count(), 0);
   await p.click('#sp2');
   await p.click('#pkl li[data-c="TB"]');
   // Tujuan langsung ditanyakan; bila ditutup, sambutannya menawarkan lagi
@@ -35,23 +35,22 @@ await check('sambutan: hanya untuk pengguna baru, dan hilang setelah ditutup', a
   await p.reload();
   await p.waitForSelector('main:not(.booting)');
   await p.waitForSelector('.posk');
-  assert.equal(await p.locator('.sapa, .baru').count(), 0);
+  assert.equal(await p.locator('.sapa, #vc .baru').count(), 0);
   await p.context().close();
 });
 
-await check('Hal Baru pada Aplikasi: tampil untuk pengguna lama sampai ditutup', async () => {
+await check('Hal Baru pada Aplikasi: hanya di Bantuan, tidak di halaman utama', async () => {
   const p = await buka('07:10:00', '2026-12-08', { last: { a: 'BKS', b: 'SUD' } });
-  await p.waitForSelector('.baru');
-  assert.equal(await p.textContent('.baru summary'), 'Hal Baru pada Aplikasi');
+  await p.waitForSelector('.posk');
+  assert.equal(await p.locator('#vc .baru').count(), 0);
   assert.match(await p.textContent('#vc [data-foot]'), /Aplikasi tidak resmi/);
   assert.match(await p.textContent('#vc [data-foot]'), /Versi \d+\.\d+(\.\d+)?$/);
   assert.equal(await p.locator('.sapa').count(), 0);
-  await p.reload();
-  await p.click('.baru [data-tutup]');
-  assert.equal(await p.locator('.baru').count(), 0);
-  await p.reload();
-  await p.waitForSelector('.posk');
-  assert.equal(await p.locator('.baru').count(), 0);
+  await p.locator('[data-go=vh]').first().click();
+  const b = p.locator('#vh .baru');
+  assert.equal(await b.locator('li').first().isVisible(), false);
+  await b.locator('summary').click();
+  assert.equal(await b.locator('li').first().isVisible(), true);
   await p.context().close();
 });
 

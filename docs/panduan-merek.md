@@ -74,7 +74,7 @@ langsung, token mati, dan pasangan warna yang kontrasnya kurang.
 | `--yel`           | `#ffb800`             | Posisi KA, bintang, angka baru; teks di atasnya selalu `--tx`      |
 | `--yel-m`         | `#ffe38f`             | Awal gradasi baris pengumuman (ke `--yel`); teks di atasnya `--tx` |
 | `--ungu`          | `#6a4cc7`             | Lencana "Paling dekat" dengan jam tiba                             |
-| `--ac`            | `#14b4c8`             | Campuran tipis untuk latar Hal Baru dan saran; bukan untuk teks    |
+| `--ac`            | `#14b4c8`             | Campuran tipis untuk latar sambutan dan saran; bukan untuk teks    |
 | `--okbg`          | campuran `--ok` 10%   | Latar KA berikutnya                                                |
 | `--warnbg`        | campuran `--warn` 12% | Latar KA terakhir, "Segera", dan peringatan; teksnya `--warn`      |
 

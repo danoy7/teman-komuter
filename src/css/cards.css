@@ -588,6 +588,13 @@ details.pre > summary {
   }
 }
 
+/* Lima lin atau lebih tidak muat di samping "Tujuan" di ponsel mana pun */
+.route .ics:has(> :nth-child(5)) {
+  grid-area: 3 / 1 / 4 / -1;
+  justify-self: start;
+  margin-bottom: 0;
+}
+
 /* Panduan awal: satu baris dengan tombol tutup */
 /* dua tombol tidak muat sebaris dengan tulisannya */
 .tour:has(#basb:not([hidden])) {

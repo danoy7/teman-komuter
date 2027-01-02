@@ -151,6 +151,7 @@ function go() {
     R = [...R, ...X].sort((p, q) => (AR ? q.y - p.y : p.x - q.x || p.y - q.y));
   }
   let J = [];
+  const dekat = (l) => `${l.length} jadwal, dari yang waktu tibanya paling dekat`;
   // Sudah telanjur naik: KA yang sedang berjalan di rute ini (ui/perjalanan.js)
   const dalam =
     AUTO && !AR && isToday()
@@ -189,9 +190,7 @@ function go() {
       if (r === l && !LT.some((j) => j.dep > l.x))
         r.badge = ['lo', endOf(a, b, all).x > l.x ? 'Langsung Terakhir' : 'KA Terakhir'];
     });
-    S.textContent = AR
-      ? `${R.length} jadwal, dari yang waktu tibanya paling dekat`
-      : `${R.length} jadwal`;
+    S.textContent = AR ? dekat(R) : `${R.length} jadwal`;
     o.innerHTML =
       palang((R.some((r) => r.jn) ? longgar() : '') + dalam) +
       listHead +
@@ -211,9 +210,11 @@ function go() {
     S.textContent =
       GV == '2'
         ? `${J.length} rute dengan pindah KA`
-        : all.length
-          ? `Tidak ada KA langsung pada waktu ini${nd ? `; berikutnya pukul ${fm(nd.x)}` : ''}. Pilihan dengan pindah KA:`
-          : 'Tidak ada KA langsung. Pilihan dengan pindah KA:';
+        : J.some((x) => x.legs.length == 1) // Tiba Sebelum: KA langsungnya tiba lebih dari 1 jam sebelum batasnya
+          ? dekat(J)
+          : all.length
+            ? `Tidak ada KA langsung pada waktu ini${nd ? `; berikutnya pukul ${fm(nd.x)}` : ''}. Pilihan dengan pindah KA:`
+            : 'Tidak ada KA langsung. Pilihan dengan pindah KA:';
     // Saran berangkat paling lambat bisa jadi KA terakhir juga: cukup disebut sekali.
     const isEnd = (z) => z.dep == endOf(a, b, all)?.x;
     let last = '';

@@ -36,7 +36,7 @@ $('pkn').onclick = async () => {
     const { stations } = await geoData();
     if (PK != p) return; // pemilih sudah ditutup
     NEAR = nearest([at.coords.latitude, at.coords.longitude], stations);
-    const [c, d] = NEAR.find((x) => STL[x[0]]);
+    const [c, d] = NEAR.find(([x]) => STL[x] && (!PK.kunci || wilSt(x) == WIL));
     wilayah(wilSt(c));
     nearMsg(
       d > FAR_KM
@@ -74,15 +74,17 @@ $('pku').onclick = () => {
 };
 
 function pkRow(c, d) {
-  return `<li role="option" tabindex="-1" data-c="${c}"${PK && PK.cur == c ? ' aria-selected="true"' : ''}><span class="nm"><b>${esc(N[c])}</b><small>${esc(scode(c))}${wilSt(c) == WIL ? '' : ' · ' + wilSt(c)}${d >= 0 ? ' · ' + kmTxt(d) : ''}</small></span><span class="ics">${dots(c)}${modes(c)}</span></li>`;
+  return `<li role="option" tabindex="-1" data-c="${c}"${PK && PK.cur == c ? ' aria-selected="true"' : ''}><span class="nm"><b>${esc(N[c])}</b><small>${esc(scode(c))}${d >= 0 ? ' · ' + kmTxt(d) : ''}</small></span><span class="ics">${dots(c)}${modes(c)}</span></li>`;
 }
 
 function pkRender() {
   const raw = $('pkq').value;
   const q = norm(raw);
-  PKW.hidden = $('pkf').hidden = $('pka').hidden = !!q && !PKF; // sisakan tempat untuk hasil saat papan ketik terbuka
-  // Mengetik nama mencari di semua wilayah
-  const ok = (c) => (q || wilSt(c) == WIL) && (!PKF || stl(c).includes(PKF)) && !(PK && PK.ex == c);
+  PKW.hidden = !!PK?.kunci;
+  $('pkf').hidden = $('pka').hidden = !!q && !PKF; // sisakan tempat untuk hasil saat papan ketik terbuka
+  // Hanya stasiun di wilayah yang dipilih, juga saat mengetik nama
+  const sini = (c) => wilSt(c) == WIL && !(PK && PK.ex == c);
+  const ok = (c) => sini(c) && (!PKF || stl(c).includes(PKF));
   let h = '';
   if (!q && NEAR) {
     const r = NEAR.filter((x) => STL[x[0]] && ok(x[0])).slice(0, 4);
@@ -107,15 +109,20 @@ function pkRender() {
   let [best, list] = find(ok);
   if (best > 0 && list.length) h += `<li class="gh">Mungkin Maksud Anda</li>`;
   if (!list.length && PKF) {
-    [best, list] = find((c) => !(PK && PK.ex == c));
+    [best, list] = find(sini);
     if (list.length)
       h += `<li class="gh">Tidak ada di ${esc(LINES[PKF].name)}. ${best > 0 ? 'Yang mirip' : 'Ada'} di lin lain:</li>`;
   }
   // Nama tempat (core/tempat.js), sesudah stasiun yang tepat dan mendahului nama yang hanya mirip
-  const t = (q && SIAP?.tempat(raw, PK?.ex)) || '';
+  const t = (q && WIL == WILS[0] && SIAP?.tempat(raw, PK?.ex)) || '';
+  // Namanya tepat, tetapi di wilayah lain
+  const lain =
+    best && !t ? WILS.filter((w) => ALFA.some((c) => wilSt(c) == w && !matchName(raw, N[c]))) : [];
   const s = list.map((c) => pkRow(c)).join('');
   h = t && best ? t : h + s + t;
-  if (!list.length && !t)
+  if (lain.length)
+    h = `<li class="gh">Tidak ada di ${WIL}, tetapi ada di ${lain.join(' dan ')}. ${PK?.kunci ? 'Wilayahnya tidak tersambung dengan stasiun asal.' : 'Pilih wilayahnya di atas.'}</li>`;
+  else if (!list.length && !t)
     h += `<li class="gh">Stasiun tidak ditemukan</li><li class="pk0"><p>Periksa ejaannya. Aplikasi ini hanya memuat stasiun Commuter Line, bukan stasiun MRT, LRT, atau KA jarak jauh.</p><button class="ghost" type="button">Hapus Pencarian</button></li>`;
   $('pkl').innerHTML = h;
   $('pks').scrollTop = 0;
@@ -140,13 +147,15 @@ if (VV) for (const t of ['resize', 'scroll']) VV.addEventListener(t, () => PK &&
 // Papan ketik langsung dibuka hanya di komputer; di layar sentuh ia menutupi separuh daftar.
 const KEYS = matchMedia('(hover: hover) and (pointer: fine)');
 
-function openPicker(title, cur, ex, cb) {
-  PK = { cb, ex, cur, back: document.activeElement, y: window.scrollY };
+// asal: stasiun yang wilayahnya harus diikuti (rute hanya ada di dalam satu wilayah).
+function openPicker(title, cur, ex, cb, asal, ket = '') {
+  if (asal) wilayah(wilSt(asal));
+  PK = { cb, ex, cur, kunci: asal, back: document.activeElement, y: window.scrollY };
   $('pkt').textContent = title;
   $('pkq').value = '';
   setPkf('');
   NEAR = null;
-  nearMsg('');
+  nearMsg(ket);
   $('pk').hidden = false;
   PK.h = histPush({ pk: 1 });
   document.body.classList.add('noscroll');

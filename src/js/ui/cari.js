@@ -15,22 +15,31 @@ function setRoute(a, b) {
   setStp(B, b);
   if (!LZ) awUi();
 }
+const pakaiRute = (a, b) => {
+  setRoute(a, b);
+  if (LZ) keHasil(); // hasilnya langsung diperbarui dan formulirnya menciut lagi
+};
+// baru: asal a ada di wilayah lain, jadi baru dipakai sesudah tujuannya dipilih di wilayah yang sama
+const pilihTujuan = (a, baru) =>
+  openPicker(
+    'Stasiun Tujuan',
+    cb(),
+    baru && a,
+    (c) => pakaiRute(c == a ? cb() : a, c),
+    a,
+    baru ? `${N[a]} ada di ${wilSt(a)}. Pilih tujuan di wilayah yang sama.` : '',
+  );
 A.onclick = () =>
   openPicker('Stasiun Asal', ca(), null, (c) => {
-    if (c == cb()) setStp(B, ca());
-    setStp(A, c);
-    gantiRute();
+    if (wilSt(c) == wilSt(cb())) return pakaiRute(c, c == cb() ? ca() : cb());
+    // Pemilih berikutnya dibuka sesudah entri riwayat pemilih ini selesai ditutup
+    const f = () => pilihTujuan(c, true);
+    if (HOK) window.addEventListener('popstate', f, { once: true });
+    else f();
   });
-B.onclick = () =>
-  openPicker('Stasiun Tujuan', cb(), null, (c) => {
-    if (c == ca()) setStp(A, cb());
-    setStp(B, c);
-    gantiRute();
-  });
+B.onclick = () => pilihTujuan(ca());
 // Hasil yang sedang tampil, atau KA berikutnya di layar awal, mengikuti pilihan baru.
 const refresh = () => (LZ ? go() : awUi());
-// Rute diganti saat hasil tampil: hasilnya langsung diperbarui dan formulirnya menciut lagi.
-const gantiRute = () => (LZ ? keHasil() : awUi());
 // Umpan balik singkat pada ikon yang baru ditekan
 const goyang = (e, ...transform) =>
   CALM.matches || e.animate({ transform }, { duration: 200, easing: 'ease-out' });

@@ -440,7 +440,7 @@ await check(
 );
 
 await check(
-  'peta di atas formulir: paling banyak empat gambar peta, dan kartu utama tidak tertutup menu',
+  'peta di atas formulir: paling banyak empat gambar peta; jam, nomor, dan arah KA di atas menu',
   async () => {
     // Dari Cikarang, tujuan KA-nya "Kampung Bandan via Manggarai", dua baris di layar sempit
     for (const [width, height, a = 'BKS', nama = 'Bekasi'] of [
@@ -466,12 +466,10 @@ await check(
       const peta = await p.locator('#ptx').boundingBox();
       const st = await p.locator(`#ptx .ms[aria-label="Stasiun ${nama}"]`).boundingBox();
       assert.ok(st.x > peta.x && st.x + st.width < peta.x + peta.width, 'stasiun asal terlihat');
-      const kartu = await p.locator('#aw .uta').boundingBox();
+      // Garis posisi KA di bagian bawah kartu boleh tertutup sampai halaman digulir
+      const garis = await p.locator('#aw .uta .posg').boundingBox();
       const menu = await p.locator('#mn').boundingBox();
-      assert.ok(
-        kartu.y + kartu.height <= menu.y + 1,
-        `${width}x${height}: ${kartu.y + kartu.height} > ${menu.y}`,
-      );
+      assert.ok(garis.y <= menu.y + 1, `${width}x${height}: ${garis.y} > ${menu.y}`);
       await p.context().close();
     }
   },

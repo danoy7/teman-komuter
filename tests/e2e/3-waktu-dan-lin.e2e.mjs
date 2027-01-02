@@ -10,6 +10,7 @@ import {
   fakeTiles,
   fresh,
   jam,
+  lama,
   openForm,
   server,
   tenang,
@@ -840,6 +841,7 @@ await check(
     await p.waitForSelector('#ptx .mt', { state: 'attached' });
     assert.match(await p.textContent('#ptb'), /^\s*\d+ KA berjalan · perkiraan\s*Buka Peta ›/);
     assert.ok(await p.isVisible('.pta > a[href*="openstreetmap.org/copyright"]'));
+    assert.ok((await p.$eval('#pta', (e) => e.offsetHeight)) >= 200, 'tinggi peta');
     // Tombol utama dan jam KA terdekat terlihat tanpa menggulir
     const bawah = (s) => p.$eval(s, (e) => e.getBoundingClientRect().bottom);
     const menu = await p.$eval('#mn', (e) => e.getBoundingClientRect().top);
@@ -1064,6 +1066,24 @@ await check(
     await p.context().close();
   },
 );
+
+await check('Tiba Sebelum: KA langsung tidak disebut pindah KA', async () => {
+  const p = await lama('17:10:00', '2027-01-02', { last: { a: 'BBT', b: 'SBI' } });
+  await waktu(p);
+  await p.click('#tmk [data-k="a"]');
+  await p.fill('#t3', '19:15');
+  await p.click('#go');
+  assert.equal(await p.textContent('#s'), '2 jadwal, dari yang waktu tibanya paling dekat');
+  assert.match(await p.locator('#o').innerText(), /KA 464[^]*14\.38[^]*KA 470/);
+  // Rute yang memang harus pindah KA tetap disebut begitu
+  const q = await lama('17:10:00', '2027-01-04', { last: { a: 'BKS', b: 'BOO' } });
+  await waktu(q);
+  await q.click('#tmk [data-k="a"]');
+  await q.click('#go');
+  assert.match(await q.textContent('#s'), /^Tidak ada KA langsung\. Pilihan dengan pindah KA:$/);
+  await p.context().close();
+  await q.context().close();
+});
 
 await check(
   'rute jauh: ke JIS dengan 4 KA, dan Tiba Sebelum untuk perjalanan lebih dari 3 jam',

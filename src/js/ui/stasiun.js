@@ -20,12 +20,13 @@ function stInfo() {
 // Stasiun ini menjadi asal pencarian; langkah berikutnya tinggal memilih tujuan.
 $('dari').onclick = () => {
   const c = PS.dataset.c;
-  setRoute(c, cb() == c ? ca() : cb());
+  const sama = wilSt(c) == wilSt(cb());
+  if (sama) setRoute(c, cb() == c ? ca() : cb());
   showV('vc');
   refresh();
   foldForm(false);
   B.focus({ preventScroll: true });
-  B.click();
+  pilihTujuan(c, !sama);
 };
 
 // $('pbd')._sig kosong = layarnya baru dibuka atau stasiunnya diganti: urutan arah dan jam pilihan mulai lagi.

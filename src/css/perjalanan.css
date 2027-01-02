@@ -251,10 +251,9 @@ main:has(#vj:not([hidden])) #jb {
   min-height: 44px;
 }
 
-/* Petunjuk, sambutan, dan Hal Baru */
+/* Petunjuk dan sambutan */
 .tip,
-.sapa,
-.baru {
+.sapa {
   position: relative;
   margin: 0 0 12px;
   padding: 10px 14px;
@@ -327,18 +326,6 @@ main:has(#vj:not([hidden])) #jb {
   background: var(--pilih);
   color: var(--hl);
   font-size: var(--f-md);
-  font-weight: 600;
-  cursor: pointer;
-}
-.baru {
-  padding-block: 0;
-}
-#vc.fold .baru {
-  display: none; /* memberi tempat untuk hasil pencarian */
-}
-.baru summary {
-  padding: 10px 0;
-  min-height: 44px;
   font-weight: 600;
   cursor: pointer;
 }
