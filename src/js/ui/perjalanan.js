@@ -190,6 +190,8 @@ function start(legs) {
   pesan();
   segar();
   tampil();
+  if (!save())
+    pesan('Penyimpanan penuh atau diblokir. Jangan tutup aplikasi agar panduan tetap ada.');
 }
 const jaring = (a, b) => {
   const ts = today().filter(useful(a, b));

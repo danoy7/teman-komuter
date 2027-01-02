@@ -123,6 +123,7 @@ const core = [
   'markSlower',
   'network',
   'detour',
+  'firstResort',
   'lastResort',
   'earliest',
   'bestJourney',

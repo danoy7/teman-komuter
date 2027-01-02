@@ -274,6 +274,15 @@ export function lastResort(net, full, a, b, Z, opt = {}) {
   return journeys(full, a, b, L + 1, 3000, opt).map((j) => ({ ...j, after: L }));
 }
 
+// Dini hari KA masih jarang: rute memutar yang berangkat sebelum pukul 06.00 dan tiba sedikitnya 20 menit lebih awal
+// daripada semua pilihan biasa (net) yang masih terkejar.
+export function firstResort(net, full, a, b, opt) {
+  const Z = journeys(net, a, b, 0, 720, opt);
+  return journeys(full, a, b, 0, 359, opt).filter(
+    (j) => !Z.some((z) => z.dep >= j.dep && z.arr < j.arr + 20),
+  );
+}
+
 // Waktu tunggu di setiap perpindahan.
 export const waits = (j) =>
   j.legs.slice(1).map((l, n) => l.t.st[l.i][1] - j.legs[n].t.st[j.legs[n].j][1]);

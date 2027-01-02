@@ -553,7 +553,7 @@ details.jg button {
 /* "menurut jadwal" hanya tampil bila muat sebaris, supaya tinggi kartu tetap */
 .posk small {
   display: flex;
-  flex: 1;
+  flex: 1 1 min-content;
   flex-wrap: wrap;
   gap: 0 4px;
   justify-content: flex-end;
@@ -639,10 +639,8 @@ details.jg button {
   display: none;
 }
 /* Baris "6 jadwal" dan tombol ini berdampingan, kecuali hurufnya sangat besar */
-@media (min-width: 19rem) {
-  .plh:not(:has(.lga)):has(.dlm) {
-    margin-top: -40px;
-  }
+.plh:not(:has(.lga)):has(.dlm) {
+  margin-top: clamp(-40px, (19rem - 100vw) * 99, 0px);
 }
 .lga {
   min-height: 44px;

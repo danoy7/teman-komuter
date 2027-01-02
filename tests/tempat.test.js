@@ -28,6 +28,8 @@ test('tempat: dicari dengan sebutan sehari-hari', () => {
   assert.deepEqual(nama('kota tua'), ['Kota Tua']);
   assert.deepEqual(nama('GBK'), ['Gelora Bung Karno']);
   assert.deepEqual(nama('blok m'), ['Blok M']);
+  assert.deepEqual(nama('lebak bulus'), ['Lebak Bulus']);
+  assert.deepEqual(nama('mrt'), ['MRT Jakarta']);
   assert.deepEqual(nama('tmii'), ['Taman Mini']);
   assert.deepEqual(nama('stasiun gambir'), ['Gambir']);
   assert.deepEqual(nama('kp melayu'), ['Kampung Melayu']);

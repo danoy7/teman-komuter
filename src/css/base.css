@@ -403,10 +403,10 @@ main {
 main.booting > :not(#boot) {
   display: none !important;
 }
-/* Sinyal lemah sampai berkas aplikasinya pun belum tiba: petunjuk ini tidak memerlukan skrip */
-#boot:not(.bootErr)::after {
-  content: 'Koneksi lambat? Muat ulang halaman ini jika terlalu lama.';
+/* Sinyal lemah sampai berkas aplikasinya pun belum tiba: tautan ini tidak memerlukan skrip */
+#boot a {
   display: block;
+  padding: 12px 0;
   visibility: hidden;
   animation: lambat 1ms 10s forwards;
 }

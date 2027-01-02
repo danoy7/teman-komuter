@@ -197,6 +197,8 @@ EVENTS = [
 ]
 TIME = re.compile(r"^(\d\d:\d\d|Ls|-)$")
 ALL = re.compile(r"\d\d:\d\d")
+# Waktu tiba di Surabaya Pasar Turi tidak ada di PDF ("Lanjut"); dari pemilik aplikasi, Januari 2027. KA itu berganti nomor di sana.
+TIBA_SBI = {"466/467": "06:30", "470/471": "14:38"}
 
 
 def row(no, pat, a, toks):
@@ -303,7 +305,7 @@ def penataran(path):
 
 def turi(path):
     """Arjonegoro dan Blorasura. Di Surabaya Pasar Turi PDF hanya memuat waktu berangkat ("Lanjut")."""
-    rows = []
+    rows, thr = [], {}
     for no, line, t in baris(path):
         k = "V" if "Arjonegoro" in line else "O"
         code = {n: c for c, n in STATIONS.items()}
@@ -312,8 +314,13 @@ def turi(path):
         pat = next(p for p in (k + "1", k + "2") if PATTERNS[p]["st"].index(a) < PATTERNS[p]["st"].index(b))
         st = PATTERNS[pat]["st"]
         assert len(t) == st.index(b) - st.index(a) + 1, (no, len(t))
-        rows.append(row(no, pat, a, t))
-    return rows
+        if no in TIBA_SBI:
+            n, (x, y) = st.index("SBI") - st.index(a), no.split("/")
+            rows += [row(x, pat, a, t[:n] + [TIBA_SBI[no]]), row(y, pat, "SBI", t[n:])]
+            thr[x] = y
+        else:
+            rows.append(row(no, pat, a, t))
+    return rows, thr
 
 
 def supas(path):
@@ -344,9 +351,9 @@ def jenggala(path):
 
 def main(yk, ya, w1, w2, w3, w4, w5, dst):
     d = json.load(open(dst, encoding="utf-8"))
-    (h, t1), (n, t2), (j, notes) = dhoho(w1), penataran(w2), jenggala(w5)
+    (h, t1), (n, t2), (v, t3), (j, notes) = dhoho(w1), penataran(w2), turi(w3), jenggala(w5)
     grup = {"Yogyakarta dan Prameks": (yogya(yk), 44), "Bandara YIA": (yia(ya), 50), "Dhoho": (h, 13),
-            "Penataran": (n, 13), "Arjonegoro dan Blorasura": (turi(w3), 9), "Supas": (supas(w4), 8), "Jenggala": (j, 13)}
+            "Penataran": (n, 13), "Arjonegoro dan Blorasura": (v, 11), "Supas": (supas(w4), 8), "Jenggala": (j, 13)}
     baru = []
     for nama, (r, jml) in grup.items():
         assert len(r) == jml, (nama, len(r))
@@ -357,7 +364,7 @@ def main(yk, ya, w1, w2, w3, w4, w5, dst):
     d["patterns"] = {**{k: v for k, v in d["patterns"].items() if v["line"] not in LINES}, **PATTERNS}
     have = {frozenset(e[:2]) for e in KM}
     d["distance"] = [e for e in d["distance"] if frozenset(e[:2]) not in have] + KM
-    d["through"] = {**{a: b for a, b in d["through"].items() if a not in old}, **t1, **t2}
+    d["through"] = {**{a: b for a, b in d["through"].items() if a not in old}, **t1, **t2, **t3}
     d["notes"] = {**{a: b for a, b in d["notes"].items() if a not in old}, **notes}
     nama = {e["name"] for e in EVENTS}
     d["events"] = [e for e in d["events"] if e["name"] not in nama] + EVENTS

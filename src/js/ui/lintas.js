@@ -203,7 +203,11 @@ function hwOptions(k) {
 function siluet(d) {
   const top = Math.max(...d.hours);
   const j = jamIni(d);
-  return `<div class="lsp" aria-hidden="true">${Array.from({ length: 22 }, (_, q) => q + 4)
+  const a = Math.min(
+    4,
+    d.hours.findIndex((v) => v),
+  ); // pukul 04.00, atau jam KA pertama bila lebih awal
+  return `<div class="lsp" aria-hidden="true">${Array.from({ length: 26 - a }, (_, q) => q + a)
     .map(
       (h) =>
         `<i data-h="${h}"${h == j ? ' class="on"' : ''} style="--v:${((d.hours[h] || 0) / top).toFixed(2)}"></i>`,

@@ -45,14 +45,30 @@ test('cuplikan sesuai PDF Yogyakarta, Bandara YIA, dan Wilayah 8', () => {
   assert.ok(T.filter((t) => t.line == 'Y').length == 34);
 });
 
-test('KA berganti nomor di Kertosono menjadi satu perjalanan', () => {
+test('KA berganti nomor di Kertosono dan Surabaya Pasar Turi menjadi satu perjalanan', () => {
   const jatim = Object.entries(THR).filter(([a]) => /^4\d\d$/.test(a));
-  assert.equal(jatim.length, 10);
+  assert.equal(jatim.length, 12);
   for (const [a, b] of jatim) {
-    assert.equal(T.find((t) => t.no == a).st.at(-1)[0], 'KTS');
+    assert.equal(T.find((t) => t.no == a).st.at(-1)[0], /^4[67]/.test(a) ? 'SBI' : 'KTS');
     assert.ok(TC.some((t) => t.no == `${a} → ${b}`));
   }
   assert.ok(direct('JG', 'KD', forDay(TC, 'K')).length >= 3);
+});
+
+test('Lin Arjonegoro: waktu tiba dan berangkat di Surabaya Pasar Turi dibedakan', () => {
+  for (const [a, b, tiba, lanjut] of [
+    ['466', '467', jam(6, 30), jam(6, 38)],
+    ['470', '471', jam(14, 38), jam(15, 17)],
+  ]) {
+    const ke = (x, y) => direct(x, y, trips, forDay(TC, 'K', DAY)).find((z) => z.t.no.includes(a));
+    assert.equal(ke('BBT', 'SBI').y, tiba);
+    assert.equal(ke('TES', 'SBI').y, tiba);
+    assert.equal(at(b, 'SBI'), lanjut);
+    // Sampai Sidoarjo tetap satu perjalanan, tanpa pindah KA
+    const z = ke('BBT', 'SDA');
+    assert.equal(z.t.no, `${a} → ${b}`);
+    assert.equal(z.y, at(b, 'SDA'));
+  }
 });
 
 test('Bandara YIA: pengenal sesuai arah dan waktu berangkat, Xpress tidak berhenti di Wates', () => {

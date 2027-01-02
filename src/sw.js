@@ -24,10 +24,25 @@ async function unduh(kunci, req) {
   return r;
 }
 // Berkas bernama berhash tidak pernah berubah isinya: salinan didahulukan.
-const berhash = async (req) => (await caches.match(req.url)) || unduh(req.url, req);
+const berhash = async (url, req = url) => (await caches.match(url)) || unduh(url, req);
+// Halaman dan version.json menyebut nama berkas berhashnya. Yang baru dipakai sesudah semua berkas itu tersimpan:
+// bila sinyal putus di tengah pembaruan, versi lama yang masih lengkap tetap bisa dibuka.
+async function lengkap(kunci, req) {
+  const r = await fetch(req);
+  if (!r.ok || r.redirected) return r;
+  const nama = (await r.clone().text()).match(/assets\/app\.\w+\.\w+|jadwal\.\w+\.json/g) || [];
+  await Promise.all(
+    nama.map(async (f) => {
+      const x = await berhash(self.registration.scope + (f[0] == 'j' ? 'data/' : '') + f);
+      if (!x.ok) throw Error(f);
+    }),
+  );
+  await (await caches.open(NAMA)).put(kunci, r.clone());
+  return r;
+}
 // Halaman, version.json, dan pemberitahuan: jaringan didahulukan.
 async function terbaru(e, kunci) {
-  const jaringan = unduh(kunci, e.request);
+  const jaringan = lengkap(kunci, e.request);
   e.waitUntil(jaringan.catch(() => {}));
   const batas = new Promise((ok) => setTimeout(ok, TUNGGU));
   const r = await Promise.race([jaringan, batas]).catch(() => {});
@@ -44,7 +59,7 @@ self.addEventListener('fetch', (e) => {
   const akar = self.registration.scope;
   if (method != 'GET' || !url.startsWith(akar)) return;
   const jalur = url.slice(akar.length).split(/[?#]/)[0];
-  if (/^(assets\/|data\/jadwal\.)/.test(jalur)) e.respondWith(berhash(e.request));
+  if (/^(assets\/|data\/jadwal\.)/.test(jalur)) e.respondWith(berhash(url, e.request));
   else if (/^data\//.test(jalur)) e.respondWith(terbaru(e, akar + jalur));
   else if (mode == 'navigate' && /^(index\.html)?$/.test(jalur)) e.respondWith(terbaru(e, akar));
 });

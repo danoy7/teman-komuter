@@ -17,11 +17,12 @@ function upcoming(a, b, n, max = 3) {
     ...journeys(netOf(a, b), a, b, n, n + SPAN, pindahFor(a, b)).filter(
       (j) => !R.length || unggul(a, b, all, air, j),
     ),
-    ...late.filter((j) => inn(j.dep)),
+    ...[...late, ...(n < 360 ? diniOf(a, b) : [])].filter((j) => inn(j.dep)),
   ];
   for (const j of js)
-    if (j.legs.length > 1) R.push({ x: j.dep, y: j.arr, jn: j });
-    else if (!all.some((z) => z.x == j.dep)) R.push({ ...j.legs[0], x: j.dep, y: j.arr });
+    if (j.legs.length > 1) R.push({ x: j.dep, y: j.arr, jn: j, alt: j.alt });
+    else if (!all.some((z) => z.x == j.dep))
+      R.push({ ...j.legs[0], x: j.dep, y: j.arr, alt: j.alt });
   R.sort((p, q) => p.x - q.x || p.y - q.y);
   const z = R[R.length - 1];
   if (z && z.x >= endOf(a, b, all).x && !late.some((j) => j.dep > z.x))
