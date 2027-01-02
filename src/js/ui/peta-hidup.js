@@ -163,7 +163,7 @@ function peta(P, n) {
   const rute = ruteKini();
   if (PT.sel) PST = null;
   const no = PT.sel || (!PST && PTUTUP != rute && anda?.t.no);
-  const h = PST ? kartuSt(PST, n) : no ? kartuKa(no, P, n) : '';
+  const h = PST ? kartuSt(PST, n) : no ? kartuKa(no, P, n) : PTUTUP == rute ? '' : kartuNanti(n);
   const e = $('mpi');
   if (h != PISI) {
     const f = document.activeElement;

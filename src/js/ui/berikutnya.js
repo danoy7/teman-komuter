@@ -34,16 +34,6 @@ let AWR = []; // KA Berikutnya, yang teratas lebih dulu
 const awTop = (k, z = AWR[0]) => (k ? SHOWN[k] : z && (z.jn?.legs || [z]));
 const ringkasRow = (x, y) =>
   `<div class="rkj"><b><span class="kjt"><span class="sr">Berangkat </span>${fm(x)}</span><span class="sr">, ${durTxt(x, y)}, </span><span aria-hidden="true">–</span><span class="kjt"><span class="sr">tiba </span>${fm(y)}</span></b><span class="cdn cd" data-x="${x}"></span></div>`;
-// Satu baris kabar, hanya bila perlu: malam hari KA terakhir, atau sejak siang jadwal besok yang berbeda.
-function kabar(a, b, R) {
-  const n = opMin(nowMin());
-  const akhir = n < 20 * 60 ? '' : lastRow(a, b, directOf(a, b, TK, TCK), R[R.length - 1].x);
-  if (akhir || !DAYAUTO || n < 720 || n >= 1440) return akhir;
-  const besok = addDays(opDate(), 1);
-  if (typeOf(besok) == DAY) return '';
-  const why = reasonOf(besok);
-  return `<div class="hidn">${IC.cal}<span>Besok <b>${esc(why || 'hari kerja')}</b>. Jadwalnya berbeda.</span></div>`;
-}
 // Seberapa sering KA datang pada jam ini, dan jenis waktunya: "KA tiap ±6 menit · jam sibuk"
 function irama(a, b, n) {
   const x = directOf(a, b, TK, TCK)
@@ -85,10 +75,10 @@ function awUi() {
   const [z0, ...lain] = R;
   let h = z0
     ? `<button type="button" class="r uta">${times(z0.x, z0.y)}${info(z0)}</button>` +
+      (SIAP ? SIAP.kabar(a, b, R[R.length - 1].x, DAY, DAYAUTO) : '') +
       (lain.length
         ? `<div class="rks">${lain.map((z) => `<button type="button" class="r">${ringkasRow(z.x, z.y)}${info(z)}</button>`).join('')}</div>`
-        : '') +
-      kabar(a, b, R)
+        : '')
     : '';
   if (on && !h) {
     const n = opMin(nowMin());

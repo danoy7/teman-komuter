@@ -389,7 +389,7 @@ await check('KA yang sedang berjalan dianimasikan di daftar perhentian', async (
   assert.equal(await p3.locator('#o details[open] .sgm').count(), 1);
   assert.match(
     await p3.textContent('#o details.r[open] details.pre > summary'),
-    /^KA menuju Citayam · perkiraan\. Stasiun sebelum Depok$/,
+    /^KA mendekati Citayam · perkiraan\. Stasiun sebelum Depok$/,
   );
   assert.equal(await p3.locator('#o details.r[open] .trs').count(), 0);
   assert.ok(

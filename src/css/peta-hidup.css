@@ -281,3 +281,10 @@
     max-height: 64px;
   }
 }
+
+/* Huruf sangat besar: nama KA turun baris, tidak terpotong */
+@media (max-width: 19rem) {
+  .ktd small {
+    white-space: normal;
+  }
+}

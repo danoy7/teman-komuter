@@ -467,7 +467,7 @@ function draw() {
       : (s.f == 'naik' && n >= s.dep) || (s.next && fresh)
         ? '<button type="button" class="ghost" data-y="tahan">KA Belum Datang</button>'
         : s.next
-          ? `<select aria-label="Samakan dengan stasiun sekarang"><option value="">Samakan: KA sekarang di …</option>${l.t.st
+          ? `<select aria-label="Samakan dengan stasiun sekarang"><option value="">Samakan Posisi KA</option>${l.t.st
               .map((x, q) =>
                 q > l.i && q < l.j && x[1] != null
                   ? `<option value="${q}">${at(x[0])}</option>`

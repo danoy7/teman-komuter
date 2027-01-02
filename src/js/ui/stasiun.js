@@ -96,7 +96,7 @@ function kaRow(r, { cls = '', attr = '', pula = '', sisa = true } = {}) {
   return `<details class="fbr${cls}" data-no="${esc(r.no)}"${r.thr ? ` data-l="${esc(r.thr.no)}"` : ''}${attr}${buka ? ' open' : ''}><summary><span class="fr1"><b class="ti">${r.k}</b><span class="fr2"><span class="dn">${dstHtml(r.dst)}<small>KA ${esc(r.no)} · tiba\u00a0${r.ar}${viaTag(r.via)}</small></span>${sisa ? `<span class="stt ${r.st[0]}">${stt(r.st[1])}</span>` : ''}${chips ? `<span class="tbt">${chips}</span>` : ''}</span></span></summary>${buka ? stopsAfter(r.no, r.thr?.no) : ''}</details>`;
 }
 const kepalaArah = (g) =>
-  `<div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div>`;
+  `<div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm').replace('role="img"', 'aria-hidden="true"')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div>`;
 // Arah yang sudah habis: KA pertama pada hari operasi berikutnya, yang jenis harinya bisa berbeda.
 function habis(g) {
   const iso = addDays(opDate(), 1);

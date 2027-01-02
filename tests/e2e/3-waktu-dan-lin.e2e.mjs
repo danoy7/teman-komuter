@@ -609,13 +609,23 @@ await check('KA terakhir untuk rute ini disebut di bawah hasil dan bisa dibuka',
   await p.context().close();
 });
 
-await check('layar awal: kepala menurut waktu, kartu utama, dan satu baris kabar', async () => {
-  // [waktu, tanggal, langit, kabar]
+await check('layar awal: kepala menurut waktu, kartu utama, dan kabar', async () => {
+  // [waktu, tanggal, langit, kabar]: rutenya sama, yang berubah hanya waktunya
   for (const [t, d, langit, kabar] of [
-    ['05:20:00', '2026-12-29', 'fajar', null],
-    ['13:05:00', '2026-12-31', 'siang', /^Besok libur nasional Tahun Baru 2027\. /],
-    ['17:20:00', '2027-01-03', 'senja', /^Besok hari kerja\. /],
-    ['20:40:00', '2026-12-29', 'malam', /^KA terakhir .*berangkat pukul \d\d\.\d\d/],
+    ['05:20:00', '2026-12-29', 'fajar', []],
+    [
+      '13:05:00',
+      '2026-12-31',
+      'siang',
+      [/^Besok libur nasional Tahun Baru 2027\. Jadwal rute ini (sama|berbeda)\.$/],
+    ],
+    ['17:20:00', '2027-01-03', 'senja', [/^Besok hari kerja\. Jadwal rute ini (sama|berbeda)\.$/]],
+    [
+      '20:40:00',
+      '2026-12-29',
+      'malam',
+      [/^KA terakhir .*berangkat pukul \d\d\.\d\d/, /^Besok pagi: .* mulai pukul 06\.00$/],
+    ],
   ]) {
     const p = await fresh(t, d);
     await p.waitForSelector('#aw .uta');
@@ -626,8 +636,9 @@ await check('layar awal: kepala menurut waktu, kartu utama, dan satu baris kabar
       await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--hd1')),
     );
     const k = p.locator('#aw .hidn');
-    assert.equal(await k.count(), kabar ? 1 : 0, t);
-    if (kabar) assert.match(await k.locator('span').textContent(), kabar);
+    assert.equal(await k.count(), kabar.length, t);
+    for (const [i, r] of kabar.entries())
+      assert.match(await k.nth(i).locator('span').textContent(), r);
     // Di kartu utama sisa waktunya di bilah penuh, jadi hurufnya tidak perlu besar; KA sesudahnya lebih ringkas
     const [sisa, jam, utama, baris] = await p.evaluate(() => {
       const q = (x) => document.querySelector(x);

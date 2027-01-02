@@ -82,7 +82,7 @@ await check('sudah di dalam KA: pilih KA-nya, lalu langsung dipandu', async () =
   const satu = p.locator('.dla button').first();
   assert.match(
     await satu.innerText(),
-    /KA 5049 → Kampung Bandan\s+via Manggarai\s+Berangkat 07\.38 · KA menuju Cakung/,
+    /KA 5049 → Kampung Bandan\s+via Manggarai\s+Berangkat 07\.38 · KA mendekati Cakung/,
   );
   assert.match(await p.locator('.dla').innerText(), /perkiraan menurut jadwal/);
   assert.equal(await p.evaluate(() => document.activeElement.id), 'dlb');
@@ -178,6 +178,180 @@ await check('pasang aplikasi: di ponsel, mulai hari kedua atau sesudah ada favor
   await q.clock.runFor(200);
   assert.equal(await q.locator('.psg').count(), 0);
   await q.context().close();
+});
+
+const layar = { viewport: { width: 360, height: 740 } };
+const rapat = async (p, s) => (await p.locator(s).first().innerText()).replace(/\s+/g, ' ').trim();
+
+await check('KA terakhir: dua arah sejak pukul 12.00, terlihat tanpa menggulir', async () => {
+  const pagi = await lama('11:59:00', '2027-01-06', {}, layar);
+  await pagi.waitForSelector('#aw .uta');
+  await pagi.clock.runFor(300);
+  assert.equal(await pagi.locator('.kbr').count(), 0, 'sebelum pukul 12.00');
+  await pagi.context().close();
+  const p = await lama('14:00:00', '2027-01-06', {}, layar);
+  await p.waitForSelector('.kbr');
+  assert.equal(await rapat(p, '.kbr'), 'KA Terakhir ke Sudirman 22.41 ke Bekasi 00.13');
+  const [bawah, menu] = await p
+    .evaluate(() => ['.kbr', '#mn'].map((s) => document.querySelector(s).getBoundingClientRect()))
+    .then(([a, b]) => [a.bottom, b.top]);
+  assert.ok(bawah <= menu, `${bawah} di bawah menu ${menu}`);
+  assert.ok(await muat(p));
+  // Arah pulang langsung terbuka pada KA terakhirnya
+  await p.locator('.kbr button').nth(1).click();
+  assert.match(await rapat(p, '#fsmt'), /^Sudirman → Bekasi .*00\.13/);
+  assert.match(await p.textContent('#o .r .kjt'), /00\.13/);
+  await p.context().close();
+  // Lin yang KA terakhirnya sore: disebut sudah berangkat, dan tidak dapat diketuk
+  const q = await lama('16:30:00', '2027-01-06', { last: { a: 'RK', b: 'MER' } }, layar);
+  await q.clock.runFor(300);
+  const lewat = await q.locator('.kbr > span').allInnerTexts();
+  const aktif = await q.locator('.kbr > button b').allInnerTexts();
+  assert.ok(
+    aktif.every((x) => x >= '16.30' || x < '03.00'),
+    aktif.join(),
+  );
+  assert.ok(lewat.every((x) => /sudah berangkat/.test(x)));
+  await q.context().close();
+});
+
+await check('besok pagi: satu ketukan, arah dan waktunya menurut catatan', async () => {
+  const pulang = { last: { a: 'SUD', b: 'BKS' } };
+  const p = await lama('21:30:00', '2027-01-06', pulang, layar);
+  await p.waitForSelector('.bsk');
+  assert.equal(await rapat(p, '.bsk'), 'Besok pagi: Bekasi → Sudirman mulai pukul 06.00');
+  await p.click('.bsk');
+  assert.match(await rapat(p, '#fsmt'), /^Bekasi → Sudirman Besok, 7 Januari · 06\.00–07\.00$/);
+  await p.context().close();
+  const ka = [['5047', 'K', 'BKS', 'SUD', 445, 480]];
+  const catat = ['2027-01-04', '2027-01-05'].map((d) => [d, 'BKS', 'SUD', 35, ka]);
+  const q = await lama('21:30:00', '2027-01-06', { ...pulang, catat }, layar);
+  await q.waitForSelector('.bsk');
+  assert.match(await rapat(q, '.bsk'), /mulai pukul 07\.00$/);
+  await q.context().close();
+  // Lewat tengah malam, yang dimaksud pagi hari yang sama
+  const r = await lama('00:02:00', '2027-01-07', pulang, layar);
+  await r.waitForSelector('.bsk');
+  assert.match(await rapat(r, '.bsk'), /^Pagi ini: Bekasi → Sudirman/);
+  await r.context().close();
+});
+
+await check('hari libur: disebut sama atau berbeda menurut jadwal rutenya', async () => {
+  for (const [a, b, kata] of [
+    ['BKS', 'SUD', 'sama'],
+    ['BOO', 'JAKK', 'berbeda'],
+  ]) {
+    const p = await lama('14:00:00', '2027-01-04', { last: { a, b } }, layar);
+    await p.waitForSelector('.bsk');
+    assert.equal(
+      await rapat(p, '.bsk'),
+      `Besok libur nasional Isra Mikraj. Jadwal rute ini ${kata}.`,
+    );
+    await p.click('.bsk');
+    await p.waitForSelector('#n7 li');
+    assert.equal(await p.locator('#n7 li').count(), 7);
+    assert.equal(await p.locator('#n7 em:not(:empty)').count(), kata == 'sama' ? 0 : 3);
+    await p.locator('#n7 button').nth(1).click();
+    assert.match(await rapat(p, '#fsmt'), /5 Januari/);
+    await p.context().close();
+  }
+});
+
+await check('pemberitahuan: tetap dapat dibuka, dengan tempat memeriksa gangguan', async () => {
+  const p = await lama('07:20:00', '2027-01-06', {}, layar);
+  await p.click('#vc [data-go=vn]');
+  await p.waitForSelector('#n7 li');
+  assert.match(await p.innerText('#vn'), /tidak memantau gangguan dan keterlambatan/);
+  assert.equal(await p.getAttribute('#vn a', 'href'), 'https://www.kci.id/');
+  assert.ok(await muat(p));
+  await p.context().close();
+});
+
+await check('jalur tidak disebut bila sama dengan stasiun akhirnya', async () => {
+  const p = await lama('22:20:00', '2027-01-06', { last: { a: 'CKR', b: 'MRI' } }, layar);
+  await p.click('#go');
+  await p.waitForSelector('#o .r');
+  const ka = (await p.locator('#o .kix').allInnerTexts()).join(' ');
+  assert.match(ka, /→ Manggarai/);
+  assert.doesNotMatch(ka, /Manggarai\s+via Manggarai/);
+  await p.context().close();
+});
+
+await check('pembaca layar: nama lin, sekali saja', async () => {
+  const p = await lama('07:20:00', '2027-01-06', {}, layar);
+  await p.click('#go');
+  await p.waitForSelector('#o .r');
+  assert.match(await p.locator('#o .r summary').first().ariaSnapshot(), /Lin Cikarang/);
+  await p.click('#mn [data-m=vs]');
+  const judul = await p.locator('#pbd [role=heading]').first().ariaSnapshot();
+  assert.equal(judul.match(/Lin Cikarang/g)?.length, 1, judul);
+  await p.context().close();
+});
+
+await check('catatan: KA yang biasa dinaiki, atau KA berikutnya bila belum ada', async () => {
+  const p = await lama('07:20:00', '2027-01-06', {}, layar);
+  await p.click('#kb');
+  await p.waitForSelector('#ky:not([hidden])');
+  assert.match(await rapat(p, '#ky'), /^KA berikutnya pada rute Anda Berangkat 5 menit lagi/);
+  await p.context().close();
+  const ka = [['5049', 'K', 'BKS', 'SUD', 458, 496]];
+  const catat = ['2027-01-04', '2026-12-30'].map((d) => [d, 'BKS', 'SUD', 38, ka]);
+  const q = await lama('07:20:00', '2027-01-06', { catat }, layar);
+  await q.click('#kb');
+  await q.waitForSelector('#ky:not([hidden])');
+  assert.match(
+    await rapat(q, '#ky'),
+    /^KA yang biasa Anda naiki pagi hari Berangkat 18 menit lagi/,
+  );
+  await q.clock.fastForward('00:01:00');
+  await q.clock.runFor(5200);
+  assert.match(await rapat(q, '#ky'), /Berangkat 17 menit lagi/);
+  await q.click('#ky');
+  assert.equal(await q.getAttribute('#o details.r[open]', 'data-no'), '5049');
+  await q.context().close();
+});
+
+await check('peta larut malam: hitung mundur ke KA pertama pada rute pengguna', async () => {
+  const p = await lama('01:20:00', '2027-01-07', { last: { a: 'SUD', b: 'BKS' } }, layar);
+  await p.click('#mn [data-m=vp]');
+  await p.waitForSelector('#mpi .mic');
+  assert.match(await rapat(p, '#mpi'), /^Sudirman → Bekasi pukul 05\.20 KA pertama 4 jam lagi/);
+  await p.click('#mix');
+  await p.clock.runFor(1200);
+  assert.equal(await p.locator('#mpi .mic').count(), 0, 'tetap tertutup');
+  await p.context().close();
+});
+
+await check('daftar lin: siluet KA per jam, jam ini ditandai', async () => {
+  const p = await lama('07:58:00', '2027-01-06', {}, layar);
+  await p.click('#mn [data-m=vl]');
+  await p.waitForSelector('.lsp');
+  assert.equal(await p.locator('.lsp').count(), 8);
+  const jam = () => p.locator('.lnc[data-l=K] .lsp .on').getAttribute('data-h');
+  assert.equal(await jam(), '7');
+  await p.clock.fastForward('00:03:00');
+  await p.clock.runFor(5200);
+  assert.equal(await jam(), '8');
+  await p.context().close();
+});
+
+await check('bantuan: bagian kartu dapat diketuk, juga saat hasil tampil', async () => {
+  const p = await lama('07:20:00', '2027-01-06', {}, layar);
+  const coba = async () => {
+    await p.click('#vc [data-go=vh]');
+    await p.waitForSelector('#bc .bcb button');
+    await p.click('.bcb button:has-text("KA yang dinaiki")');
+    assert.match(await p.textContent('.bcx'), /^Cocokkan nama/);
+    assert.equal(await p.locator('#bc .kix.tj').count(), 1);
+    assert.ok(await muat(p));
+  };
+  await p.waitForSelector('#aw .uta');
+  await coba();
+  await p.click('#mn [data-m=vc]');
+  await p.click('#go');
+  await p.waitForSelector('#o .r');
+  await coba();
+  await p.context().close();
 });
 
 await akhiri();

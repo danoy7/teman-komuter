@@ -65,15 +65,15 @@ await check('Cari Jadwal: peta kembali ke rute sesudah mengikuti KA', async () =
 await check('Cari Jadwal: satu kalimat posisi KA, di atas daftar, sampai KA tiba', async () => {
   const p = await klender();
   await p.waitForSelector('#o .posk');
-  assert.equal(await kalimat(p, '#o .posk'), 'KA menuju Klender');
+  assert.equal(await kalimat(p, '#o .posk'), 'KA mendekati Klender');
   await bukaKartu(p);
-  assert.equal(await kalimat(p, '#o .r[open] .pre .pt'), 'KA menuju Klender');
+  assert.equal(await kalimat(p, '#o .r[open] .pre .pt'), 'KA mendekati Klender');
   assert.equal(await p.locator('#o .posk').filter({ visible: true }).count(), 0);
   assert.equal(await p.locator('#vc').getByText('▼').filter({ visible: true }).count(), 0);
   await maju(p, 3); // hitung mundurnya "Berangkat sekarang"
   assert.equal(await kalimat(p, '#o .r[open] .pre .pt'), 'KA berangkat dari Klender');
   await maju(p, 2);
-  assert.equal(await kalimat(p, '#o .r[open] .pre .pt'), 'KA menuju Jatinegara');
+  assert.equal(await kalimat(p, '#o .r[open] .pre .pt'), 'KA mendekati Jatinegara');
   assert.equal(await p.locator('#o .trs').count(), 0);
   await maju(p, 60);
   assert.match(await p.locator('#o .r[open] .pre .pt').textContent(), /^Stasiun sebelum Klender/);
@@ -82,14 +82,17 @@ await check('Cari Jadwal: satu kalimat posisi KA, di atas daftar, sampai KA tiba
   const q = await klender('#r=KLD-BOO');
   await bukaKartu(q);
   assert.equal(await q.locator('#o .r[open] .trs').count(), 1);
-  assert.equal(await kalimat(q, '#o .r[open] .trs'), 'KA menuju Klender');
+  assert.equal(await kalimat(q, '#o .r[open] .trs'), 'KA mendekati Klender');
   assert.equal(await q.locator('#o .posk').filter({ visible: true }).count(), 0);
   const [k, d] = [q.locator('#o .r[open] .trs'), q.locator('#o .r[open] ol.d').first()];
   assert.ok((await k.boundingBox()).y < (await d.boundingBox()).y);
   // Sesudah pindah, kalimatnya tentang KA kedua
   await maju(q, 24);
   assert.equal(await q.locator('#o .r[open] .trs').count(), 1);
-  assert.match(await kalimat(q, '#o .r[open] .leg:last-of-type .trs'), /^KA (menuju|berhenti di) /);
+  assert.match(
+    await kalimat(q, '#o .r[open] .leg:last-of-type .trs'),
+    /^KA (mendekati|berhenti di) /,
+  );
   await q.context().close();
 });
 

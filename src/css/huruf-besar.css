@@ -47,4 +47,21 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+  /* Asal dan Tujuan bersusun: nama stasiun tidak terbelah */
+  .route {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .route .sw {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .route > :last-child {
+    grid-area: 2 / 1;
+  }
+  .tmd {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .posk,
+  .kth {
+    flex-wrap: wrap;
+  }
 }
