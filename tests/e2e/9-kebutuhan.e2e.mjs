@@ -455,4 +455,29 @@ await check(
   },
 );
 
+await check('wilayah: KA Anda dan kartu stasiun hanya tampil di peta wilayahnya', async () => {
+  // siang: KA Anda; menjelang tengah malam: hitung mundur ke KA pertama besok
+  for (const jam of ['07:20:00', '23:58:00']) {
+    const p = await lama(jam, '2027-01-06', { last: { a: 'BOO', b: 'MRI' } });
+    await p.click('#mn [data-m="vp"]');
+    await p.waitForSelector('#mpi .mic');
+    const awal = (await p.innerText('#mpi')).slice(0, 12);
+    for (const w of ['Yogyakarta', 'Jawa Timur']) {
+      await p.click(`#vp [data-w="${w}"]`);
+      await p.clock.runFor(2000);
+      assert.equal(await p.locator('#mpi .mic').count(), 0, `${jam} ${w}`);
+      assert.equal(await p.locator('.ppl.ka:visible').count(), 0, `${jam} ${w}`);
+    }
+    await p.click('#vp [data-w="Jabodetabek"]');
+    await p.clock.runFor(1000);
+    assert.equal((await p.innerText('#mpi')).slice(0, 12), awal, jam);
+    await p.locator('.ms[aria-label="Stasiun Manggarai"]').dispatchEvent('click');
+    await p.waitForSelector('#mpi #mjs');
+    await p.click('#vp [data-w="Yogyakarta"]');
+    await p.clock.runFor(1000);
+    assert.equal(await p.locator('#mpi .mic').count(), 0, `kartu stasiun ${jam}`);
+    await p.context().close();
+  }
+});
+
 await akhiri();

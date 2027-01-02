@@ -22,6 +22,8 @@ const PPL = ['ka', 'st'].map((k) => {
   return b;
 });
 
+const diPeta = (lin) => LKW().includes(lin); // lin di wilayah yang sedang tampil
+
 // KA yang dinaiki pengguna: { t, i, j, ke, rute, tanda, ikut, tahan }. i dan j: perhentian naik dan turun. ke: perhentian yang
 // ditunggu sekarang (naik, atau turun bila sudah di dalam KA). Selama Mode Perjalanan, KA pada perjalanan itu; selain itu
 // dari kartu hasil yang terbuka, atau KA terdekat pada rute yang tertera.
@@ -38,14 +40,14 @@ function kaAnda(n) {
     if (s.f == 'tiba' || s.f == 'lepas') return (PKA = null);
   } else {
     if (!LS.get('last', null) || !isToday()) return (PKA = null);
-    key = [ca(), cb(), Math.floor(n), d?.dataset.k].join();
+    key = [ca(), cb(), Math.floor(n), d?.dataset.k, LKW()[0]].join();
     if (key == PKEY) return PKA;
     legs = awTop(d?.dataset.k, upcoming(ca(), cb(), Math.floor(n), 1)[0]);
     k = legs ? legs.findIndex((x) => x.t.st[x.i][1] >= Math.floor(n)) : -1;
   }
   PKEY = key;
   const l = legs?.[k];
-  if (!l) return (PKA = null);
+  if (!l || !diPeta(l.t.line)) return (PKA = null);
   const kode = (x, y) => x.t.st[x[y]][0];
   // KA Full Racket (dua nomor): bagian yang berhenti di stasiun naik
   const [t] = TLT.f([l.t.legs ? l.t.legs[l.i < l.t.cut ? 0 : 1] : l.t]);
@@ -161,9 +163,15 @@ function bukaSt(c) {
 function peta(P, n) {
   const anda = kaAnda(n);
   const rute = ruteKini();
-  if (PT.sel) PST = null;
+  if (PT.sel || !PT.nama[PST]) PST = null; // stasiunnya juga hilang saat wilayahnya diganti
   const no = PT.sel || (!PST && PTUTUP != rute && anda?.t.no);
-  const h = PST ? kartuSt(PST, n) : no ? kartuKa(no, P, n) : PTUTUP == rute ? '' : kartuNanti(n);
+  const h = PST
+    ? kartuSt(PST, n)
+    : no
+      ? kartuKa(no, P, n)
+      : PTUTUP == rute || !diPeta(STL[ca()][0])
+        ? ''
+        : kartuNanti(n);
   const e = $('mpi');
   if (h != PISI) {
     const f = document.activeElement;
