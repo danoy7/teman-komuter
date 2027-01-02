@@ -79,7 +79,7 @@ function netOf(a, b, av = detour(a, b)) {
   if (!NETS.has(key)) NETS.set(key, network([...TK, ...TCK].filter(ok), av));
   return NETS.get(key);
 }
-// Dari ujung Lin Merak, Lin Walahar, dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
+// Dari stasiun di luar jaringan KRL (Merak, Walahar, Garut, Bandung Raya, Bandara) sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
 // yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu. Ke sana dari Lin Tangerang
 // dan Lin Rangkasbitung pun perlu 4 KA, jadi batasnya juga dinaikkan bila dengan 3 KA tidak ada rute.
 const FARS = new Map();
@@ -88,8 +88,7 @@ function legsFor(a, b) {
   if (!FARS.has(k))
     FARS.set(
       k,
-      [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].extra) ||
-        !lastJourney(netOf(a, b), a, b),
+      [a, b].some((c) => STL[c].every((l) => LINES[l].extra)) || !lastJourney(netOf(a, b), a, b),
     );
   return FARS.get(k) ? { legs: 5 } : {};
 }

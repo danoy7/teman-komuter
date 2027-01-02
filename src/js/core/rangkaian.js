@@ -28,9 +28,11 @@ export const CARS = {
   A: [6],
   L: [8],
   W: [8],
+  G: [7],
+  D: [6, 7],
 };
-// Lin Merak dan Lin Walahar ditarik lokomotif: yang terdepan digambar sebagai lokomotif.
-export const HAULED = new Set(['L', 'W']);
+// Lin Merak, Walahar, Garut, dan Bandung Raya ditarik lokomotif: yang terdepan digambar sebagai lokomotif.
+export const HAULED = new Set(['L', 'W', 'G', 'D']);
 export function carCount(line, no) {
   const a = CARS[line] || [10];
   return a[(parseInt(String(no).replace(/\D/g, ''), 10) >> 1) % a.length];

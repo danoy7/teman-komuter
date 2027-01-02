@@ -4,7 +4,7 @@
 
 - Nama: **Teman Komuter**, juga di bawah ikon ponsel (keputusan pemilik, 30 Desember 2026; sebelumnya "Jadwal Commuter Line").
 - Tagline: **Teman perjalanan Anda** (ditegaskan pemilik, 2 Januari 2027). Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar.
-- Deskripsi (sama di `index.html` dan `manifest.webmanifest`): "Teman perjalanan Anda: jadwal KRL delapan lin menurut Gapeka 2026, rute dengan pindah KA, panduan hingga tiba, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
+- Deskripsi (sama di `index.html` dan `manifest.webmanifest`): "Teman perjalanan Anda: jadwal KRL sepuluh lin menurut Gapeka 2026, rute dengan pindah KA, panduan hingga tiba, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
 - Keterangan wajib di Bantuan dan pratinjau tautan: "Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter."
 - Jangan memakai logo KAI atau KAI Commuter. "Commuter Line" hanya ditulis untuk nama layanan, bukan
   nama aplikasi. Keterangan "Aplikasi tidak resmi" wajib tetap terlihat.
@@ -90,7 +90,8 @@ putih di atas dua yang pertama harus berkontras minimal 4,5:1. Isi halaman selal
 
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
 Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`, Bandara `#262262`, Merak `#00A651`,
-Walahar `#7A3E9D`. Sebagian terlalu terang untuk
+Walahar `#7A3E9D`, Garut `#00838F`, Bandung Raya `#5B6BD6`. PDF resmi memakai huruf C untuk Garut dan B untuk Bandung
+Raya, sama dengan Cikarang dan Bogor, jadi di sini ikonnya `LG` dan `LB`. Sebagian terlalu terang untuk
 teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang (batang grafik bertepi `--lct`, warna lin yang digelapkan, agar kontrasnya minimal 3:1); huruf di dalam ikon memakai `--tx`. Kontras teks minimal 4,5:1. Tema selalu terang.
 
 ## Huruf dan sudut

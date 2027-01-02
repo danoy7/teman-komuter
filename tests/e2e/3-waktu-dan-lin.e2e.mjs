@@ -336,6 +336,40 @@ await check('Lin Walahar: pindah di Cikarang, KA Jatiluhur, dan kereta di peta',
 });
 
 await check(
+  'Lin Garut dan Bandung Raya: rute, KA langsung, papan, dan kereta di peta',
+  async () => {
+    const p = await fresh('12:00:00', '2026-12-28');
+    await p.goto(server.url + '#r=BKS-GRT');
+    await p.waitForSelector('#o details.r');
+    await p.locator('#o details.r > summary').first().click();
+    const o = await p.textContent('#o');
+    assert.match(o, /Pindah KA di Cikarang/);
+    assert.match(o, /Pindah KA di Purwakarta/);
+    assert.match(o, /21\.38/); // KA 388 tiba di Garut
+    await p.goto(server.url + '#r=GRT-MER');
+    await p.reload();
+    await p.waitForFunction(() =>
+      /tidak bisa selesai dalam satu hari/.test(document.body.innerText),
+    );
+    await p.clock.setFixedTime(at('17:10:00', '2026-12-28'));
+    await p.goto(server.url + '#r=PDL-CCL');
+    await p.reload();
+    await p.waitForSelector('#o details.r[data-no="402"]');
+    assert.ok(await p.locator('#o details.r[data-no="388"]').count(), 'KA Lin Garut ditawarkan');
+    await p.click('#mn [data-m="vp"]');
+    await p.waitForSelector('.mt');
+    await p.locator('#mpf [data-l="D"]').click();
+    await p.clock.setFixedTime(at('17:35:00', '2026-12-28'));
+    await p.clock.runFor(2000);
+    await diam(p, '.leaflet-map-pane');
+    const m = await p.locator('.mt[data-no="402"]').boundingBox();
+    const box = await p.locator('#mpbox').boundingBox();
+    assert.ok(m.x > box.x && m.x < box.x + box.width, 'peta tidak bergeser ke Lin Bandung Raya');
+    await p.context().close();
+  },
+);
+
+await check(
   'tunggu lama: kartu menyebut berangkat paling lambat dan bisa langsung dibuka',
   async () => {
     const p = await fresh('12:59:00', '2026-12-28');
@@ -447,7 +481,7 @@ await check('stasiun terdekat, dan kembali ke semua lin dari saringan', async ()
     geolocation: lokasi,
   });
   await p.click('#a');
-  assert.equal(await p.locator('#pkf button').count(), 8);
+  assert.equal(await p.locator('#pkf button').count(), 10);
   await p.click('#pkf [data-f="T"]');
   assert.equal(await p.locator('#pkl li[data-c]').count(), 11);
   await p.click('#pku');
@@ -555,7 +589,7 @@ await check('nama lin bisa ditampilkan; kode lin terbaca; menu tidak berubah tin
   await p.click('#a');
   assert.equal(await p.locator('#pkf .nl:visible').count(), 0);
   await p.click('#pkd');
-  assert.equal(await p.locator('#pkf .nl:visible').count(), 8);
+  assert.equal(await p.locator('#pkf .nl:visible').count(), 10);
   const f = await p.locator('#pkf').boundingBox();
   assert.ok(f.y >= (await p.locator('#pkq').boundingBox()).y + 40, 'baris lin tetap terlihat');
   await p.click('#pkf [data-f="L"]');
@@ -1159,7 +1193,7 @@ await check('Daftar Lin menyebut keadaan saat ini, dan berganti menurut waktu', 
   const q = await fresh('02:40:00', '2027-01-06');
   await q.click('#mn [data-m="vl"]');
   const semua = await q.locator('#lns .lsum .lf:visible').allInnerTexts();
-  assert.equal(semua.length, 8);
+  assert.equal(semua.length, 10);
   for (const x of semua) assert.match(x, /^KA pertama( tiba)? 0\d\.\d\d di /);
   await q.context().close();
   const r = await fresh('22:40:00', '2027-01-06');

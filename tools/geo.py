@@ -2,6 +2,8 @@
 """Membuat src/data/geo.json: koordinat stasiun dan jalur rel dari OpenStreetMap (lisensi ODbL).
 
 Pakai: python3 -I tools/geo.py <stasiun.json> <rel.json> src/data/jadwal.json src/data/geo.json
+     Tambahkan --tambah di akhir untuk lin baru: stasiun dan petak yang sudah ada di geo.json dipakai apa adanya,
+     sehingga kotak Overpass cukup meliputi wilayah barunya (Purwakarta-Garut: -7.30,107.35,-6.45,108.05).
 Kedua berkas pertama adalah hasil Overpass (https://overpass-turbo.eu), kotak -6.75,105.95,-5.9,107.55:
   stasiun: [out:json];(node[railway~"^(station|halt)$"]({{bbox}});way[railway=station]({{bbox}}););out center tags;
   rel    : [out:json];way[railway=rail][!service]({{bbox}});out geom tags;
@@ -13,6 +15,7 @@ import re
 import sys
 
 fst, frel, fjad, fout = sys.argv[1:5]
+LAMA = json.load(open(fout)) if '--tambah' in sys.argv else {'stations': {}, 'tracks': {}}
 jad = json.load(open(fjad))
 N, KM = jad['stations'], jad['distance']
 KX = 110.7 * math.cos(math.radians(6.3))
@@ -32,12 +35,12 @@ for e in json.load(open(fst))['elements']:
     # Hanya stasiun kereta api: LRT dan MRT bernama sama (Cawang, Manggarai, Matraman) dilewati.
     if 'lat' not in c or t.get('station') in ('light_rail', 'subway', 'monorail'):
         continue
-    if not str(t.get('operator', '')).startswith(('KAI', 'PT K')):
+    if not str(t.get('operator', '')).startswith(('KAI', 'PT K', 'Kereta Api')):
         continue
     p = (c['lat'], c['lon'])
     by_ref.setdefault(t.get('railway:ref') or t.get('ref'), p)
     by_name.setdefault(norm(t.get('name', '')), p)
-st = {c: by_name.get(norm(n)) or by_ref.get(c) for c, n in N.items()}
+st = {c: LAMA['stations'].get(c) or by_name.get(norm(n)) or by_ref.get(c) for c, n in N.items()}
 lost = [c for c, p in st.items() if not p]
 if lost:
     sys.exit(f'stasiun tidak ditemukan di OSM: {lost}')
@@ -100,6 +103,9 @@ def simplify(p, eps=0.008):
 R = lambda p: [round(p[0], 5), round(p[1], 5)]
 tracks = {}
 for a, b, d in KM:
+    if f'{a}-{b}' in LAMA['tracks']:
+        tracks[f'{a}-{b}'] = LAMA['tracks'][f'{a}-{b}']
+        continue
     p = route(st[a], st[b])
     if not p:
         sys.exit(f'rel terputus: {a}-{b}')

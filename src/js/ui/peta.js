@@ -20,7 +20,8 @@ const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 // Stasiun yang namanya tetap tampil saat peta diperkecil.
 const BOLD = new Set(
   ['TNG', 'DU', 'THB', 'KPB', 'JAKK', 'TPK', 'MRI', 'JNG', 'BKS', 'CKR'].concat(
-    ['CTA', 'DP', 'BOO', 'NMO', 'SRP', 'RK', 'BST', 'SG', 'CLG', 'MER', 'KW', 'CKP', 'PWK'], // ujung lin dan stasiun besar di luar pusat kota
+    ['CTA', 'DP', 'BOO', 'NMO', 'SRP', 'RK', 'BST', 'SG', 'CLG', 'MER', 'KW', 'CKP', 'PWK'],
+    ['PDL', 'BD', 'CCL', 'CB', 'GRT'], // ujung lin dan stasiun besar di luar pusat kota
   ),
 );
 
@@ -38,6 +39,9 @@ const FARL = new Set([
   'MER',
   'KW',
   'PWK',
+  'PDL',
+  'BD',
+  'GRT',
 ]); // tampil juga dari jauh
 // Letak nama: kiri atau bawah titik bila di kanan akan menimpa tetangganya.
 const LBL = {
@@ -173,8 +177,8 @@ function drawMap() {
     minZoom: 9,
     maxZoom: 18,
     maxBounds: [
-      [-6.95, 105.75],
-      [-5.75, 107.85],
+      [-7.45, 105.75],
+      [-5.75, 108.25],
     ],
     maxBoundsViscosity: 0.8,
   });
@@ -212,11 +216,13 @@ function drawMap() {
   }
   for (const [c, at] of Object.entries(MGEO.stations)) {
     const on = STL[c] || [];
-    const own = on.length > 1 ? on.filter((k) => MOWN.includes(k)).map((k) => ico(k, 'xs')) : [];
+    // Lin Garut dan Bandung Raya berbagi semua stasiunnya: bukan tempat pindah ke jaringan lain.
+    const tr = on.length > 1 && on.join('') != 'GD';
+    const own = tr ? on.filter((k) => MOWN.includes(k)).map((k) => ico(k, 'xs')) : [];
     const open = on.length ? (e) => viaStasiun(e) || bukaStasiun(c) : null;
     const pin = mapPin(
       at,
-      `ms${on.length > 1 ? ' tr2' : ''}${on.length ? '' : ' fd'}`,
+      `ms${tr ? ' tr2' : ''}${on.length ? '' : ' fd'}`,
       `<i style="--lc:${on.length ? lc(on[0]) : 'var(--mu)'}"></i>`,
       'Stasiun ' + N[c],
       30,
@@ -294,7 +300,7 @@ function pickLine(k, keep) {
   else MPF.add(k);
   if (!MPF.size) MPF = new Set(LK);
   lineUi();
-  // Lin yang dipilih di luar layar (mis. Lin Merak dan Lin Walahar): peta digeser agar seluruh jalurnya terlihat.
+  // Lin yang dipilih di luar layar (mis. Lin Merak dan Lin Garut): peta digeser agar seluruh jalurnya terlihat.
   const el = MLN.filter((x) => MPF.has(x.line)).map((x) => x.el);
   if (el.length && !el.some((x) => MAP.getBounds().intersects(x.getBounds())))
     MAP.fitBounds(window.L.featureGroup(el).getBounds(), { padding: [24, 24] });

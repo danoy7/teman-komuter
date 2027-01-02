@@ -467,10 +467,17 @@ await check('kartu dan peta web: Tersingkat dan nama lin tertulis', async () => 
   await p.waitForSelector('#o .r');
   assert.match(await p.innerText('#o .kjd.fast small'), /^\d+ menit\s+Tersingkat$/);
   const nama = p.locator('#mpf .nl');
-  assert.equal(await nama.count(), 8);
+  assert.equal(await nama.count(), 10);
   for (const e of await nama.all()) assert.ok(await e.isVisible());
   const [x, y] = [p.locator('#mpf button').nth(1), p.locator('#mpf button').last()];
   assert.equal((await x.boundingBox()).y, (await y.boundingBox()).y, 'satu baris');
+  // Laptop kecil: dua baris, enam lalu lima
+  await p.setViewportSize({ width: 1280, height: 800 });
+  const ys = await p
+    .locator('#mpf button')
+    .evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
+  assert.equal(ys.filter((v) => v == ys[0]).length, 6);
+  assert.equal(new Set(ys).size, 2, 'dua baris');
   await p.context().close();
 });
 

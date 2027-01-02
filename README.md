@@ -4,11 +4,11 @@ _Teman perjalanan Anda._ Sebelumnya bernama "Jadwal Commuter Line" (sampai versi
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 
-Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Bandara, Merak, dan Walahar. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota); berbeda dari pendahulunya, aplikasi ini tetap bisa dibuka tanpa sinyal.
+Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Bandara, Merak, Walahar, Garut, dan Bandung Raya. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota); berbeda dari pendahulunya, aplikasi ini tetap bisa dibuka tanpa sinyal.
 
 Fitur:
 
-- **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari ujung Lin Bandara, Merak, dan Walahar serta untuk pasangan yang tidak terjangkau dengan 2 kali pindah, mis. Lin Tangerang ke JIS; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan rute awal Bekasi–Manggarai (atau pencarian terakhir). Rute tidak ditulis di alamat; tautan lama (`#r=BKS-THB`) tetap bisa dibuka, lalu alamatnya dibersihkan. KA Bandara (tiketnya berbeda) hanya ditawarkan untuk rute bandara atau bila menjadi satu-satunya KA langsung, mis. Sudirman Baru–Bogor. Saringan "Semua Rute / Langsung / Pindah KA" hanya muncul bila rute itu punya keduanya.
+- **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari Lin Bandara, Merak, Walahar, Garut, dan Bandung Raya serta untuk pasangan yang tidak terjangkau dengan 2 kali pindah, mis. Lin Tangerang ke JIS; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan rute awal Bekasi–Manggarai (atau pencarian terakhir). Rute tidak ditulis di alamat; tautan lama (`#r=BKS-THB`) tetap bisa dibuka, lalu alamatnya dibersihkan. KA Bandara (tiketnya berbeda) hanya ditawarkan untuk rute bandara atau bila menjadi satu-satunya KA langsung, mis. Sudirman Baru–Bogor. Saringan "Semua Rute / Langsung / Pindah KA" hanya muncul bila rute itu punya keduanya.
 - **KA berikutnya di layar awal**: sebelum mencari, tiga KA berikutnya untuk rute yang tertera sudah tampil; ketuk satu KA untuk melihat semua jadwal dengan kartu KA itu langsung terbuka.
 - **Stasiun terdekat**: di pemilih stasiun, jarak lurus dari lokasi pengguna (`core/jarak.js`, koordinat dari `geo.json`).
 - **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); tiap rute menampilkan KA berikutnya (atau KA pertama besok bila sudah habis); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
@@ -76,7 +76,7 @@ src/
     stasiun, peta, rangkaian, trainpos, notice, nav, picker, util
     jalan                      pemuat berkas kedua: perjalanan, hidup, lintas, seharian, noticecard
   css/                  base (token), components, board, map, skin, pemberitahuan, kartu-pemberitahuan, daftar-lin, seharian, cards, wide, mendatar, huruf-besar
-tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), merek.mjs (ikon dan gambar pratinjau)
+tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), lin-bandung.py dan pdf-teks.swift (Lin Garut dan Bandung Raya), geo.py (jalur rel dari OSM), merek.mjs (ikon dan gambar pratinjau)
 docs/                   panduan-merek.md
 promosi/                video dan gambar promosi beserta skripnya (hanya di komputer, tidak masuk Git)
 public/                 manifest, ikon, logo.svg (nama di kepala aplikasi), og.jpg (pratinjau tautan), 404.html, robots.txt
@@ -121,10 +121,14 @@ python3 -I tools/extract.py Jadwal.pdf /tmp/raw.json
 cp src/data/jadwal.json /tmp/lama.json
 python3 -I tools/convert.py /tmp/raw.json src/data/jadwal.json /tmp/lama.json
 python3 -I tools/lin-tambahan.py Basoetta.pdf Merak.pdf Wilayah_2.pdf src/data/jadwal.json   # Lin Bandara, Merak, dan Walahar
+swift tools/pdf-teks.swift Wilayah_2_Bandung.pdf /tmp/w                                      # hanya di macOS
+python3 -I tools/lin-bandung.py /tmp/w1.txt /tmp/w2.txt src/data/jadwal.json                # Lin Garut dan Bandung Raya
 npm test && npm run build
 ```
 
 Lin Bandara (`A`), Lin Merak (`L`), dan Lin Walahar (`W`, PDF "Wilayah 2") punya PDF dan tata letak sendiri. `convert.py` tidak membawanya, jadi `lin-tambahan.py` selalu dijalankan sesudahnya. Stasiun KRL yang dilintasi KA Bandara dicatat `Ls` agar jalurnya di peta mengikuti rel; aplikasi tidak menyebutnya sebagai stasiun yang dilewati (`serves` di `trips.js`). Di `lines`, `extra` berarti lin di luar jaringan KRL (dari ujungnya perjalanan boleh lebih dari 3 KA), dan `only` berarti lin itu hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu.
+
+Lin Garut (`G`) dan Lin Bandung Raya (`D`) berasal dari PDF "Jadwal Commuter Line Wilayah 2" dan dibaca `lin-bandung.py`. PDF itu memakai huruf C dan B, sama dengan Lin Cikarang dan Bogor, jadi ikonnya di sini `LG` dan `LB`. PDF menulis "Haupugur"; aplikasi memakai nama yang benar, Haurpugur. Jalur relnya ditambahkan dengan `geo.py … --tambah`.
 
 `extract.py` membaca posisi setiap jam di halaman dan memetakannya ke kolom stasiun terdekat, sehingga sel kosong (stasiun yang tidak dilalui) tidak menggeser data. `convert.py` memeriksa jam tidak mundur, relasi cocok dengan stasiun awal/akhir, dan setiap ruas punya jarak. Bila jumlah KA berubah, sesuaikan angka di `tests/data.test.js`, `tests/build.test.js`, dan `tests/boot.test.js`.
 
@@ -177,7 +181,7 @@ Contoh satu butir di dalam `items`:
 
 - `id`: huruf kecil, angka, dan tanda hubung; harus unik. Pakai `id` baru agar tampil lagi sebagai "Baru".
 - `level`: `info`, `penting`, atau `gangguan`. `title` paling panjang 90 huruf, `body` 600 huruf (`\n` = baris baru).
-- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok, `A` Bandara, `L` Merak, `W` Walahar; `[]` bila umum.
+- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok, `A` Bandara, `L` Merak, `W` Walahar, `G` Garut, `D` Bandung Raya; `[]` bila umum.
 - `from` dan `until`: `YYYY-MM-DD`, boleh `""`. Tanggal mengikuti hari operasi, yang berganti pukul 03.00.
   `until` boleh memakai jam WIB, mis. `2026-12-30T04:00`: pengumuman hilang tepat pada jam itu.
 - `updated`: tanggal berkas terakhir diubah.
@@ -209,7 +213,7 @@ Aplikasi ini sepenuhnya statis: tidak ada server aplikasi, basis data, atau API 
 Semua berkas dilayani CDN Vercel dari lokasi terdekat pengguna, jadi lonjakan pengguna (jam sibuk,
 gangguan besar) ditangani CDN, bukan oleh satu server.
 
-- Kunjungan pertama sekitar 110 KB terkompresi (data jadwal ~35 KB, Mode Perjalanan dan Daftar Lin ~20 KB); batasnya dijaga `tests/build.test.js`.
+- Kunjungan pertama sekitar 110 KB terkompresi (data jadwal ~37 KB, Mode Perjalanan dan Daftar Lin ~20 KB); batasnya dijaga `tests/build.test.js`.
 - Aset dan data jadwal berhash di-cache satu tahun (`immutable`): dari browser yang sama tidak
   diminta lagi sampai Gapeka/aplikasi berubah.
 - `index.html`, `version.json` (~100 byte), dan `pemberitahuan.json` divalidasi ulang dengan ETag
