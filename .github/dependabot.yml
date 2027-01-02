@@ -1,0 +1,20 @@
+# Sebulan sekali: usulan pembaruan alat build, uji, dan Actions. Leaflet (src/vendor/) tidak terjangkau;
+# lihat tests/security.test.js.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # Rilis yang baru terbit ditunggu seminggu, karena paket yang disusupi biasanya ketahuan dalam hitungan hari
+    cooldown:
+      default-days: 7
+    groups:
+      alat:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

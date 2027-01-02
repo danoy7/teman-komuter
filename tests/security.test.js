@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -109,4 +109,33 @@ test('vercel.json di akar repo sinkron dengan scripts/headers.js dan tanpa fungs
   assert.ok(!vj.rewrites && !vj.functions && !vj.redirects);
   const keys = vj.headers[0].headers.map((x) => x.key);
   for (const k of Object.keys(SECURITY)) assert.ok(keys.includes(k), k);
+});
+
+// Leaflet disalin ke src/vendor/, jadi npm audit dan Dependabot tidak memantaunya. Bila versinya diganti:
+// cocokkan dengan paket resmi di registry.npmjs.org, lalu perbarui kedua angka ini.
+test('Leaflet: sama persis dengan rilis resmi 1.9.4, dan isi HTML mentah tidak dipakai', () => {
+  const resmi = {
+    'leaflet.js': 'db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a',
+    'leaflet.css': 'a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6',
+  };
+  const src = new URL('../src/', import.meta.url);
+  for (const [f, sha] of Object.entries(resmi)) {
+    const isi = readFileSync(new URL('vendor/' + f, src));
+    assert.equal(createHash('sha256').update(isi).digest('hex'), sha, f);
+  }
+  // CVE-2025-69993: keduanya menampilkan teks sebagai HTML tanpa disaring.
+  for (const d of ['js/', 'js/core/', 'js/ui/'])
+    for (const f of readdirSync(new URL(d, src)).filter((x) => x.endsWith('.js')))
+      assert.doesNotMatch(
+        readFileSync(new URL(d + f, src), 'utf8'),
+        /\b(bindPopup|bindTooltip|setPopupContent|setTooltipContent|openPopup|openTooltip)\b|\bL\.(popup|tooltip)\b/,
+        f,
+      );
+});
+
+test('CI: setiap Actions dikunci ke commit', () => {
+  const yml = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const pakai = yml.match(/uses: .*/g);
+  assert.ok(pakai.length);
+  for (const u of pakai) assert.match(u, /@[0-9a-f]{40} # v\d/, u);
 });

@@ -112,8 +112,11 @@ Server lokal melepas `upgrade-insecure-requests` dari CSP karena Safari memaksa 
 
 ## Memperbarui Gapeka dari PDF KAI Commuter
 
+Butuh Python 3.11 atau lebih baru dan pdfplumber 0.11.9 atau lebih baru. Versi sebelumnya memakai pdfminer.six yang bisa menjalankan kode dari PDF jahat (CVE-2025-64512 dan CVE-2025-70559). Olah hanya PDF dari KAI Commuter.
+
 ```
-python3 -I tools/extract.py Jadwal.pdf /tmp/raw.json     # butuh pdfplumber
+python3 -I -c "import sys, pdfplumber; print(sys.version.split()[0], pdfplumber.__version__)"   # periksa versinya
+python3 -I tools/extract.py Jadwal.pdf /tmp/raw.json
 cp src/data/jadwal.json /tmp/lama.json
 python3 -I tools/convert.py /tmp/raw.json src/data/jadwal.json /tmp/lama.json
 python3 -I tools/lin-tambahan.py Basoetta.pdf Merak.pdf Wilayah_2.pdf src/data/jadwal.json   # Lin Bandara, Merak, dan Walahar
@@ -231,7 +234,7 @@ Ringkasnya (rincian di `SECURITY.md`):
 - **Data rusak/diubah**: hash SHA-256 jadwal dicek sebelum dipakai; pemberitahuan divalidasi per kolom.
 - **Transport**: HSTS satu tahun, `upgrade-insecure-requests`, `Referrer-Policy: no-referrer`,
   `Permissions-Policy` mematikan kamera, mikrofon, dll. Lokasi hanya untuk situs ini, diminta saat tombol Stasiun Terdekat ditekan, dihitung di perangkat, dan tidak disimpan atau dikirim.
-- **Rantai pasok**: satu pustaka runtime, Leaflet, disimpan di repo (`src/vendor/`) dan disajikan dari situs sendiri; npm hanya untuk alat build dan uji.
+- **Rantai pasok**: satu pustaka runtime, Leaflet, disimpan di repo (`src/vendor/`) dan disajikan dari situs sendiri; npm hanya untuk alat build dan uji. Keutuhan Leaflet dijaga `tests/security.test.js`; `npm audit` dan Dependabot tidak memantaunya, jadi periksa celahnya di NVD sesekali.
 - **Kunjungan**: Vercel Web Analytics menghitung jumlah kunjungan. Rute di belakang `#` dibuang sebelum dikirim (`privateVisits` di `boot.js`).
 - **Pihak luar lain**: gambar peta dari `tile.openstreetmap.org`, saat peta tampil (menu Peta dan di atas formulir di ponsel; langsung di layar lebar). Server OSM menerima alamat IP pengguna, area peta yang dilihat (di atas formulir: sekitar stasiun asal), dan nama situs (tanpa rute).
 - **Pelaporan celah**: `/.well-known/security.txt`.
