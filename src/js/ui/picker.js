@@ -149,8 +149,10 @@ const KEYS = matchMedia('(hover: hover) and (pointer: fine)');
 
 // asal: stasiun yang wilayahnya harus diikuti (rute hanya ada di dalam satu wilayah).
 function openPicker(title, cur, ex, cb, asal, ket = '') {
+  // wil: wilayah sesudah pemilih ditutup. Tanpa memilih: wilayah rute yang tertera, atau yang tadi.
+  const wil = VIEW == 'vc' ? wilSt(ca()) : WIL;
   if (asal) wilayah(wilSt(asal));
-  PK = { cb, ex, cur, kunci: asal, back: document.activeElement, y: window.scrollY };
+  PK = { cb, ex, cur, wil, kunci: asal, back: document.activeElement, y: window.scrollY };
   $('pkt').textContent = title;
   $('pkq').value = '';
   setPkf('');
@@ -169,17 +171,20 @@ function closePicker(byBack) {
   $('pk').hidden = true;
   document.body.classList.remove('noscroll');
   pkLock(false);
-  if (PK && PK.back) PK.back.focus({ preventScroll: true });
-  if (PK) window.scrollTo(0, PK.y); // papan ketik bisa menggeser halaman di belakangnya
-  if (PK && PK.h && byBack !== true) history.back();
+  const p = PK;
   PK = null;
+  if (!p) return;
+  wilayah(p.wil);
+  if (p.back) p.back.focus({ preventScroll: true });
+  window.scrollTo(0, p.y); // papan ketik bisa menggeser halaman di belakangnya
+  if (p.h && byBack !== true) history.back();
 }
 function pickStation(c) {
   if (!PK || !STL[c]) return;
   const cb = PK.cb;
   RECENT = [c, ...RECENT.filter((x) => x != c)].slice(0, 6);
   LS.set('recent', RECENT);
-  wilayah(wilSt(c));
+  PK.wil = wilSt(c);
   closePicker();
   cb(c);
 }

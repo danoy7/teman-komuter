@@ -4,6 +4,7 @@
 //   assets/app.<hash>.js|css   kode dan gaya, di-cache lama (nama berhash)
 //   assets/jalan               Mode Perjalanan, diunduh sesudah pencarian pertama
 //   assets/leaflet, geo        pustaka peta dan jalur rel, diunduh hanya saat menu Peta dibuka
+//   assets/lama.<hash>.css     seluruh gaya tanpa color-mix() dan svh, hanya untuk browser lama
 //   data/version.json          penunjuk versi data, ~100 byte, tidak di-cache
 //   data/jadwal.<hash>.json    Gapeka (dimini-fikasi), di-cache lama, diunduh ulang hanya jika berubah
 //   data/pemberitahuan.json    pemberitahuan, nama tetap, tidak di-cache lama (bisa diganti tanpa build)
@@ -16,6 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cspMeta, vercelJson, headersFile, rootVercelJson } from './headers.js';
 import { validateNotices } from '../src/js/core/notice.js';
+import { gayaLama } from './lama.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (...p) => join(root, 'src', ...p);
@@ -84,6 +86,17 @@ export const STYLES = [
   'huruf-besar.css',
 ];
 
+export const TRIP_STYLES = [
+  'daftar-lin.css',
+  'seharian.css',
+  'perjalanan.css',
+  'peta-hidup.css',
+  'catatan.css',
+  'kartu-pemberitahuan.css',
+  'kabar.css',
+  'pemilih.css',
+];
+
 // Mengubah modul ESM menjadi satu skrip: JSON kecil diinline, jadwal.json dimuat saat berjalan,
 // import dibuang, export dilepas. Seluruhnya dibungkus fungsi async agar bisa menunggu data.
 function transform(m) {
@@ -108,7 +121,7 @@ export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
   const prelude = `/* pemuat */\n`;
   const loader =
-    'installErrorBanner();\nkepala();\nprivateVisits();\nrequestNotices();\nlet jadwal;\nconst slow = bootSlow();\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n} finally {\n  clearTimeout(slow);\n}\n';
+    'installErrorBanner();\ngayaLama();\nkepala();\nprivateVisits();\nrequestNotices();\nlet jadwal;\nconst slow = bootSlow();\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n} finally {\n  clearTimeout(slow);\n}\n';
   const first = body.indexOf('/* js/core/data.js */');
   return (
     '(async () => {\n' +
@@ -184,26 +197,15 @@ export function build({ out = join(root, 'dist') } = {}) {
       minify(read('vendor/leaflet.css') + read('css', 'peta-isi.css'), 'css'),
     ],
     JALAN_JS: ['jalan', 'js', minify(bundleTrip(), 'js')],
-    JALAN_CSS: [
-      'jalan',
-      'css',
-      minify(
-        [
-          'daftar-lin.css',
-          'seharian.css',
-          'perjalanan.css',
-          'peta-hidup.css',
-          'catatan.css',
-          'kartu-pemberitahuan.css',
-          'kabar.css',
-        ]
-          .map((f) => read('css', f))
-          .join('\n'),
-        'css',
-      ),
-    ],
+    JALAN_CSS: ['jalan', 'css', minify(TRIP_STYLES.map((f) => read('css', f)).join('\n'), 'css')],
     GEO_URL: ['geo', 'json', JSON.stringify(JSON.parse(read('data/geo.json')))],
   };
+  const semua = [...STYLES, 'peta-isi.css', ...TRIP_STYLES].map((f) => read('css', f));
+  map.LAMA_CSS = [
+    'lama',
+    'css',
+    minify(read('vendor/leaflet.css') + gayaLama(semua.join('\n'), read('css/base.css')), 'css'),
+  ];
   let app = bundleJs().replace('...PINJAMAN', TRIP_NAMES.join());
   for (const [k, [n, ext, body]] of Object.entries(map)) {
     const f = `assets/${n}.${hash(body)}.${ext}`;

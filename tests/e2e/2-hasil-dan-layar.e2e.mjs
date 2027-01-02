@@ -4,6 +4,7 @@ import {
   akhiri,
   at,
   browser,
+  buka,
   check,
   ctx,
   fakeTiles,
@@ -721,6 +722,114 @@ const layar = async ([width, height]) => {
 };
 await check('semua ukuran layar: pemilih stasiun utuh dan tidak ada yang terpotong', async () => {
   for (let i = 0; i < LAYAR.length; i += 5) await Promise.all(LAYAR.slice(i, i + 5).map(layar));
+});
+
+const TIMUR = { last: { a: 'BBT', b: 'SGU' }, wil: 'Jawa Timur' };
+await check('pemilih ditutup tanpa memilih: wilayah peta kembali ke wilayah rute', async () => {
+  const p = await buka('12:40:00', '2027-01-04', TIMUR);
+  const wil = () => p.evaluate(() => JSON.parse(localStorage.getItem('jkrl_wil')));
+  const jabodetabek = () => p.click('#pks .wil >> text=Jabodetabek');
+  for (const tutup of [() => p.click('#pkx'), () => p.keyboard.press('Escape'), () => p.goBack()]) {
+    await p.click('#a');
+    await jabodetabek();
+    await tutup();
+    await p.waitForSelector('#pk', { state: 'hidden' });
+    assert.equal(await p.textContent('#a b'), 'Babat');
+    assert.equal(await wil(), 'Jawa Timur');
+    await p.waitForSelector('.ml.nk', { state: 'attached' });
+  }
+  // Asal di wilayah lain sudah dipilih, tetapi tujuannya tidak
+  await p.click('#a');
+  await jabodetabek();
+  await p.fill('#pkq', 'Bekasi');
+  await p.click('#pkl li[data-c="BKS"]');
+  await p.waitForSelector('#pk', { state: 'visible' });
+  await p.click('#pkx');
+  assert.equal(await p.textContent('#a b'), 'Babat');
+  assert.equal(await wil(), 'Jawa Timur');
+  await p.context().close();
+});
+
+await check(
+  'pemilih stasiun: nama stasiun terlihat di ponsel mendatar dan saat mengetik',
+  async () => {
+    for (const [width, height, n] of [
+      [663, 240, 1],
+      [752, 280, 2],
+      [750, 342, 2],
+      [360, 330, 1], // ponsel tegak, papan ketik terbuka
+    ]) {
+      const p = await buka('12:40:00', '2027-01-04', TIMUR, { viewport: { width, height } });
+      await p.click('#a');
+      await tenang(p);
+      const utuh = await p.evaluate(() => {
+        const s = document.querySelector('#pks').getBoundingClientRect();
+        return [...document.querySelectorAll('#pkl li[data-c]')].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.top >= s.top - 1 && r.bottom <= Math.min(s.bottom, innerHeight) + 1;
+        }).length;
+      });
+      assert.ok(utuh >= n, `${width}x${height}: ${utuh} stasiun`);
+      assert.ok(await p.locator('#pkq').isVisible());
+      await p.context().close();
+    }
+  },
+);
+
+await check('ponsel mendatar dengan huruf 200%: menu tetap di kiri', async () => {
+  const c = await browser.newContext({ viewport: { width: 752, height: 280 } });
+  await fakeTiles(c);
+  const p = await c.newPage();
+  const cdp = await c.newCDPSession(p);
+  await cdp.send('Page.enable');
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+  await p.goto(server.url);
+  await p.waitForSelector('main:not(.booting)');
+  const m = await p.locator('#mn').boundingBox();
+  const isi = await p.locator('#vc').boundingBox();
+  assert.ok(m.width < 120 && m.x + m.width <= isi.x, JSON.stringify([m, isi]));
+  await c.close();
+});
+
+await check('layar sempit: ikon lin, tujuan KA, dan kartu KA Anda tidak terpotong', async () => {
+  const q = await buka('12:40:00', '2027-01-04', TIMUR, { viewport: { width: 320, height: 583 } });
+  const lewat = await q.evaluate(() => {
+    const k = document.querySelector('.route').getBoundingClientRect();
+    const r = [...document.querySelectorAll('.route .ics > *')].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    return [r.length, Math.max(...r.map((x) => x.right)) - k.right];
+  });
+  assert.ok(lewat[0] > 5 && lewat[1] <= 0, String(lewat));
+  await q.context().close();
+  const p = await buka(
+    '07:20:00',
+    '2027-01-04',
+    { last: { a: 'BKS', b: 'SUD' } },
+    { viewport: { width: 360, height: 672 } },
+  );
+  await p.click('#go');
+  await p.locator('#o details.r > summary').first().click();
+  await p.click('#o .jm');
+  await p.click('#mn [data-m="vp"]');
+  await p.waitForSelector('#mpi .mic');
+  await tenang(p);
+  const r = await p.evaluate(() => {
+    const t = (s) => document.querySelector(s).getBoundingClientRect();
+    const s = document.querySelector('#mpi .ktd small');
+    return {
+      kartu: t('#mpi .mic').bottom,
+      menu: t('#mn').top,
+      terpotong: s.scrollWidth > s.clientWidth,
+      cubit: getComputedStyle(document.querySelector('#mpi .mic')).touchAction,
+      gelap: getComputedStyle(document.documentElement).colorScheme,
+    };
+  });
+  assert.ok(r.kartu <= r.menu, `${r.kartu} > ${r.menu}`);
+  assert.equal(r.terpotong, false);
+  assert.equal(r.cubit, 'pan-x pan-y');
+  assert.match(r.gelap, /only/);
+  await p.context().close();
 });
 
 await akhiri();

@@ -1,0 +1,65 @@
+/* ===== Pemilih stasiun di ruang yang pendek. Ikut berkas kedua ===== */
+#pka[hidden] ~ #pkl {
+  margin-top: 10px;
+}
+/* Ponsel tegak dengan papan ketik terbuka: saringan lin disembunyikan, kecuali yang sedang dipakai */
+@container pk (max-height: 480px) and (max-width: 559px) {
+  #pkf:not(.sebagian),
+  #pkf:not(.sebagian) + #pka {
+    display: none;
+  }
+  #pkf:not(.sebagian) ~ #pkl {
+    margin-top: 10px;
+  }
+}
+/* Ponsel mendatar: judul, kolom cari, dan tombol tutup sebaris; wilayah dan saringan di kiri, daftar di kanan */
+@container pk (max-height: 480px) and (min-width: 560px) {
+  .pkb {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+    gap: 0 12px;
+    max-width: 760px;
+    height: 100%;
+    padding-top: 8px;
+    border-radius: 0;
+  }
+  .pkh {
+    display: contents;
+  }
+  .pkh b {
+    align-self: center;
+  }
+  #pkq {
+    grid-area: 1 / 2;
+  }
+  .pks {
+    display: grid;
+    grid-area: 2 / 1 / 3 / -1;
+    grid-template: repeat(4, auto) minmax(0, 1fr) / minmax(0, 45%) minmax(0, 1fr);
+    gap: 0 14px;
+    margin-top: 8px;
+  }
+  .pks > * {
+    grid-column: 1;
+  }
+  .pks .wil {
+    margin: 0;
+  }
+  #pkf {
+    flex-wrap: wrap;
+    margin: 6px 0 0;
+  }
+  #pkf button {
+    flex-basis: calc(90% / var(--n, 5));
+  }
+  .pks > #pkf ~ #pkl {
+    grid-area: 1 / 2 / 6 / 3;
+    margin: 0 -14px 0 0;
+  }
+}
+/* Papan ketik di ponsel mendatar hanya menyisakan satu baris: tempatnya untuk kolom cari */
+@container pk (max-height: 120px) and (min-width: 560px) {
+  .pkb {
+    padding-top: 0;
+  }
+}

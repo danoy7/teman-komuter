@@ -238,6 +238,7 @@ function namai(tanda) {
   for (const c in PT.nama)
     for (const k of ['nk', 'pd', 'tr']) PT.nama[c].classList.toggle(k, tanda[c] == k);
 }
+WILCB.unshift(() => (PNAMA = '')); // wilayah berganti: namanya digambar ulang, jadi tandanya dipasang lagi
 // Nama yang bertindih: yang kurang penting disembunyikan sampai peta diperbesar. Letak antarnama hanya berubah bersama
 // tingkat perbesaran, jadi cukup dihitung sekali tiap kali itu berganti.
 const PENTING = ['nk', 'pd', 'tr', 'rt', 'mj', 'bd'];

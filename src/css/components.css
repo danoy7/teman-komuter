@@ -487,20 +487,8 @@ details.pre .d {
   font-size: var(--f-lg);
   min-height: 44px;
 }
-#pka[hidden] ~ #pkl {
-  margin-top: 10px;
-}
 #pkf {
   margin: 6px -14px 0;
-}
-/* ponsel mendatar dengan papan ketik terbuka: hanya tersisa sekitar 200 px */
-@container pk (max-height: 300px) {
-  .pkb {
-    padding-top: 6px;
-  }
-  .pkh {
-    margin-bottom: 4px;
-  }
 }
 /* saringan ikut tergulir bersama daftar, supaya daftar tetap terlihat di layar pendek */
 .pks {

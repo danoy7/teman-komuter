@@ -43,9 +43,13 @@
   /* lapisan Leaflet tidak menutupi menu bawah dan pemilih stasiun */
 }
 #mpbox {
-  /* seluruh bingkai beserta keterangannya muat di antara kepala halaman dan menu bawah */
-  height: clamp(260px, calc(100vh - 374px - var(--mnh)), 640px);
-  height: clamp(260px, calc(100dvh - 374px - var(--mnh)), 640px);
+  /* seluruh bingkai beserta keterangannya muat di antara kepala halaman dan menu bawah; di layar pendek (--jbh: tinggi
+     bilah perjalanan) setidaknya sampai kartu KA-nya */
+  height: clamp(
+    max(180px, min(260px, 100dvh - 340px - var(--jbh, 0px))),
+    100dvh - 374px - var(--mnh),
+    640px
+  );
   background: var(--soft);
   font: inherit;
 }
@@ -80,24 +84,6 @@
   color: var(--hl);
   font-weight: 700;
 }
-.mpe {
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  padding: 8px 12px;
-  font-size: var(--f-md);
-}
-
-/* Rincian KA melayang di atas peta, tanpa menutupi atribusi */
-.mpi {
-  position: absolute;
-  z-index: var(--z-info);
-  bottom: 26px;
-  left: 8px;
-  right: 8px;
-  max-width: 460px;
-}
-
 /* ===== Peta di atas formulir (ponsel tegak, lihat petaAtas di ui/peta.js) =====
    Peta diam di tempatnya, formulir naik menutupinya. Tingginya sisa layar sesudah kepala, formulir, dan isi kartu utama
    (jam, nomor, dan arah KA); garis posisi KA di bawahnya terlihat sesudah digulir. */

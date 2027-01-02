@@ -91,7 +91,7 @@
   box-shadow: var(--lift-nav);
 }
 /* Isi halaman memudar di belakang menu, supaya tulisannya tidak mengintip di bawahnya */
-@media (max-width: 999px) and (min-height: 30.01rem), (max-width: 29.99rem) {
+@media (max-width: 999px) and (min-height: 480.1px), (max-width: 479.9px) {
   body::after {
     content: '';
     position: fixed;

@@ -50,6 +50,19 @@ test('peta dan Mode Perjalanan: berkasnya terpisah, dirujuk dari kode, tidak dim
   }
 });
 
+test('browser lama: gaya tersendiri tanpa color-mix, svh, dan dvh; kode tanpa perintah yang terlalu baru', () => {
+  const js = readFileSync(dist(r.name.js), 'utf8');
+  const [f] = js.match(/assets\/lama\.[0-9a-f]{8}\.css/);
+  const css = readFileSync(dist(f), 'utf8');
+  assert.doesNotMatch(css, /color-mix|\d[sd]vh/);
+  assert.doesNotMatch(css, /NaN|undefined/);
+  assert.ok(!html.includes(f), 'hanya dimuat bila perlu');
+  const baru = /\.(findLast|findLastIndex|toSorted|toReversed|toSpliced|with)\(|Object\.groupBy/;
+  for (const d of ['../src/js/', '../src/js/ui/', '../src/js/core/'])
+    for (const n of readdirSync(new URL(d, import.meta.url)).filter((x) => x.endsWith('.js')))
+      assert.doesNotMatch(readFileSync(new URL(d + n, import.meta.url), 'utf8'), baru, n);
+});
+
 test('data jadwal dipisah: tidak tertanam di JavaScript, dirujuk lewat version.json', () => {
   const js = readFileSync(dist(r.name.js), 'utf8');
   assert.ok(!js.includes('1125 B1 DP'), 'baris Gapeka masih tertanam di kode');

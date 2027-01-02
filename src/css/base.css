@@ -105,7 +105,7 @@
   --r-m: 12px;
   --r-l: 16px;
   --r-p: 999px;
-  color-scheme: light;
+  color-scheme: only light; /* browser tidak menggelapkannya sendiri: warna lin harus tetap */
 }
 * {
   box-sizing: border-box;

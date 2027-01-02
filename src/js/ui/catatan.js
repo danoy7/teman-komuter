@@ -68,7 +68,8 @@ function buang(x, teks) {
   const lama = daftar('catat');
   // Dicocokkan tanpa KA-nya bila KA itu rusak dan tadi diabaikan
   const isi = JSON.stringify(x);
-  const k = lama.findLastIndex(
+  const k = letakAkhir(
+    lama,
     (y) => isi == JSON.stringify(y) || (!x[4] && sah(y) && isi == JSON.stringify(y.slice(0, 4))),
   );
   if (k < 0) return;
@@ -173,7 +174,7 @@ function buku() {
   const [lalu, nanti] = [-1, 1].map((d) => (tahunan ? String(+th + d) : geserB(bulan, d)));
   const nama = tahunan ? th : fdate(bulan + '-01').slice(2);
   const kaki = tahunan
-    ? `<button type="button" class="ghost ct-kthn" data-b="${semua.findLast((x) => x[0].startsWith(th))?.[0].slice(0, 7) || sini}">Lihat per Bulan</button>`
+    ? `<button type="button" class="ghost ct-kthn" data-b="${semua[letakAkhir(semua, (x) => x[0].startsWith(th))]?.[0].slice(0, 7) || sini}">Lihat per Bulan</button>`
     : bulanDi(semua, th) > 1
       ? `<button type="button" class="ghost ct-kthn" data-b="${th}">Lihat Tahun ${th}</button>`
       : '';
@@ -241,9 +242,13 @@ function bulanBulan(ini, th) {
 }
 // Warna linnya hanya bila nomor KA-nya tercatat dan perjalanannya tanpa pindah KA
 const linRute = (l, r) => {
-  const x = l.findLast(
-    (z) => z[4]?.length == 1 && [z[1], z[2]].sort().join() == [r.a, r.b].sort().join(),
-  );
+  const x =
+    l[
+      letakAkhir(
+        l,
+        (z) => z[4]?.length == 1 && [z[1], z[2]].sort().join() == [r.a, r.b].sort().join(),
+      )
+    ];
   return x ? lc(x[4][0][1]) : 'var(--pri)';
 };
 // Paling banyak tiga kalimat, semuanya dihitung dari catatan
@@ -421,7 +426,11 @@ function tibaUi() {
   if (e.dataset.k == kunci) return;
   e.dataset.k = kunci;
   const isi = JSON.stringify(trip?.c);
-  const x = tiba && semuaCatatan().findLast((y) => JSON.stringify(y) == isi);
+  const x =
+    tiba &&
+    semuaCatatan()
+      .filter((y) => JSON.stringify(y) == isi)
+      .at(-1);
   e.hidden = !x;
   if (!x) return;
   const l = semuaCatatan();

@@ -46,6 +46,13 @@ p.jt {
 #jb span {
   flex: 1 1 100%;
 }
+/* Di Peta, kartu KA Anda sudah menyebut KA dan stasiunnya */
+main:has(#vp:not([hidden])):has(#jb:not([hidden])) {
+  --jbh: 74px;
+}
+main:has(#vp:not([hidden]) #mpi > *) #jb span {
+  display: none;
+}
 /* Kemajuan perjalanan menurut jadwal */
 #jb::after {
   content: '';
@@ -630,11 +637,17 @@ details.jg button {
   margin-top: clamp(-40px, (19rem - 100vw) * 99, 0px);
 }
 .lga {
+  -webkit-appearance: none;
+  appearance: none;
   min-height: 44px;
   max-width: 100%;
-  padding: 0;
+  padding: 0 20px 0 0;
   border: 0;
-  background: none;
+  border-radius: 0;
+  background:
+    linear-gradient(45deg, transparent 50%, currentcolor 50%) calc(100% - 7px) 55% / 6px 6px,
+    linear-gradient(-45deg, transparent 50%, currentcolor 50%) calc(100% - 1px) 55% / 6px 6px;
+  background-repeat: no-repeat;
   color: var(--hl);
   font-size: var(--f-xs);
   font-weight: 600;
