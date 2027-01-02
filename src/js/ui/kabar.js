@@ -146,13 +146,13 @@ $('ky').onclick = () => {
 $('nsrc').insertAdjacentHTML('afterend', '<section class="n7" id="n7"></section>');
 function pekan() {
   const [a, b] = [ca(), cb()];
-  // Sebelum pukul 03.00 hari pertama masih jadwal malam sebelumnya
-  const nama = nowMin() < 180 ? ['Malam Ini', 'Hari Ini'] : ['Hari Ini'];
+  // Sebelum pukul 02.00 hari pertama masih jadwal malam sebelumnya
+  const nama = nowMin() < DAY_CUT ? ['Malam Ini', 'Hari Ini'] : ['Hari Ini'];
   const baris = Array.from({ length: 7 }, (_, i) => addDays(opDate(), i))
     .filter((iso) => iso <= $('dt').max)
     .map((iso, i) => {
       const why = reasonOf(iso) || 'hari kerja';
-      const ev = EV.find((x) => x.dates.includes(iso));
+      const ev = T.find((t) => t.ev?.dates.includes(iso) && wilLin(t.line) == wilSt(a))?.ev;
       const beda = i && banding(a, b, iso) == 'berbeda';
       return `<li><button type="button" data-d="${i ? iso : ''}"><b>${nama[i] || dateShort(iso)}</b><span${why == 'hari kerja' ? '' : ' class="lb"'}>${esc(why[0].toUpperCase() + why.slice(1) + (ev ? ` · ${ev.name}` : ''))}</span><em>${beda ? 'Jadwal berbeda' : ''}</em><i class="chv" aria-hidden="true"></i></button></li>`;
     })
@@ -171,7 +171,7 @@ $('n7').onclick = (e) => {
   showV('vc');
   const { d } = x.dataset;
   // Dini hari, jadwal hari lain dibuka mulai pagi
-  if (d) jumpTo({ dataset: { at: nowMin() < 180 ? 360 : nowMin(), date: d } });
+  if (d) jumpTo({ dataset: { at: nowMin() < DAY_CUT ? 360 : nowMin(), date: d } });
   else searchNow();
 };
 

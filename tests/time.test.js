@@ -73,8 +73,8 @@ test('waktu dan hari operasi sama di perangkat dengan zona waktu dan waktu musim
       // Pukul 02.30 dan 01.30 ini tidak ada di jam dinding New York dan London.
       assert.equal(nowMin(new Date('2027-03-14T02:30:00+07:00')), 150, tz);
       assert.equal(nowMin(new Date('2027-03-28T01:30:00+07:00')), 90, tz);
-      assert.equal(opDate(new Date('2027-01-01T02:59:59+07:00')), '2026-12-31', tz);
-      assert.equal(opDate(new Date('2027-01-01T03:00:00+07:00')), '2027-01-01', tz);
+      assert.equal(opDate(new Date('2027-01-01T01:59:59+07:00')), '2026-12-31', tz);
+      assert.equal(opDate(new Date('2027-01-01T02:00:00+07:00')), '2027-01-01', tz);
     }
   } finally {
     if (zona === undefined) delete process.env.TZ;

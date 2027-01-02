@@ -443,7 +443,7 @@ await check('pemilih stasiun menerima singkatan dan salah ketik', async () => {
   assert.match(await p.textContent('#pkl'), /Mungkin Maksud Anda/);
   await p.fill('#pkq', 'jkt kota');
   assert.equal(await p.locator('#pkl li[data-c]').count(), 1);
-  await p.fill('#pkq', 'surabaya');
+  await p.fill('#pkq', 'makassar');
   assert.match(await p.textContent('#pkl'), /tidak ditemukan/);
   await p.click('.pk0 button');
   assert.equal(await p.inputValue('#pkq'), '');

@@ -286,7 +286,7 @@ function rinci() {
     : `<h4>${dateShort(tgl)}</h4><ul>${l
         .map(
           (x, i) =>
-            `<li><div>${x[4] ? `<b>${fm(x[4][0][4])}–${fm(x[4].at(-1)[5])}</b>` : ''}<span>${rel(x[1], x[2])}</span><small>${x[4] ? x[4].map((z) => `${ico(z[1], 'sm')}KA ${esc(z[0])}`).join(' ') : ''}<span>${lama1(x[3])}</span></small></div><button type="button" data-h="${i}" aria-label="Hapus catatan ${rel(x[1], x[2])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 10.5v5M13.5 10.5v5"/></svg></button></li>`,
+            `<li><div>${x[4] ? `<b>${fm(x[4][0][4])}–${fm(x[4].at(-1)[5])}</b>` : ''}<span>${rel(x[1], x[2])}</span><small>${x[4] ? x[4].map((z) => `${ico(z[1], 'sm')}KA ${noKa(z[0])}`).join(' ') : ''}<span>${lama1(x[3])}</span></small></div><button type="button" data-h="${i}" aria-label="Hapus catatan ${rel(x[1], x[2])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 10.5v5M13.5 10.5v5"/></svg></button></li>`,
         )
         .join('')}</ul>`;
 }

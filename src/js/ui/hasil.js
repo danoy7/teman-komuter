@@ -100,6 +100,7 @@ function go() {
   $('aw').hidden = true;
   $('aw').innerHTML = $('aw')._h = ''; // tidak ikut dihitung di tick()
   saveRoute();
+  wilayah(wilSt(a));
   LS.set('last', { a, b });
   formLine();
   favUi();
@@ -229,7 +230,9 @@ function go() {
       ? `Tidak ada perjalanan yang tiba sebelum pukul ${fm(T3)}.`
       : endOf(a, b, all)
         ? 'Tidak ada jadwal pada rentang waktu ini.' + text
-        : 'Perjalanan ini tidak bisa selesai dalam satu hari dengan jadwal yang ada.'; // mis. Garut ke Merak
+        : wilSt(a) != wilSt(b)
+          ? `Tidak ada Commuter Line dari ${N[a]} ke ${N[b]}. Wilayah ${wilSt(a)} dan ${wilSt(b)} tidak tersambung.`
+          : 'Perjalanan ini tidak bisa selesai dalam satu hari dengan jadwal yang ada.'; // mis. Garut ke Merak
     S.className = 'n nil';
     // Waktu pindah 10 menit bisa menjadi sebabnya, jadi tetap dapat diubah dari sini
     o.innerHTML =

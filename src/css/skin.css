@@ -497,12 +497,32 @@ li.more .si {
   font-weight: 600;
   cursor: pointer;
 }
-/* Sepuluh lin dalam dua baris, lima sebaris, supaya tiap tombol tetap selebar 44 px */
+/* Sampai enam lin sebaris; sepuluh lin dalam dua baris, supaya tiap tombol tetap selebar 44 px */
 @media (max-width: 560px) {
   #mpf button,
   #pkf button {
-    flex-basis: 18%;
+    flex-basis: calc(90% / var(--n, 5));
   }
+}
+/* Pilihan wilayah di atas saringan lin */
+/* Huruf diperbesar: turun baris, bukan terpotong */
+.seg.wil {
+  flex-wrap: wrap;
+}
+#vp .wil {
+  border: 0; /* bingkainya sudah dari kartu peta */
+}
+.seg.wil button {
+  flex: 1 0 auto;
+}
+.seg.wil[hidden] {
+  display: none;
+}
+.pkb .wil {
+  margin: 8px 0 0;
+}
+#vl .wil {
+  margin: 0 0 8px;
 }
 /* Ponsel: "Semua" disembunyikan; mengetuk lagi lin yang dipilih menampilkan semua. */
 #mpf button:first-child {

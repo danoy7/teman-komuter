@@ -1,6 +1,6 @@
 // ===== Pemberitahuan untuk penumpang =====
 // Sumber: data/pemberitahuan.json (nama tetap, tanpa cache lama), diubah lewat deploy berkas.
-// Masa berlaku mengikuti hari operasi (berganti pukul 03.00), atau jam yang ditulis di `until`.
+// Masa berlaku mengikuti hari operasi (berganti pukul 02.00), atau jam yang ditulis di `until`.
 let NTC = { updated: '', items: [] }; // yang terbit
 // Ikon pengeras suara untuk baris pengumuman.
 const MEGA =

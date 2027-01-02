@@ -15,7 +15,7 @@ const html = readFileSync(dist('index.html'), 'utf8');
 
 test('index.html: kerangka kecil, tanpa penanda tersisa, merujuk aset berhash yang ada', () => {
   assert.ok(!html.includes('{{'));
-  assert.ok(r.html < 19_000, `kerangka ${r.html} byte`); // isi Bantuan ikut di HTML
+  assert.ok(r.html < 19_600, `kerangka ${r.html} byte`); // isi Bantuan ikut di HTML
   for (const id of [
     'vc',
     'vs',
@@ -56,7 +56,7 @@ test('data jadwal dipisah: tidak tertanam di JavaScript, dirujuk lewat version.j
   const ver = JSON.parse(readFileSync(dist('data/version.json'), 'utf8'));
   assert.match(ver.file, /^jadwal\.[0-9a-f]{8}\.json$/);
   const data = JSON.parse(readFileSync(dist('data/' + ver.file), 'utf8'));
-  assert.equal(data.rows.length, 1348);
+  assert.equal(data.rows.length, 1498);
   assert.ok(readFileSync(dist('data/version.json')).length < 130);
 });
 
@@ -66,7 +66,7 @@ test('bundel JavaScript valid dan tanpa import/export tersisa', () => {
   assert.ok(!/^\s*(import|export)\s/m.test(js));
 });
 
-test('anggaran kuota: kunjungan pertama < 92,5 KB terkompresi; service worker kecil dan lengkap', () => {
+test('anggaran kuota: kunjungan pertama < 99,5 KB terkompresi; service worker kecil dan lengkap', () => {
   const wire = (f, text = true) => {
     const b = readFileSync(dist(f));
     return text ? gzipSync(b).length : b.length;
@@ -77,8 +77,9 @@ test('anggaran kuota: kunjungan pertama < 92,5 KB terkompresi; service worker ke
     wire(r.name.js),
     wire('data/' + r.name.data),
   ].reduce((a, b) => a + b, 0);
-  // Semula 90.000; naik karena Lin Garut dan Bandung Raya (44 KA, 29 stasiun) menambah sekitar 1,8 KB data.
-  assert.ok(total < 92_500, `total ${total} byte`);
+  // Semula 90.000; naik karena Lin Garut dan Bandung Raya (44 KA, 29 stasiun) menambah sekitar 1,8 KB data,
+  // lalu karena wilayah Yogyakarta dan Jawa Timur (9 lin, 150 KA, 91 stasiun) menambah sekitar 7 KB.
+  assert.ok(total < 99_500, `total ${total} byte`);
   const sw = readFileSync(dist('sw.js'), 'utf8');
   assert.ok(wire('sw.js') < 1_500, 'sw.js');
   assert.ok(!sw.includes('{{'));

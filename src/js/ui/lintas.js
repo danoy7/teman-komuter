@@ -148,7 +148,9 @@ function dirBlock(k, d, ymax, h0, h1, off) {
   const kosong = at && d.auto ? `Tidak ada KA arah ini di Stasiun ${esc(N[at])}. ` : '';
   const ev = LV.trips.filter((t) => t.line == k && t.dir == d.dir && t.ev);
   const khusus = ev.length
-    ? ` Termasuk ${ev.length} ${esc(ev[0].ev.name)}, hanya ${dateShort(LV.iso)}.`
+    ? ev.every((t) => t.ev.dates.length == 1)
+      ? ` Termasuk ${ev.length} ${esc(ev[0].ev.name)}, hanya ${dateShort(LV.iso)}.`
+      : ` Termasuk ${ev.length} KA tambahan yang hanya beroperasi pada tanggal tertentu.`
     : '';
   const wrap = (html) =>
     `<div class="hd2" data-l="${k}"${off ? ' hidden' : ''}>${html}${fold(k, 'r', `Rute KA Arah Ini (${d.rel.length})`, relRows(d))}</div>`;
@@ -253,7 +255,7 @@ function lintas(hari) {
   document
     .querySelectorAll('#lday button')
     .forEach((b) => b.classList.toggle('on', b.dataset.d == day));
-  $('lns').innerHTML = LK.map(lineCard).join('');
+  $('lns').innerHTML = LKW().map(lineCard).join('');
   KINI = -1;
   kiniUi();
 }

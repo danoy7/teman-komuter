@@ -400,4 +400,59 @@ await check('logo nama: terlihat pada mode kontras tinggi, terang dan gelap', as
   }
 });
 
+await check(
+  'wilayah: satu pilihan untuk Peta, Daftar Lin, dan pemilih stasiun, serta diingat',
+  async () => {
+    const p = await fresh('07:20:00', '2027-01-06', { hash: '#r=MRI-BOO' });
+    await p.waitForSelector('#o .r');
+    await p.click('#mn [data-m="vl"]');
+    await p.waitForSelector('#lns .lnc');
+    assert.equal(await p.locator('#lns .lnc').count(), 10);
+    await p.click('#vl [data-w="Jawa Timur"]');
+    await p.waitForFunction(() => document.querySelectorAll('#lns .lnc').length == 6);
+    await p.click('#mn [data-m="vp"]');
+    await p.waitForSelector('#mpbox .ms', { state: 'attached' });
+    assert.equal(await p.locator('.ms').count(), 64);
+    assert.equal(await p.locator('#mpf [data-l]:not([data-l=""])').count(), 6);
+    // Lin yang disaring kembali ke semua saat wilayahnya diganti
+    await p.click('#mpf [data-l="U"]');
+    await p.click('#vp [data-w="Yogyakarta"]');
+    assert.equal(await p.locator('.ms').count(), 27);
+    assert.equal(await p.getAttribute('#mpf [data-l=""]', 'aria-pressed'), 'true');
+    assert.equal(await p.getAttribute('#vp [data-w="Yogyakarta"]', 'aria-pressed'), 'true');
+    await p.click('#vp [data-w="Jabodetabek"]');
+    assert.equal(await p.locator('.ms').count(), 134);
+    await p.click('#vp [data-w="Yogyakarta"]');
+    // Mengetik nama mencari di semua wilayah; memilihnya memindahkan wilayah
+    await p.click('#mn [data-m="vs"]');
+    await p.click('#ps');
+    assert.equal(await p.locator('#pkf button').count(), 3);
+    await p.fill('#pkq', 'sidoarjo');
+    const baris = p.locator('#pkl [data-c="SDA"]').first();
+    assert.match(await baris.innerText(), /Jawa Timur/);
+    await baris.click();
+    await p.waitForSelector('#pbd .fbr');
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage.jkrl_wil)), 'Jawa Timur');
+    await p.context().close();
+  },
+);
+
+await check(
+  'wilayah: rute yang tidak tersambung dijelaskan, dan KA YIA disebut dengan waktunya',
+  async () => {
+    const p = await fresh('07:20:00', '2027-01-06', { hash: '#r=MRI-YK' });
+    await p.waitForFunction(() =>
+      /Wilayah Jabodetabek dan Yogyakarta tidak tersambung/.test(
+        document.querySelector('#s').textContent,
+      ),
+    );
+    await p.context().close();
+    const q = await fresh('07:20:00', '2027-01-06', { hash: '#r=YK-YIA' });
+    await q.waitForSelector('#o .r');
+    assert.match(await q.innerText('#o .r'), /YIA Xpress 07\.35/);
+    assert.doesNotMatch(await q.textContent('#o'), /Y\d{5}|Patukan/);
+    await q.context().close();
+  },
+);
+
 await akhiri();

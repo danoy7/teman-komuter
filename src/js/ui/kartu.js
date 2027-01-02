@@ -78,7 +78,7 @@ function stopList(t, from, to, i, j, next) {
     const z = s[n];
     if (t.legs && n == t.cut - 1 && n != i && n != j) continue; // stasiun sambungan cukup sekali
     const ls = z[1] == null;
-    if (ls && STL[z[0]] && !serves(t.line, z[0])) continue; // dilintasi, bukan stasiun lin ini
+    if (ls && (STL[z[0]] || LINES[t.line].extra) && !serves(t.line, z[0])) continue; // dilintasi, bukan stasiun lin ini
     const inn = n >= i && n <= j;
     const jn = t.legs && n == t.cut;
     const cls = [
@@ -101,7 +101,7 @@ function stopList(t, from, to, i, j, next) {
     // Di stasiun naik tidak perlu keterangan: penumpang sudah memilih KA ini.
     const ic = ls || n == i ? '' : n == j && next ? '' : xferChips(z[0], lineHere, n != j);
     const sub =
-      jn && inn ? `<small class="sb">Berganti nomor menjadi KA ${esc(t.legs[1].no)}</small>` : '';
+      jn && inn ? `<small class="sb">Berganti nomor menjadi KA ${noKa(t.legs[1].no)}</small>` : '';
     h += `<li class="${cls}" data-m="${ls ? '' : z[1]}"><b>${ls ? '–' : fm(z[1])}</b><span>${esc(N[z[0]])}${sub}</span>${em}${ic ? `<span class="sb tx hub">${ic}</span>` : ''}</li>`;
     // Setelah stasiun naik: tombol untuk membuka stasiun singgah yang dilipat.
     if (n == i && fold)
@@ -160,7 +160,7 @@ function directInfo({ t, i, j }) {
     .map((k) => ico(k, 'sm'))
     .join(
       '',
-    )}<span><b>KA ${esc(no)}</b>${via || `${t.legs ? ' · arah' : '<span class="sr"> tujuan</span> →'} ${esc(signDst(t))}${viaBeda(t, i)}`}</span>`;
+    )}<span><b>KA ${noKa(no)}</b>${via || `${t.legs ? ' · arah' : '<span class="sr"> tujuan</span> →'} ${esc(signDst(t))}${viaBeda(t, i)}`}</span>`;
 }
 function directCard(z) {
   const t = z.t;
@@ -174,7 +174,7 @@ function journeyCard(j) {
   j.legs.forEach((l, n) => {
     if (n)
       body += `<div class="tz xf">${IC.swap}<span>Pindah KA di <b>${esc(N[l.t.st[l.i][0]])}</b> · Tunggu ${dm(w[n - 1])}</span></div>`;
-    body += `<div class="leg"><div class="lgh">${ico(l.t.line, 'sm')}<b>KA ${esc(l.t.no)}</b><span>${esc(LINES[l.t.line].name)} · tujuan ${esc(signDst(l.t))}</span></div>${tags(l.t)}${lsWarn(l.t, l.i, l.j)}${legBody(l.t, l.i, l.j, false, j.legs[n + 1]?.t)}</div>`;
+    body += `<div class="leg"><div class="lgh">${ico(l.t.line, 'sm')}<b>KA ${noKa(l.t.no)}</b><span>${esc(LINES[l.t.line].name)} · tujuan ${esc(signDst(l.t))}</span></div>${tags(l.t)}${lsWarn(l.t, l.i, l.j)}${legBody(l.t, l.i, l.j, false, j.legs[n + 1]?.t)}</div>`;
   });
   return `<details class="r j${j.dom ? ' hid' : ''}" style="--lc:${lc(j.legs[0].t.line)}" data-k="${SHOWN.push(j.legs) - 1}"><summary>${times(j.dep, j.arr, j.fast)}${infoRow(journeyInfo(j), j)}${j.dom && !j.late ? tip(j.dom, j.arr) : ''}${altNote(j)}</summary>${body}</details>`;
 }

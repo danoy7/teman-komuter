@@ -7,7 +7,7 @@ const NAME = /^[\p{L}\p{N} .'()/-]{1,40}$/u;
 const NOTE = /^[\p{L}\p{N} .,()/–-]{1,120}$/u;
 const DAYISO = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR = /^#[0-9A-Fa-f]{6}$/;
-const NO = /^(D1\/\d{5}|\d{3,4}[A-Z]?|\d{3}F?\/\d{3}F?)$/; // D1/ = KLB; 809/810 = KA Bandara
+const NO = /^(D1\/\d{5}|\d{3,4}[A-Z]?|\d{3}F?\/\d{3}F?|Y[1-4]\d{4})$/; // D1/ = KLB; 809/810 = KA Bandara; Y = noKa di ui/util.js
 const ROW = /^[\dA-Z/]+\s+[A-Z]\d{1,2}\s+[A-Z]{2,4}(\s+(\d{4}|Ls))+$/;
 
 function fail(msg) {
@@ -31,6 +31,7 @@ export function validateJadwal(d) {
     text(l.color, COLOR, 'warna lintas ' + k);
     text(l.icon, /^[A-Z]{1,2}$/, 'ikon lintas ' + k);
     if (l.extra !== undefined && l.extra !== true) fail('extra lintas ' + k);
+    if (l.area !== undefined) text(l.area, NAME, 'wilayah lintas ' + k);
     if (l.only !== undefined && l.only !== true) fail('only lintas ' + k);
   }
   const st = obj(d.stations, 'stations');
