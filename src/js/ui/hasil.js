@@ -110,17 +110,23 @@ function go() {
   // Satu-satunya KA langsung adalah KA Bandara yang tiketnya berbeda: rute KRL tetap ikut ditampilkan.
   const air = all.some((z) => !useful(a, b)(z.t));
   // Pilihan terakhir larut malam; dicari di siang hari, KA ini tidak disebut.
-  const alt = detour(a, b).has('MRI') ? N.MRI : N.PSE;
+  const alt = jalurAlt(a, b);
   const akhir = AR ? '' : lastRow(a, b, all, hi);
   const LT = lateOf(a, b, all)
     .filter((j) => j.after <= (AR ? T3 : hi))
     .map((j, n, l) => ({ ...j, alt: alt + (n == l.length - 1 ? ': pilihan terakhir' : '') }));
   for (const j of LT)
     if (j.legs.length == 1) all.push({ ...j.legs[0], x: j.dep, y: j.arr, alt: j.alt });
-  // Rute pindah KA dalam rentang m-n, termasuk pilihan terakhir.
+  // Rute memutar pada dini hari
+  const DN = diniOf(a, b);
+  for (const j of DN)
+    if (j.legs.length == 1 && !all.some((z) => z.x == j.dep))
+      all.push({ ...j.legs[0], x: j.dep, y: j.arr, alt: j.alt });
+  all.sort((p, q) => p.x - q.x);
+  // Rute pindah KA dalam rentang m-n, termasuk pilihan terakhir dan dini hari.
   const jr = (m, n, opt) => [
     ...journeys(net, a, b, m, n, opt),
-    ...LT.filter((j) => j.legs.length > 1 && j.dep >= m && j.dep <= n),
+    ...[...DN, ...LT].filter((j) => j.legs.length > 1 && j.dep >= m && j.dep <= n),
   ];
   const direct1 = all.filter((z) => (AR ? z.y <= T3 && z.y >= T3 - SPAN : z.x >= lo && z.x <= hi));
   const semua = AR
@@ -176,7 +182,10 @@ function go() {
       if (r.badge || (air && !GV)) return;
       // Rute dengan pindah KA bisa berangkat jauh lebih pagi daripada KA langsung pertama.
       if (r === f)
-        r.badge = ['', earliest(net, a, b, 0, far)?.dep < f.x ? 'Langsung Pertama' : 'KA Pertama'];
+        r.badge = [
+          '',
+          (DN[0] || earliest(net, a, b, 0, far))?.dep < f.x ? 'Langsung Pertama' : 'KA Pertama',
+        ];
       if (r === l && !LT.some((j) => j.dep > l.x))
         r.badge = ['lo', endOf(a, b, all).x > l.x ? 'Langsung Terakhir' : 'KA Terakhir'];
     });
@@ -251,6 +260,7 @@ const palang = (isi) => `<div class="plh">${isi}</div>`;
 // Tombol yang mencari ulang mulai jam m. Yang biru penuh hanya Lihat Jadwal.
 const atBtn = (label, m, date = '') =>
   `<button type="button" class="ghost" data-at="${m}" data-date="${date}">${label} ${fm(m)}</button>`;
+const urutBerangkat = (p, q) => p.dep - q.dep;
 // Semua keberangkatan sehari untuk rute ini.
 const departuresOf = (a, b, net) => journeys(net, a, b, 0, 1440 + DAY_CUT, pindahFor(a, b));
 // Sesudah KA terakhir: KA pertama pada hari operasi berikutnya. Bila jenis hari dipilih sendiri, jadwal
@@ -259,14 +269,18 @@ function nextFirst(a, b) {
   const date = DAY == autoDay() ? addDays(viewDate(), 1) : '';
   const d = date ? typeOf(date) : DAY;
   const ts = [...forDay(T, d, date), ...forDay(TC, d, date)].filter(useful(a, b));
-  const [x] = departuresOf(a, b, network(ts, detour(a, b)));
+  const net = network(ts, detour(a, b));
+  const [x] = [
+    ...departuresOf(a, b, net),
+    ...(detour(a, b).size ? firstResort(net, network(ts), a, b, pindahFor(a, b)) : []),
+  ].sort(urutBerangkat);
   return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'jadwal ini' } : null;
 }
 // Tidak ada KA sampai menit hi: kalimat dan tombol menuju KA berikutnya, atau KA pertama hari berikutnya
 // bila sudah habis. Tombol KA terakhir hanya ada selama KA itu belum berangkat. Untuk layar awal: x, k, dan ket
 // adalah menit berangkat, sebutan, dan keterangan KA itu (hitung mundurnya di tick).
 function nextInfo(a, b, late, hi) {
-  const deps = [...departuresOf(a, b, netOf(a, b)), ...late];
+  const deps = [...diniOf(a, b), ...departuresOf(a, b, netOf(a, b)), ...late].sort(urutBerangkat);
   if (!deps.length) return { text: '', act: '' };
   const nx = deps.find((x) => x.dep > hi);
   if (nx)
@@ -391,7 +405,9 @@ function refreshStale() {
   } else if (
     AUTO &&
     !t3.value &&
-    $('o').querySelector('.gone') &&
+    ($('o').querySelector('.gone') ||
+      // Hasil kosong: KA berikutnya yang disebut kini masuk dalam 1 jam
+      $('o').querySelector('[data-at][data-date=""]')?.dataset.at <= opMin(nowMin()) + SPAN) &&
     !$('o').querySelector('.r[open]')
   )
     go();

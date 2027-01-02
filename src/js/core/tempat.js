@@ -14,6 +14,8 @@ Taman Ismail Marzuki|TIM|CKI
 Gelora Bung Karno|GBK,Senayan|PLM|kendaraan
 SCBD||SUD|MRT
 Blok M||SUD|MRT
+Lebak Bulus||SUD|MRT
+MRT Jakarta|MRT|SUD|MRT
 Kota Kasablanka|Kokas,Casablanca|TEB|kendaraan
 Kampung Melayu|Terminal Kampung Melayu|JNG,TEB|kendaraan
 Mangga Dua|ITC Mangga Dua,WTC Mangga Dua|KPB,JAKK

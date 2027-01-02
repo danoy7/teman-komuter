@@ -21,7 +21,7 @@ import { T, TC, forDay, ALFA, STL } from '../src/js/core/trips.js';
 const JABO = ALFA.filter((c) => !LINES[STL[c][0]].area);
 
 test('data: jumlah perjalanan per tabel PDF (berkas 26 Desember 2026)', () => {
-  assert.equal(ROWS.length, 1498);
+  assert.equal(ROWS.length, 1500);
   // KA acara (KLB) tidak dihitung di sini.
   const cnt = (line, dir) => T.filter((t) => t.line == line && t.dir == dir && !t.ev).length;
   assert.equal(cnt('B', 'Jakarta Kota'), 197);
@@ -44,7 +44,7 @@ test('data: jumlah perjalanan per tabel PDF (berkas 26 Desember 2026)', () => {
   assert.equal(cnt('G', 'Padalarang/Purwakarta'), 3);
   assert.equal(cnt('D', 'Cicalengka'), 19);
   assert.equal(cnt('D', 'Padalarang/Purwakarta'), 19);
-  const daerah = Object.entries({ Y: 27, X: 10, I: 50, H: 13, N: 13, V: 5, O: 4, U: 8, J: 13 });
+  const daerah = Object.entries({ Y: 27, X: 10, I: 50, H: 13, N: 13, V: 7, O: 4, U: 8, J: 13 });
   for (const [k, n] of daerah) assert.equal(T.filter((t) => t.line == k && !t.ev).length, n, k);
 });
 
@@ -137,8 +137,8 @@ test('data: KA acara (KLB) hanya ikut pada tanggalnya, dan yang lewat tengah mal
   const klb = T.filter((t) => t.no.startsWith('D1/'));
   assert.equal(klb.length, 33);
   assert.ok(klb.every((t) => t.ev.name == 'KA Tambahan Tahun Baru'));
-  assert.equal(forDay(T, 'K').length, 1498 - 33 - 7); // tanpa tanggal (melihat jenis hari lain): tidak tampil
-  assert.equal(forDay(T, 'L').length, 1498 - 33 - 7 - 35);
+  assert.equal(forDay(T, 'K').length, 1500 - 33 - 7); // tanpa tanggal (melihat jenis hari lain): tidak tampil
+  assert.equal(forDay(T, 'L').length, 1500 - 33 - 7 - 35);
   assert.equal(T.find((t) => t.no == 'D1/10008').st[0][1], 1440 + 35);
   for (const t of T)
     assert.ok(t.st[0][1] >= 120, `KA ${t.no} berangkat sebelum hari operasi mulai`);

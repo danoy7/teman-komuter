@@ -34,6 +34,13 @@ test('matchName: singkatan umum', () => {
     );
 });
 
+test('matchName: sebutan lama dan sebutan lain', () => {
+  const cocok = (q) => names.filter((x) => matchName(q, x) == 0);
+  assert.deepEqual(cocok('malang kota baru'), ['Malang']);
+  assert.deepEqual(cocok('depok lama'), ['Depok']);
+  assert.ok(cocok('malang kota').includes('Malang Kota Lama'));
+});
+
 test('matchName: salah ketik ringan diterima, yang jauh ditolak', () => {
   assert.equal(matchName('mangarai', 'Manggarai'), 1);
   assert.equal(matchName('bogro', 'Bogor'), 1); // huruf tertukar

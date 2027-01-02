@@ -82,7 +82,7 @@ docs/                   panduan-merek.md
 promosi/                video dan gambar promosi beserta skripnya (hanya di komputer, tidak masuk Git)
 public/                 manifest, ikon, logo.svg (nama di kepala aplikasi), og.jpg (pratinjau tautan), 404.html, robots.txt
 scripts/                build.js, headers.js, serve.js
-tests/                  uji unit (node:test); e2e/ uji browser (Playwright), sembilan berkas dengan alat bersama alat.mjs
+tests/                  uji unit (node:test); e2e/ uji browser (Playwright), sepuluh berkas dengan alat bersama alat.mjs
 ```
 
 ## Perintah
@@ -130,7 +130,7 @@ npm test && npm run build
 
 Lin Bandara (`A`), Lin Merak (`L`), dan Lin Walahar (`W`, PDF "Wilayah 2") punya PDF dan tata letak sendiri. `convert.py` tidak membawanya, jadi `lin-tambahan.py` selalu dijalankan sesudahnya. Stasiun KRL yang dilintasi KA Bandara dicatat `Ls` agar jalurnya di peta mengikuti rel; aplikasi tidak menyebutnya sebagai stasiun yang dilewati (`serves` di `trips.js`). Di `lines`, `extra` berarti lin di luar jaringan KRL (dari ujungnya perjalanan boleh lebih dari 3 KA), dan `only` berarti lin itu hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu.
 
-Lin wilayah Yogyakarta (`Y` Yogyakarta, `X` Prameks, `I` Bandara YIA) dan Jawa Timur (`H` Dhoho, `N` Penataran, `V` Arjonegoro, `O` Blorasura, `U` Supas, `J` Jenggala) berasal dari empat PDF Gapeka 2026 dan dibaca `lin-daerah.py`. `area` di `lines` menentukan wilayahnya. PDF Bandara YIA tidak memuat nomor KA: pengenalnya `Y`, arah (1 dan 2 biasa, 3 dan 4 YIA Xpress), lalu waktu berangkat, dan ditampilkan sebagai nama dan waktu (`noKa` di `util.js`). Waktu tiba di Kertosono pada KA yang berganti nomor, dan di Surabaya Pasar Turi pada KA yang berbalik arah, tidak ada di PDF; yang dicatat waktu berangkatnya. Jarak antarstasiunnya dihitung dari panjang rel di OpenStreetMap, bukan dari KAI.
+Lin wilayah Yogyakarta (`Y` Yogyakarta, `X` Prameks, `I` Bandara YIA) dan Jawa Timur (`H` Dhoho, `N` Penataran, `V` Arjonegoro, `O` Blorasura, `U` Supas, `J` Jenggala) berasal dari empat PDF Gapeka 2026 dan dibaca `lin-daerah.py`. `area` di `lines` menentukan wilayahnya. PDF Bandara YIA tidak memuat nomor KA: pengenalnya `Y`, arah (1 dan 2 biasa, 3 dan 4 YIA Xpress), lalu waktu berangkat, dan ditampilkan sebagai nama dan waktu (`noKa` di `util.js`). Waktu tiba di Kertosono pada KA yang berganti nomor tidak ada di PDF; yang dicatat waktu berangkatnya. Di Surabaya Pasar Turi PDF menulis "Lanjut" untuk salah satu waktu. Waktu tiba KA 466/467 (06.30) dan 470/471 (14.38) diberikan pemilik aplikasi pada 2 Januari 2027 (`TIBA_SBI` di `lin-daerah.py`), sehingga KA itu dicatat per nomor dan disambung lewat `through`. Untuk KA 468/469 dan 472/473 waktu berangkatnya belum diketahui; yang dicatat waktu tibanya. Jarak antarstasiunnya dihitung dari panjang rel di OpenStreetMap, bukan dari KAI.
 
 Lin Garut (`G`) dan Lin Bandung Raya (`D`) berasal dari PDF "Jadwal Commuter Line Wilayah 2" dan dibaca `lin-bandung.py`. PDF itu memakai huruf C dan B, sama dengan Lin Cikarang dan Bogor, jadi ikonnya di sini `LG` dan `LB`. PDF menulis "Haupugur"; aplikasi memakai nama yang benar, Haurpugur. Jalur relnya ditambahkan dengan `geo.py … --tambah`.
 
@@ -185,7 +185,7 @@ Contoh satu butir di dalam `items`:
 
 - `id`: huruf kecil, angka, dan tanda hubung; harus unik. Pakai `id` baru agar tampil lagi sebagai "Baru".
 - `level`: `info`, `penting`, atau `gangguan`. `title` paling panjang 90 huruf, `body` 600 huruf (`\n` = baris baru).
-- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok, `A` Bandara, `L` Merak, `W` Walahar, `G` Garut, `D` Bandung Raya; `[]` bila umum.
+- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok, `A` Bandara, `L` Merak, `W` Walahar, `G` Garut, `D` Bandung Raya, `Y` Yogyakarta, `X` Prameks, `I` Bandara YIA, `H` Dhoho, `N` Penataran, `V` Arjonegoro, `O` Blorasura, `U` Supas, `J` Jenggala; `[]` bila umum.
 - `from` dan `until`: `YYYY-MM-DD`, boleh `""`. Tanggal mengikuti hari operasi, yang berganti pukul 02.00.
   `until` boleh memakai jam WIB, mis. `2026-12-30T04:00`: pengumuman hilang tepat pada jam itu.
 - `updated`: tanggal berkas terakhir diubah.
@@ -217,7 +217,7 @@ Aplikasi ini sepenuhnya statis: tidak ada server aplikasi, basis data, atau API 
 Semua berkas dilayani CDN Vercel dari lokasi terdekat pengguna, jadi lonjakan pengguna (jam sibuk,
 gangguan besar) ditangani CDN, bukan oleh satu server.
 
-- Kunjungan pertama sekitar 110 KB terkompresi (data jadwal ~37 KB, Mode Perjalanan dan Daftar Lin ~20 KB); batasnya dijaga `tests/build.test.js`.
+- Kunjungan pertama sekitar 99 KB terkompresi (data jadwal ~37 KB, Mode Perjalanan dan Daftar Lin ~20 KB); batasnya dijaga `tests/build.test.js`.
 - Aset dan data jadwal berhash di-cache satu tahun (`immutable`): dari browser yang sama tidak
   diminta lagi sampai Gapeka/aplikasi berubah.
 - `index.html`, `version.json` (~100 byte), dan `pemberitahuan.json` divalidasi ulang dengan ETag

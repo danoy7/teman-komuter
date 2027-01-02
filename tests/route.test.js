@@ -12,6 +12,7 @@ import {
   latest,
   lastJourney,
   detour,
+  firstResort,
   lastResort,
   MIN_TRANSFER,
 } from '../src/js/core/route.js';
@@ -193,6 +194,33 @@ test('lastResort: KA memutar hanya sesudah semua pilihan lain habis', () => {
   assert.deepEqual(late('BKS', 'THB'), []);
   assert.deepEqual(late('POK', 'BKS'), []); // masih ada KA biasa sampai akhir
   assert.deepEqual(late('BKS', 'KMO'), []);
+});
+
+test('firstResort: rute memutar dini hari, hanya bila tiba jauh lebih awal', () => {
+  const dini = (a, b) => firstResort(network([...K, ...KC], detour(a, b)), net, a, b);
+  // Dari Kampung Bandan sesudah pukul 05.00, KA biasa berikutnya baru pukul 05.53
+  for (const [b, tiba] of [
+    ['MRI', '05:38'],
+    ['SUD', '05:42'],
+    ['THB', '05:49'],
+  ]) {
+    const j = dini('KPB', b).find((x) => x.dep >= h('05:00'));
+    assert.deepEqual([j.dep, j.arr], [h('05:01'), h(tiba)], b);
+  }
+  for (const [a, b] of [
+    ['KPB', 'MRI'],
+    ['KPB', 'SUD'],
+  ]) {
+    const biasa = journeys(network([...K, ...KC], detour(a, b)), a, b, 0, 1000);
+    const D = dini(a, b);
+    assert.ok(D.length, a + b);
+    for (const j of D) {
+      assert.ok(j.dep < h('06:00'));
+      assert.ok(!biasa.some((z) => z.dep >= j.dep && z.arr < j.arr + 20));
+    }
+  }
+  assert.deepEqual(dini('BKS', 'SUD'), []);
+  assert.deepEqual(dini('SUD', 'BKS'), []); // pukul 04.19 hanya tiba 13 menit lebih awal
 });
 
 test('lastJourney: sama dengan perjalanan paling akhir dari daftar seharian', () => {

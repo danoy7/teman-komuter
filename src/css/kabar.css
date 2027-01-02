@@ -254,3 +254,14 @@ main:has(#aw > .kbr, #aw > .sar) .pta {
     filter: invert(1);
   }
 }
+/* Kontras tinggi: warna latar diganti sistem, jadi pilihan dan tombol ditandai dengan garis */
+@media (forced-colors: active) {
+  button:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+  button:is(.on, [aria-pressed='true']):not(:focus-visible) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}

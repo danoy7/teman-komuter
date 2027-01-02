@@ -66,6 +66,8 @@ const ALIAS = {
   'Bandara Soekarno-Hatta': ['soetta', 'cgk', 'cengkareng', 'airport', 'basoetta'],
   'Bandara YIA': ['kulonprogo', 'airport', 'bandarayogya', 'bandarajogja'],
   Yogyakarta: ['tugu'],
+  Malang: ['malangkotabaru'],
+  Depok: ['depoklama'],
   'Sudirman Baru': ['bnicity'],
 };
 

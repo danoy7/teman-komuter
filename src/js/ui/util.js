@@ -11,7 +11,7 @@ const LS = {
   },
   set(k, v) {
     try {
-      localStorage.setItem('jkrl_' + k, JSON.stringify(v));
+      return !localStorage.setItem('jkrl_' + k, JSON.stringify(v)); // true: tersimpan
     } catch (e) {}
   },
 };
@@ -132,6 +132,22 @@ function lateOf(a, b, Z) {
   if (!detour(a, b).size) return [];
   const k = a + b;
   if (!LAST.has(k)) LAST.set(k, lastResort(netOf(a, b), netOf(a, b, new Set()), a, b, Z));
+  return LAST.get(k);
+}
+// Nama jalur yang biasanya dihindari, untuk keterangan "Memutar lewat ..."
+const jalurAlt = (a, b) => (detour(a, b).has('MRI') ? N.MRI : N.PSE);
+// Rute memutar pada dini hari (lihat firstResort)
+function diniOf(a, b) {
+  if (!detour(a, b).size) return [];
+  const k = a + b + LEGA;
+  if (!LAST.has(k))
+    LAST.set(
+      k,
+      firstResort(netOf(a, b), netOf(a, b, new Set()), a, b, pindahFor(a, b)).map((j) => ({
+        ...j,
+        alt: jalurAlt(a, b),
+      })),
+    );
   return LAST.get(k);
 }
 // Perjalanan terakhir hari itu, KA langsung atau dengan pindah KA: { x: berangkat, y: tiba, n: jumlah KA }.
@@ -290,13 +306,14 @@ const tags = (t) => {
 // Nama arah yang panjang boleh turun baris setelah garis miring.
 const lab = (x) => esc(x).replaceAll('/', '/<wbr>');
 
-// Teks kaki setiap tampilan. Tanggal berlaku, sumber, dan info gangguan ada di Bantuan.
+// Teks kaki setiap menu dan Bantuan. Tanggal berlaku, sumber, dan info gangguan ada di Bantuan.
 document
-  .querySelectorAll('[data-foot]')
-  .forEach(
-    (e) =>
-      (e.innerHTML =
-        '<p>Aplikasi tidak resmi, tidak berafiliasi dengan PT Kereta Commuter Indonesia. Jadwal yang berlaku mengikuti Gapeka 2026.</p><p>Versi {{VERSI}}</p>'),
+  .querySelectorAll('.lnk[data-go=vh], #vh [data-back]')
+  .forEach((e) =>
+    e.insertAdjacentHTML(
+      'afterend',
+      '<div class="n" data-foot><p>Aplikasi tidak resmi, tidak berafiliasi dengan PT Kereta Commuter Indonesia. Jadwal yang berlaku mengikuti Gapeka 2026.</p><p>Versi {{VERSI}}</p></div>',
+    ),
   );
 document
   .querySelectorAll('[data-upd]')

@@ -3,7 +3,12 @@
 // catatan dari versi sebelumnya tanpa KA, dan tetap terbaca. Semua angka dihitung dari catatan ini, tidak ada yang dikira-kira.
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const sah = (x) =>
-  Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && isSt(x[1]) && isSt(x[2]) && x[3] > 0;
+  Array.isArray(x) &&
+  /^\d{4}-\d\d-\d\d$/.test(x[0]) &&
+  Date.parse(x[0]) > 0 && // tanggal yang tidak ada, mis. bulan ke-13
+  isSt(x[1]) &&
+  isSt(x[2]) &&
+  x[3] > 0;
 // KA yang isinya rusak diabaikan; perjalanannya sendiri tetap dihitung
 const kaSah = (k) =>
   Array.isArray(k) &&
@@ -47,7 +52,8 @@ function bukaCatatan(iso, kilas) {
   showV('vk');
 }
 const simpanCatat = (l) => {
-  LS.set('catat', l.slice(-BATAS));
+  if (!LS.set('catat', l.slice(-BATAS)))
+    pesan('Catatan tidak tersimpan: penyimpanan penuh atau diblokir.');
   versiCatat++;
   catatUi();
 };
