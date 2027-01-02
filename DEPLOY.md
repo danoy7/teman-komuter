@@ -14,7 +14,7 @@ di akar repo (yang juga memuat header keamanan dan cache).
 
 ```bash
 cd ~/Documents/rnd/teman-komuter
-npm install
+npm ci
 npm run check          # lint + uji unit + build
 npm run serve          # buka http://127.0.0.1:8080
 ```

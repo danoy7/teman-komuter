@@ -4,7 +4,7 @@
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { extname, join, normalize, resolve, dirname } from 'node:path';
+import { extname, join, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SECURITY, cacheControl } from './headers.js';
 
@@ -27,13 +27,20 @@ const TYPES = {
 
 // Server uji lokal. Meniru Vercel: header dari headers.js.
 export function startServer({ dir = join(root, 'dist'), port = 0, gzip = true } = {}) {
+  const dalam = resolve(dir) + sep; // hanya isi folder ini, bukan folder lain yang namanya berawalan sama
   const stats = {}; // jalur -> { n: jumlah permintaan, bytes: byte yang dikirim }
   const server = createServer((req, res) => {
-    let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let path;
+    try {
+      path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    } catch {
+      res.writeHead(400).end('alamat tidak sah'); // mis. "/%"
+      return;
+    }
     if (path.endsWith('/')) path += 'index.html';
     else if (!extname(path) && existsSync(join(dir, path, 'index.html'))) path += '/index.html';
-    const file = normalize(join(dir, path));
-    if (!file.startsWith(dir) || !existsSync(file) || !statSync(file).isFile()) {
+    const file = join(dir, path);
+    if (!file.startsWith(dalam) || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end('tidak ditemukan');
       return;
     }

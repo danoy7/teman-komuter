@@ -82,7 +82,7 @@ export const rootVercelJson = () =>
     {
       $schema: 'https://openapi.vercel.sh/vercel.json',
       framework: null,
-      installCommand: 'PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-audit --no-fund',
+      installCommand: 'PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund',
       buildCommand: 'npm run build',
       outputDirectory: 'dist',
       cleanUrls: false,

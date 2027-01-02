@@ -1206,6 +1206,7 @@ await check(
     assert.equal(await huruf('small'), '12px');
     // Angka hanya satu, dan berpindah ke jam yang dipilih.
     await hb.scrollIntoViewIfNeeded();
+    await tenang(p); // menu yang masih bergeser masuk membuat letaknya meleset satu jam
     const b = await hb.boundingBox();
     const x = (h) => b.x + ((h - jam[0] + 0.5) / jam.length) * b.width;
     await p.mouse.move(x(8), b.y + 60);
