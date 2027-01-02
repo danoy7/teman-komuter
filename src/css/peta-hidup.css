@@ -1,5 +1,23 @@
 /* ===== Peta: KA Anda, kartu KA ringkas, dan kartu stasiun (ui/peta-hidup.js) ===== */
+.mpe {
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  padding: 8px 12px;
+  font-size: var(--f-md);
+}
+
+/* Rincian KA melayang di atas peta, tanpa menutupi atribusi */
+.mpi {
+  position: absolute;
+  z-index: var(--z-info);
+  bottom: 26px;
+  left: 8px;
+  right: 8px;
+  max-width: 460px;
+}
 .mic {
+  touch-action: pan-x pan-y; /* cubitan di kartu tidak memperbesar halaman */
   padding: 10px;
   border: 1px solid var(--bd);
   border-radius: var(--r-m);
@@ -32,9 +50,6 @@
 }
 .ktd small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .kth .mis {
   font-size: var(--f-md);
@@ -287,9 +302,44 @@
   }
 }
 
-/* Huruf sangat besar: nama KA turun baris, tidak terpotong */
-@media (max-width: 19rem) {
-  .ktd small {
-    white-space: normal;
+/* Ponsel mendatar (batasnya sama dengan mendatar.css) */
+@media (max-height: 480px) and (min-width: 480px) and (max-width: 999px) {
+  /* Peta memakai seluruh lebar dan sisa tinggi layar */
+  main:has(#vp:not([hidden])) {
+    max-width: none;
+    margin-left: var(--rel);
+  }
+  #mpbox {
+    height: clamp(180px, calc(100dvh - 134px), 640px);
+  }
+}
+/* Jam dan tombol perbesar melayang di atasnya, kecuali hurufnya sangat besar: akan bertindih dengan kartu KA */
+@media (max-height: 480px) and (min-height: 15rem) and (min-width: 480px) and (max-width: 999px) {
+  .mpw {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mpbar,
+  .mpx {
+    grid-area: 2 / 1;
+  }
+  .mpbar {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    justify-self: end;
+    margin: 8px;
+    gap: 12px;
+    padding: 4px 4px 4px 12px;
+    border: 0;
+    border-radius: var(--r-m);
+    background: var(--card);
+    box-shadow: var(--lift);
+  }
+}
+/* Ponsel tegak yang pendek: jaraknya dirapatkan, supaya kartu KA tidak tertutup menu */
+@media (max-height: 600px) and (max-width: 479px) {
+  main:has(#vp:not([hidden])) {
+    padding-top: 8px;
   }
 }

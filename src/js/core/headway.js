@@ -75,11 +75,14 @@ export function relations(trips, c, arrive = false) {
   return [...g.values()].sort((x, y) => y.n - x.n || x.first - y.first);
 }
 
+// Letak terakhir yang memenuhi syarat, atau -1 (findLastIndex belum ada di Chrome 96 dan Safari 15.3).
+export const letakAkhir = (l, f) => l.reduce((k, x, i) => (f(x) ? i : k), -1);
+
 // Jadwal rata: KA per jam selisihnya paling banyak 1 dan rata-rata keempat waktunya hampir sama (15%).
 // Hasil: rata-rata selang sepanjang hari, atau 0 bila tidak rata.
 export function rata(d) {
   const a = d.hours.findIndex((v) => v);
-  const act = d.hours.slice(a, d.hours.findLastIndex((v) => v) + 1);
+  const act = d.hours.slice(a, letakAkhir(d.hours, (v) => v) + 1);
   const avg = d.periods.map((p) => p.hw?.avg);
   if (d.counted < 2 || avg.includes(undefined)) return 0;
   if (Math.max(...act) - Math.min(...act) > 1) return 0;

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-import { akhiri, at, browser, check, fakeTiles, lama, pw, server } from './alat.mjs';
+import { akhiri, at, browser, check, errors, fakeTiles, lama, pw, server } from './alat.mjs';
 
 const dist = (f) => readFileSync(new URL('../../dist/' + f, import.meta.url));
 const html = String(dist('index.html'));
@@ -232,6 +232,67 @@ await check('huruf browser 200%: jumlah jadwal dan letak KA tidak tertutup', asy
     assert.deepEqual(tindih, [], px + ' px');
     await besar.close();
   }
+});
+
+await check('browser lama: gaya tanpa color-mix dimuat, warna dan petanya tetap sama', async () => {
+  const warna = async (tiru) => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 664 } });
+    await fakeTiles(c);
+    const p = await c.newPage();
+    p.on('pageerror', (e) => errors.push(String(e)));
+    if (tiru) {
+      await p.addInitScript(() => {
+        const asli = CSS.supports.bind(CSS);
+        CSS.supports = (...x) => !/color-mix/.test(x.join()) && asli(...x);
+        delete Array.prototype.findLast;
+        delete Array.prototype.findLastIndex;
+      });
+      // Deklarasi yang tidak dikenal dibuang browser lama
+      for (const f of ['app', 'jalan', 'leaflet'])
+        await c.route(`**/assets/${f}.*.css`, async (r) => {
+          const isi = await (await r.fetch()).text();
+          await r.fulfill({
+            contentType: 'text/css',
+            body: isi.replace(/[\w-]+:[^;{}]*(color-mix\(|\d[sd]vh)[^;{}]*;?/g, ''),
+          });
+        });
+    }
+    await p.clock.install({ time: at('12:00:00') });
+    await p.goto(server.url);
+    await p.waitForSelector('main:not(.booting)');
+    assert.equal(await p.locator('link[href*="assets/lama."]').count(), tiru ? 1 : 0);
+    if (tiru)
+      await p.waitForFunction(() =>
+        [...document.styleSheets].some((x) => x.href?.includes('/lama.')),
+      );
+    await p.click('#mn [data-m="vl"]');
+    await p.waitForSelector('#lns details.lnc');
+    await p.click('#lns details.lnc > summary');
+    await p.waitForSelector('#lns .hsel');
+    await p.click('#mn [data-m="vp"]');
+    await p.waitForSelector('#mpbox .mt', { state: 'attached' });
+    const r = await p.evaluate(() => {
+      const g = (s, k) => getComputedStyle(document.querySelector(s))[k];
+      return {
+        kepala: g('.hd', 'backgroundImage') != 'none',
+        peta: document.querySelector('#mpbox').clientHeight,
+        menu: g('#mn [aria-current], #mn [aria-selected="true"], #mn .on', 'backgroundColor'),
+      };
+    });
+    await c.close();
+    return r;
+  };
+  const [baru, lawas] = await Promise.all([warna(false), warna(true)]);
+  assert.equal(lawas.kepala, true);
+  assert.ok(lawas.peta >= 180, `tinggi peta ${lawas.peta}`);
+  const angka = (w) =>
+    w
+      .match(/[\d.]+/g)
+      .slice(0, 3)
+      .map((x) => Math.round(/srgb/.test(w) ? x * 255 : +x));
+  angka(lawas.menu).forEach((x, i) =>
+    assert.ok(Math.abs(x - angka(baru.menu)[i]) < 2, `${lawas.menu} bukan ${baru.menu}`),
+  );
 });
 
 await akhiri();

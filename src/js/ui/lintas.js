@@ -221,7 +221,7 @@ function lineCard(k) {
   LDS[k] = ds;
   const ymax = Math.max(...ds.flatMap((d) => d.hours));
   const h0 = Math.min(...ds.map((d) => d.hours.findIndex((v) => v)));
-  const h1 = Math.max(...ds.map((d) => d.hours.findLastIndex((v) => v)));
+  const h1 = Math.max(...ds.map((d) => letakAkhir(d.hours, (v) => v)));
   const secs = lineSections(k);
   const nst = new Set(secs.flatMap((x) => x.st.map((y) => y[0]))).size;
   const li = (c, j) =>

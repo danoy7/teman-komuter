@@ -155,6 +155,7 @@ const core = [
   'headway',
   'lineHeadway',
   'rata',
+  'letakAkhir',
   'LEVELS',
   'THEMES',
   'noticeReq',

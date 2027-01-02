@@ -349,7 +349,8 @@ WILCB.push(() => {
   MPF = new Set(LKW());
   if (MAP) {
     gambarWil();
-    tengah();
+    if (PTA.di && wilSt(ca()) == WIL) pusatkan();
+    else tengah();
     mapUpd();
   }
   lineUi();
@@ -695,7 +696,7 @@ function petaAtas() {
   mapReady().then(
     () => {
       if (!PTA.di) return;
-      wilayah(wilSt(ca()));
+      if (!PK) wilayah(wilSt(ca())); // selama pemilih terbuka, wilayahnya dipilih pengguna
       MSEL = MFOL = null;
       MAP.invalidateSize({ animate: false });
       pusatkan();

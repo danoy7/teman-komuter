@@ -159,8 +159,22 @@ function bukaSt(c) {
   PT.pilih(null);
 }
 
+// Letak peta dari atas halaman bergantung pada huruf perangkat dan bilah perjalanan. Di layar pendek tinggi petanya
+// mengikuti (css/map.css), supaya kartu KA tidak tertutup menu.
+let PATAS = 0;
+function ukurPeta() {
+  const box = $('mpbox');
+  let y = 0;
+  for (let e = box; e; e = e.offsetParent) y += e.offsetTop;
+  if ($('vp').hidden || y == PATAS) return;
+  PATAS = y;
+  box.style.setProperty('--atas', y + 'px');
+  PT.map.invalidateSize({ animate: false });
+}
+
 // Dipanggil tiap detik oleh mapUpd
 function peta(P, n) {
+  ukurPeta();
   const anda = kaAnda(n);
   const rute = ruteKini();
   if (PT.sel || !PT.nama[PST]) PST = null; // stasiunnya juga hilang saat wilayahnya diganti
@@ -246,6 +260,7 @@ function namai(tanda) {
   for (const c in PT.nama)
     for (const k of ['nk', 'pd', 'tr']) PT.nama[c].classList.toggle(k, tanda[c] == k);
 }
+WILCB.unshift(() => (PNAMA = '')); // wilayah berganti: namanya digambar ulang, jadi tandanya dipasang lagi
 // Nama yang bertindih: yang kurang penting disembunyikan sampai peta diperbesar. Letak antarnama hanya berubah bersama
 // tingkat perbesaran, jadi cukup dihitung sekali tiap kali itu berganti.
 const PENTING = ['nk', 'pd', 'tr', 'rt', 'mj', 'bd'];

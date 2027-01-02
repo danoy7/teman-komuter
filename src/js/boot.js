@@ -36,6 +36,13 @@ export function installErrorBanner() {
   );
 }
 
+// Browser sebelum Chrome 111 dan Safari 16.2 belum mengenal color-mix(): gayanya diganti (scripts/lama.js).
+// Ditaruh di akhir halaman supaya tetap sesudah gaya yang dimuat belakangan.
+export function gayaLama() {
+  if (!CSS.supports('color:color-mix(in srgb,red,red)'))
+    document.body.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="{{LAMA_CSS}}">');
+}
+
 // Kepala mengikuti waktu Jakarta: warna langitnya (css/base.css). Dipanggil sebelum jadwal dimuat,
 // lalu setiap 20 detik (js/ui/nav.js).
 export const langitOf = (m) =>
