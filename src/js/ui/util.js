@@ -146,7 +146,7 @@ const isSt = (c) => typeof c === 'string' && own(STL, c);
 const lc = (k) => LINES[k].color;
 // Ikon layanan: lingkaran bercincin warna dengan huruf (B, C, R, T, TP, A, M, S, BK, CB).
 const icoRaw = (txt, color, title, cls = '') =>
-  `<span class="ic${txt.length > 1 ? ' w2' : ''}${cls ? ' ' + cls : ''}" style="--c:${color}" title="${esc(title)}" aria-label="${esc(title)}">${esc(txt)}</span>`;
+  `<span class="ic${txt.length > 1 ? ' w2' : ''}${cls ? ' ' + cls : ''}" style="--c:${color}" title="${esc(title)}" role="img" aria-label="${esc(title)}">${esc(txt)}</span>`;
 const ico = (k, cls) => icoRaw(LINES[k].icon, lc(k), LINES[k].name, cls);
 const modeIco = (m, cls) => icoRaw(m, LNM[m][0], LNM[m][1] + ' (' + LNM[m][2] + ')', cls);
 // Saringan lin di Peta dan pemilih stasiun: satu baris ikon. Namanya tampil setelah "Nama Lin" diketuk.
@@ -230,7 +230,7 @@ function viaBeda(t, i) {
     const k = x.st.findIndex((s) => s[0] == t.st[i][0] && s[1] != null);
     return k >= 0 && lanjut(x, k) == lanjut(t, i) ? lewat(x, k) : '';
   };
-  return duaJalur(TK.map(jalur)) ? viaTag(jalur(t)) : '';
+  return duaJalur(TK.map(jalur)) && jalur(t) != last(t)[0] ? viaTag(jalur(t)) : '';
 }
 const legLines = (t) => (t.legs ? [...new Set(t.legs.map((x) => x.line))] : [t.line]);
 const tags = (t) => {

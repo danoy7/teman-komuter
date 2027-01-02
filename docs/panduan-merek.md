@@ -45,7 +45,7 @@ kapital di tiap kata; keadaan, keterangan, dan kalimat hanya di awal.**
 
 - Kata tugas: di, ke, dari, dan, atau, yang, untuk, pada, dengan, per, sampai. Huruf kecil kecuali di awal.
 - Nama menu tetap berhuruf kapital di dalam kalimat: "lalu ketuk Mulai Perjalanan".
-- Dua kalimat dipisahkan titik, bukan koma: "Besok akhir pekan. Jadwalnya berbeda."
+- Dua kalimat dipisahkan titik, bukan koma: "Besok akhir pekan. Jadwal rute ini sama."
 - Waktu memakai titik (07.14), rentang memakai "–" tanpa spasi (17.00–18.00).
 - Sengaja berbeda dari EYD: bilangan pada teks sekilas tetap angka ("8 stasiun lagi") karena lebih cepat dibaca.
 - Sudah benar, jangan diubah: antar-KA, antarstasiun, KA-nya, Idulfitri, Iduladha, Isra Mikraj, tanpa sinyal pun. "Kereta"
@@ -166,7 +166,7 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 - Biru `--hl` berarti dapat diketuk atau sedang dipilih. Judul, kepala tabel, jam, dan hitung mundur tidak memakainya.
 - Satu keterangan cukup sekali: saat kartu terbuka, posisi KA hanya ada di atas daftar stasiunnya, dari sebelum berangkat
   sampai tiba, juga pada rute dengan pindah KA. Kalimatnya sama di kartu tertutup, kartu terbuka, dan Mode Perjalanan:
-  "KA menuju …" atau "KA berhenti di …" (`posisiKa` di `trainpos.js`). Segitiga kuningnya digambar, bukan huruf ▼.
+  "KA mendekati …" atau "KA berhenti di …" (`posisiKa` di `trainpos.js`). Segitiga kuningnya digambar, bukan huruf ▼.
 - Stasiun yang hanya dilewati cukup ikon lin terhubungnya; nama lengkap hanya di stasiun turun, supaya stasiun naik dan
   turun terlihat bersama. Jumlah stasiun singgah ada di tombol pembukanya, tidak di baris sendiri.
 - Di kartu terbuka, urutannya: tombol, stasiun naik dan turun (700), lalu keterangan 13 px. Posisi KA `--tx`,
@@ -191,7 +191,16 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
   tidak tampil. Sesudah jadwal dicari, petanya hilang; membuka formulir
   lagi (Ubah atau menu Cari Jadwal) menampilkannya kembali.
 - Layar awal: KA sesudah kartu utama cukup baris ringkas. Rute yang sama tidak ditampilkan dua kali.
-- Satu baris kabar, dan hanya bila perlu: KA terakhir sejak pukul 20.00, atau jadwal besok yang berbeda sejak pukul 12.00.
+- Kabar di bawah kartu utama berganti menurut waktu (`kabar.js`) dan tidak ada sebelum pukul 12.00. Pukul 12.00–19.59: KA
+  terakhir dua arah. Mulai pukul 20.00: KA terakhir rute ini, lalu "Besok pagi" dengan arah dan waktu yang biasa. Jenis hari
+  besok yang lain selalu disertai apakah jadwal rute ini sama atau berbeda, menurut perbandingan, bukan anggapan.
+- "KA mendekati …" dipakai untuk stasiun berikutnya, "→ …" untuk tujuan akhir, supaya keduanya tidak tertukar. Jalur
+  ("via …") tidak ditulis bila sama dengan tujuan akhirnya.
+- Ikon lin selalu bernama bagi pembaca layar (`role="img"`), kecuali bila nama linnya tertulis tepat di sampingnya.
+- Setiap menu berisi sesuatu yang berguna saat itu, juga saat kosong: Catatan menyebut KA yang biasa dinaiki, Pemberitahuan
+  menyebut 7 hari ke depan dan tempat memeriksa gangguan, peta larut malam menghitung mundur ke KA pertama, dan Bantuan
+  menjelaskan kartu dengan KA berikutnya milik pengguna. Isinya dari jadwal dan catatan di perangkat, tanpa gerak tambahan.
+- Siluet KA per jam di kartu lin yang tertutup hanya gambaran; angkanya ada di kalimat dan di grafik lengkap.
 - Gerak: kereta di kepala meluncur masuk sekali saat aplikasi dibuka. Setiap gerak menyampaikan informasi atau menanggapi
   ketukan. Paling banyak satu gerak berulang dalam satu layar, di luar kereta di peta: titik stasiun yang dituju di kartu
   utama atau di Mode Perjalanan. Kereta di daftar stasiun berpindah 0,28 detik lalu diam; tidak ada gerak yang terus

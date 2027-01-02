@@ -32,7 +32,7 @@ const tpName = (li) => (li ? li.querySelector(':scope > span').firstChild.textCo
 
 // Satu kalimat dan satu aturan untuk posisi KA di kartu tertutup, kartu terbuka, dan Mode Perjalanan. Peta memakai
 // perhitungan yang sama (positions). Kosong bila KA belum berangkat atau sudah sampai di stasiun akhirnya.
-const kataKa = (henti, nama) => `KA ${henti ? 'berhenti di' : 'menuju'} ${nama}`;
+const kataKa = (henti, nama) => `KA ${henti ? 'berhenti di' : 'mendekati'} ${nama}`;
 function posisiKa(t, n) {
   const p = positions([t], n, DWELL)[0];
   return p ? kataKa(p.at || p.a == p.b, N[p.at || p.b]) : '';

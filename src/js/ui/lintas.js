@@ -113,6 +113,9 @@ function kiniUi() {
       const t = kepalaLin(k, LDS[k][i]);
       if (x._t != t) x.innerHTML = x._t = t;
     });
+    e.querySelectorAll('.lsp i').forEach((x) =>
+      x.classList.toggle('on', +x.dataset.h == jamIni(LDS[k][DSEL[k] || 0])),
+    );
     e.querySelectorAll('.hd2').forEach((x, i) => {
       const g = x.querySelector(`.hb:not(.pilih) [data-h="${jamIni(LDS[k][i])}"]:not(.on)`);
       if (g) tunjuk(g);
@@ -194,6 +197,17 @@ function hwOptions(k) {
   );
 }
 
+// Jumlah KA per jam dalam siluet kecil; jam ini lebih gelap. Angkanya ada di kalimat dan di grafik lengkap.
+function siluet(d) {
+  const top = Math.max(...d.hours);
+  const j = jamIni(d);
+  return `<div class="lsp" aria-hidden="true">${Array.from({ length: 22 }, (_, q) => q + 4)
+    .map(
+      (h) =>
+        `<i data-h="${h}"${h == j ? ' class="on"' : ''} style="--v:${((d.hours[h] || 0) / top).toFixed(2)}"></i>`,
+    )
+    .join('')}</div>`;
+}
 function lineCard(k) {
   const L = LINES[k];
   const at = asalHitung(k);
@@ -225,7 +239,7 @@ function lineCard(k) {
         `<button type="button" data-dir="${n}" class="${n == dsel ? 'on' : ''}" aria-pressed="${n == dsel}">ke ${lab(d.dir)}</button>`,
     )
     .join('');
-  return `<details class="lnc" data-l="${k}" style="--lc:${L.color}"${LOPEN.has(k) ? ' open' : ''}><summary><header>${ico(k)}<span><b role="heading" aria-level="3">${esc(L.name)}</b><small>${lab(L.route)}</small><small class="lsum">${ringkas}</small></span><i class="chev"></i></header></summary><div class="lnb"><div class="seg sm ldir" role="group" aria-label="Pilih arah">${arahnya}</div><label class="hsel"><span>Stasiun</span><select data-l="${k}" aria-label="Stasiun untuk menghitung jarak waktu antar-KA ${esc(L.name)}">${hwOptions(k)}</select></label>${ds.map((d, n) => dirBlock(k, d, ymax, h0, h1, n != dsel)).join('')}${fold(k, 's', `Daftar Stasiun (${nst})`, `<div class="lsw2">${body}</div>`)}</div></details>`;
+  return `<details class="lnc" data-l="${k}" style="--lc:${L.color}"${LOPEN.has(k) ? ' open' : ''}><summary><header>${ico(k)}<span><b role="heading" aria-level="3">${esc(L.name)}</b><small>${lab(L.route)}</small><small class="lsum">${ringkas}</small></span><i class="chev"></i></header>${siluet(ds[dsel])}</summary><div class="lnb"><div class="seg sm ldir" role="group" aria-label="Pilih arah">${arahnya}</div><label class="hsel"><span>Stasiun</span><select data-l="${k}" aria-label="Stasiun untuk menghitung jarak waktu antar-KA ${esc(L.name)}">${hwOptions(k)}</select></label>${ds.map((d, n) => dirBlock(k, d, ymax, h0, h1, n != dsel)).join('')}${fold(k, 's', `Daftar Stasiun (${nst})`, `<div class="lsw2">${body}</div>`)}</div></details>`;
 }
 
 // hari: jenis hari yang aktif di aplikasi ('K' atau 'L').

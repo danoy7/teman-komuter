@@ -82,7 +82,7 @@ await check('kartu hidup: keterangan posisi KA berganti, hanya di kartu teratas'
   const p = await buka('07:07:30', '2026-12-08', { last: { a: 'BKS', b: 'SUD' }, baru: 'x' });
   await p.waitForSelector('.posg svg');
   assert.equal(await p.locator('#aw .r').first().locator('.posk').count(), 1);
-  assert.equal(await p.textContent('.posk'), 'KA menuju BekasiPerkiraan menurut jadwal');
+  assert.equal(await p.textContent('.posk'), 'KA mendekati BekasiPerkiraan menurut jadwal');
   // Garis kedatangan: tiga stasiun terakhir dan stasiun naik; kereta maju menurut jadwal, tanpa melintas berulang
   assert.equal(await p.locator('.posg b').count(), 4);
   assert.equal(await p.locator('.posg b.tuju').count(), 1);
@@ -105,8 +105,8 @@ await check('kartu hidup: keterangan posisi KA berganti, hanya di kartu teratas'
   assert.equal(await p.locator('.posk').count(), 1);
   // "Perkiraan" hanya untuk posisi KA; stasiun awal dan waktu berangkat adalah jadwal.
   const teks = await p.innerText('.posk');
-  assert.match(teks, /^KA (menuju|berhenti di|berangkat dari|ini berawal dari) /);
-  assert.equal(/Perkiraan/.test(teks), /^KA (menuju|berhenti)/.test(teks));
+  assert.match(teks, /^KA (mendekati|berhenti di|berangkat dari|ini berawal dari) /);
+  assert.equal(/Perkiraan/.test(teks), /^KA (mendekati|berhenti)/.test(teks));
   await p.context().close();
 });
 

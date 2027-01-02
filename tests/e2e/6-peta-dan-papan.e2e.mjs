@@ -455,7 +455,7 @@ await check(
       const p = await buka(
         '07:20:00',
         '2026-12-08',
-        { last: { a, b: 'SUD' }, baru: '2027-01-02' },
+        { last: { a, b: 'SUD' }, baru: '2027-01-03' },
         { viewport: { width, height } },
       );
       // Tanpa pemberitahuan: di layar pendek, barisnya membuat petanya tidak tampil.

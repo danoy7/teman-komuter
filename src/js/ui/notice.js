@@ -27,7 +27,7 @@ function nRender() {
     : '';
   $('nls').innerHTML = act.length
     ? act.map(SIAP ? SIAP.nCard : (n) => `<h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>`).join('')
-    : '<p class="n">Tidak ada pemberitahuan saat ini. Aplikasi ini tidak memantau gangguan dan keterlambatan; lihat kci.id atau akun @commuterline.</p>';
+    : '<p class="n">Tidak ada pemberitahuan saat ini.</p>';
   $('nsrc').textContent = NTC.updated ? `Diperbarui ${fdate(NTC.updated)}.` : '';
   if (NTC.items.length) petaAtas(); // ruang petanya berkurang
 }

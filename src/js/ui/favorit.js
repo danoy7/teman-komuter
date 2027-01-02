@@ -8,8 +8,7 @@ const favAt = (a, b) => FAV.findIndex((r) => (r.a == a && r.b == b) || (r.a == b
 const HAB = LS.get('arah', null) || {};
 const half = () => +(opMin(nowMin()) >= 720);
 const hab = (a, b, h) => HAB[a + '-' + b]?.[h] || 0;
-function arah({ a, b }) {
-  const h = half();
+function arah({ a, b }, h = half()) {
   const s = (x, y) => hab(x, y, h) + hab(y, x, 1 - h);
   return s(b, a) - s(a, b) > 1 ? { a: b, b: a } : { a, b };
 }
@@ -20,7 +19,7 @@ function favUi() {
   $('fav').title = on ? 'Hapus dari rute favorit' : 'Simpan sebagai rute favorit';
   $('favs').hidden = !FAV.length;
   petaAtas();
-  $('favl').innerHTML = FAV.map(arah)
+  $('favl').innerHTML = FAV.map((r) => arah(r))
     .map(({ a, b }, n) => {
       const [x, y] = [esc(N[a]), esc(N[b])];
       return `<li><button type="button" data-n="${n}"><span>${x} → ${y}</span><small></small></button><button type="button" class="fvr" data-n="${n}" data-r="1" aria-label="Arah sebaliknya: ${y} → ${x}">⇄</button></li>`;

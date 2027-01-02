@@ -203,7 +203,7 @@ export const buka = async (t, d, isi, opt) => {
 export const rute = async (p) => [await p.textContent('#a b'), await p.textContent('#b b')];
 // Rute BKS–SUD milik pengguna lama, dengan formulir terbuka
 export const lama = (t = '07:20:00', d = '2026-12-08', isi = {}, opt) =>
-  buka(t, d, { last: { a: 'BKS', b: 'SUD' }, baru: '2027-01-02', sapa: 1, ...isi }, opt);
+  buka(t, d, { last: { a: 'BKS', b: 'SUD' }, baru: '2027-01-03', sapa: 1, ...isi }, opt);
 export const muatUlang = async (p) => {
   await p.reload();
   await p.waitForSelector('main:not(.booting)');

@@ -186,7 +186,7 @@ await check(
     assert.equal(await p.textContent(`#pbd .fbr[data-no="${no}"] .stt`), 'Sekarang');
     await p.click('#jb');
     await maju(p, 6);
-    const letak = (await p.textContent('#jz')).match(/^KA (menuju|berhenti di) ([^·]+) /);
+    const letak = (await p.textContent('#jz')).match(/^KA (mendekati|berhenti di) ([^·]+) /);
     assert.ok(letak, await p.textContent('#jz'));
     assert.ok((await p.textContent('#jd .trs')).includes(letak[2]), 'kartu dan daftar sama');
     assert.ok((await p.locator('#jg .lalu').count()) > 0, 'stasiun yang sudah lewat terisi');
@@ -228,7 +228,7 @@ await check('Mode Perjalanan: KA Belum Datang, Saya Sudah Naik, dan Samakan stas
   // Penumpang melihat KA-nya ternyata baru berhenti di Kranji
   const kranji = await p.locator('#jy option', { hasText: 'Kranji' }).getAttribute('value');
   await p.selectOption('#jy select', kranji);
-  assert.match(await p.textContent('#jz'), /^KA menuju Cakung/, 'langkah sesudah Kranji');
+  assert.match(await p.textContent('#jz'), /^KA mendekati Cakung/, 'langkah sesudah Kranji');
   assert.match(await p.textContent('#jn'), /^1\d menit$/);
   assert.equal(await p.inputValue('#jy select'), '', 'siap dipakai lagi');
   await p.context().close();
@@ -250,7 +250,7 @@ await check('Mode Perjalanan: keterlambatan sama di Peta dan Per Stasiun', async
   assert.match(await baris.locator('ol li').first().textContent(), /^17\.07/);
   await p.click('#jb');
   await maju(p, 14);
-  const [, stasiun] = (await p.textContent('#jz')).match(/^KA (?:menuju|berhenti di) ([^·]+) /);
+  const [, stasiun] = (await p.textContent('#jz')).match(/^KA (?:mendekati|berhenti di) ([^·]+) /);
   await p.click('#mn [data-m="vp"]');
   await p.locator(`.mt[data-no="${no}"]`).dispatchEvent('click');
   await p.waitForSelector('#mpi .mis');
