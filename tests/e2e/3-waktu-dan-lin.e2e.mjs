@@ -10,6 +10,7 @@ import {
   fakeTiles,
   fresh,
   jam,
+  lama,
   openForm,
   server,
   tenang,
@@ -1064,6 +1065,24 @@ await check(
     await p.context().close();
   },
 );
+
+await check('Tiba Sebelum: KA langsung tidak disebut pindah KA', async () => {
+  const p = await lama('17:10:00', '2027-01-02', { last: { a: 'BBT', b: 'SBI' } });
+  await waktu(p);
+  await p.click('#tmk [data-k="a"]');
+  await p.fill('#t3', '19:15');
+  await p.click('#go');
+  assert.equal(await p.textContent('#s'), '2 jadwal, dari yang waktu tibanya paling dekat');
+  assert.match(await p.locator('#o').innerText(), /KA 464[^]*14\.38[^]*KA 470/);
+  // Rute yang memang harus pindah KA tetap disebut begitu
+  const q = await lama('17:10:00', '2027-01-04', { last: { a: 'BKS', b: 'BOO' } });
+  await waktu(q);
+  await q.click('#tmk [data-k="a"]');
+  await q.click('#go');
+  assert.match(await q.textContent('#s'), /^Tidak ada KA langsung\. Pilihan dengan pindah KA:$/);
+  await p.context().close();
+  await q.context().close();
+});
 
 await check(
   'rute jauh: ke JIS dengan 4 KA, dan Tiba Sebelum untuk perjalanan lebih dari 3 jam',
