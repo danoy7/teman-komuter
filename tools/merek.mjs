@@ -35,8 +35,8 @@ await shot(
     background:radial-gradient(circle at 85% 75%,#2a9bdb,transparent 620px),linear-gradient(100deg,#0a3f94,#0b74c0)}
   .og .ha{width:2700px;height:273px;bottom:0;animation:none;mask-image:linear-gradient(90deg,transparent 56%,#000 80%)}</style>
   <div class="og">${logo}
-  <div style="font-size:44px;font-weight:600;line-height:1.35;margin-top:24px">Jadwal KRL dalam sekali lihat</div>
-  <div style="font-size:28px;margin-top:20px;opacity:.92">Delapan lin · Pindah KA · Posisi KA di peta · Aplikasi tidak resmi</div>${ka}</div>`,
+  <div style="font-size:44px;font-weight:600;line-height:1.35;margin-top:24px">Teman perjalanan Anda</div>
+  <div style="font-size:28px;margin-top:20px;opacity:.92">Jadwal KRL · Pindah KA · Posisi KA di peta · Aplikasi tidak resmi</div>${ka}</div>`,
   'public/og.jpg',
 );
 await b.close();

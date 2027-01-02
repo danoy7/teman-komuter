@@ -3,9 +3,8 @@
 ## Nama dan janji
 
 - Nama: **Teman Komuter**, juga di bawah ikon ponsel (keputusan pemilik, 30 Desember 2026; sebelumnya "Jadwal Commuter Line").
-- Tagline: **Jadwal KRL dalam sekali lihat** (keputusan pemilik, 2 Januari 2027; sebelumnya "Teman perjalanan Anda"). Jangan
-  menggantinya dengan kalimat yang menjanjikan ketepatan waktu atau posisi langsung. Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar.
-- Deskripsi (sama di `index.html` dan `manifest.webmanifest`): "Jadwal KRL dalam sekali lihat: delapan lin menurut Gapeka 2026, rute dengan pindah KA, panduan hingga tiba, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
+- Tagline: **Teman perjalanan Anda** (ditegaskan pemilik, 2 Januari 2027). Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar.
+- Deskripsi (sama di `index.html` dan `manifest.webmanifest`): "Teman perjalanan Anda: jadwal KRL delapan lin menurut Gapeka 2026, rute dengan pindah KA, panduan hingga tiba, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
 - Keterangan wajib di Bantuan dan pratinjau tautan: "Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter."
 - Jangan memakai logo KAI atau KAI Commuter. "Commuter Line" hanya ditulis untuk nama layanan, bukan
   nama aplikasi. Keterangan "Aplikasi tidak resmi" wajib tetap terlihat.

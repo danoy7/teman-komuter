@@ -104,7 +104,7 @@ test('identitas: satu nama, warna manifest sama dengan aplikasi, dan pratinjau t
   const css = readFileSync(new URL('../src/css/base.css', import.meta.url), 'utf8');
   assert.equal(m.name, 'Teman Komuter');
   assert.equal(m.short_name, m.name);
-  assert.ok(html.includes('Jadwal KRL dalam sekali lihat</small>'));
+  assert.ok(html.includes('Teman perjalanan Anda</small>'));
   // deskripsi pencarian, pratinjau tautan, dan manifest harus sama
   assert.equal(html.split(m.description).length, 3);
   assert.ok(html.includes(`<title>${m.name}`) && html.includes(`og:title" content="${m.name}"`));

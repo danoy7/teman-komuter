@@ -630,7 +630,7 @@ await check('layar awal: kepala menurut waktu, kartu utama, dan kabar', async ()
     const p = await fresh(t, d);
     await p.waitForSelector('#aw .uta');
     assert.equal(await p.getAttribute('html', 'data-langit'), langit);
-    assert.equal(await p.textContent('.hi small'), 'Jadwal KRL dalam sekali lihat');
+    assert.equal(await p.textContent('.hi small'), 'Teman perjalanan Anda');
     assert.equal(
       await p.getAttribute('meta[name="theme-color"]', 'content'),
       await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--hd1')),
