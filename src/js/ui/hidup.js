@@ -1,5 +1,5 @@
 // ===== Halaman pertama yang hidup (berkas terpisah, satu paket dengan ui/perjalanan.js) =====
-// Sambutan untuk pengguna baru, Hal Baru untuk pengguna lama, petunjuk sekali tampil, posisi KA di kartu
+// Sambutan untuk pengguna baru, Hal Baru di Bantuan, petunjuk sekali tampil, posisi KA di kartu
 // teratas. Semuanya hanya tersimpan di perangkat.
 const daftar = (k) => {
   const v = LS.get(k, []);
@@ -162,13 +162,10 @@ $('go').addEventListener('click', ingatArah);
 $('favl').addEventListener('click', ingatArah);
 $('aw').addEventListener('click', ingatArah);
 
-// ---- Sambutan (pengguna baru) atau Hal Baru (pengguna lama, sekali per pembaruan) ----
-if (LS.get('baru', '') != BARU) {
-  const lama = LS.get('last', null) || daftar('rute').length;
-  if (lama)
-    $('nban').insertAdjacentHTML(
-      'afterend',
-      `<div class="baru"><details><summary>Hal Baru pada Aplikasi</summary><ul>
+// ---- Hal Baru: bagian terakhir di Bantuan, tidak lagi di halaman utama ----
+[...document.querySelectorAll('#vh .bts')].at(-1).insertAdjacentHTML(
+  'afterend',
+  `<details class="bts baru"><summary><h3>Hal Baru pada Aplikasi</h3></summary><ul>
 <li><b>KA Terakhir</b> dua arah tampil sejak siang, dan jadwal <b>Besok Pagi</b> cukup satu ketukan pada malam hari.</li>
 <li><b>7 Hari ke Depan</b> di Pemberitahuan: hari libur dan hari yang jadwal rute Anda berbeda.</li>
 <li><b>Catatan Perjalanan</b> menampilkan KA yang biasa Anda naiki.</li>
@@ -176,16 +173,9 @@ if (LS.get('baru', '') != BARU) {
 <li><b>Sudah di dalam KA?</b> Pilih KA Anda di hasil pencarian, lalu langsung dipandu.</li>
 <li><b>Waktu Pindah KA</b> dapat diperpanjang menjadi minimal 10 menit.</li>
 <li><b>Nama Tempat</b>: cari Kota Tua, Monas, atau GBK, lalu pilih stasiunnya.</li>
-</ul></details><button type="button" data-tutup aria-label="Tutup Hal Baru pada Aplikasi">✕</button></div>`,
-    );
-  // Tampil sampai ditutup atau dibaca; pengguna baru tidak perlu melihatnya.
-  const sudah = () => LS.set('baru', BARU);
-  if (lama) {
-    const e = document.querySelector('.baru');
-    e.querySelector('[data-tutup]').addEventListener('click', sudah);
-    e.querySelector('details').addEventListener('toggle', sudah);
-  } else sudah();
-}
+</ul></details>`,
+);
+// ---- Sambutan untuk pengguna baru ----
 // Ikon tombol sambutan: lokasi (sama dengan di pemilih stasiun) dan penanda stasiun
 const IKS = [
   '<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
@@ -206,17 +196,27 @@ if (
     LS.set('sapa', 1);
     sapa.remove();
   };
+  let dari = ca();
   const tujuan = () =>
-    openPicker('Stasiun Tujuan', '', ca(), (c) => {
-      setStp($('b'), c);
-      refresh();
-      selesai();
-    });
+    openPicker(
+      'Stasiun Tujuan',
+      '',
+      dari,
+      (c) => {
+        setRoute(dari, c);
+        refresh();
+        selesai();
+      },
+      dari,
+    );
   const asal = () =>
     openPicker('Stasiun Asal', '', null, (c) => {
-      if (c == cb()) setStp($('b'), ca());
-      setStp($('a'), c);
-      refresh();
+      dari = c;
+      // Di wilayah lain, asalnya dipakai sesudah tujuannya dipilih
+      if (wilSt(c) == wilSt(cb())) {
+        setRoute(c, c == cb() ? ca() : cb());
+        refresh();
+      }
       sapa.querySelector('b').textContent = `Dari ${N[c]} mau ke mana?`;
       sapa.querySelector('div').innerHTML =
         `<button type="button" id="sp3">${IKS[1]}Pilih Tujuan</button>`;

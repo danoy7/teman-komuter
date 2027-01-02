@@ -62,17 +62,23 @@ $('je').onclick = () => {
 };
 // Penumpang turun lebih awal, terlewat stasiun, atau salah KA: rute baru dari stasiun tempat ia berada
 $('jr').onclick = () =>
-  openPicker('Stasiun Anda Sekarang', '', goal(), (c) => {
-    if (!trip) return;
-    const b = goal();
-    const j = backup(bestJourney, jaring(c, b), c, b, Math.ceil(tpNow()) + PINDAH);
-    if (!j) return pesan(`Tidak ada KA lagi dari ${N[c]} ke ${N[b]} hari ini.`);
-    const lama = potret();
-    // Perjalanan yang sudah tercatat tidak dicatat dua kali
-    trip = { ok: trip.ok, c: trip.c, d: trip.d, legs: j.legs, late: [] };
-    segar();
-    pesan(`Rute baru dari ${N[c]}.`, () => pulih(lama));
-  });
+  openPicker(
+    'Stasiun Anda Sekarang',
+    '',
+    goal(),
+    (c) => {
+      if (!trip) return;
+      const b = goal();
+      const j = backup(bestJourney, jaring(c, b), c, b, Math.ceil(tpNow()) + PINDAH);
+      if (!j) return pesan(`Tidak ada KA lagi dari ${N[c]} ke ${N[b]} hari ini.`);
+      const lama = potret();
+      // Perjalanan yang sudah tercatat tidak dicatat dua kali
+      trip = { ok: trip.ok, c: trip.c, d: trip.d, legs: j.legs, late: [] };
+      segar();
+      pesan(`Rute baru dari ${N[c]}.`, () => pulih(lama));
+    },
+    goal(),
+  );
 $('jk').hidden = !navigator.wakeLock;
 $('jk').onclick = () => {
   wantLock = !wantLock;

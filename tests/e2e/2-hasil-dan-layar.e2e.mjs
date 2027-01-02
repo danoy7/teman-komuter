@@ -577,7 +577,7 @@ await check('layar awal ringkas: tombol Lihat Jadwal terlihat tanpa menggulir', 
   assert.equal(await p.isVisible('#g'), false, 'Bekasi-Manggarai hanya punya KA langsung');
   // Menu Bantuan: bagian dilipat, yang pertama terbuka
   await p.locator('#vc [data-go="vh"]').click();
-  assert.equal(await p.locator('.bts').count(), 5);
+  assert.equal(await p.locator('.bts').count(), 6);
   assert.equal(await p.locator('.bts[open]').count(), 1);
   await p.context().close();
 });

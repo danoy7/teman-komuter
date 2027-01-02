@@ -99,15 +99,16 @@
 }
 
 /* ===== Peta di atas formulir (ponsel tegak, lihat petaAtas di ui/peta.js) =====
-   Peta diam di tempatnya, formulir naik menutupinya. Tingginya sisa layar sesudah kepala, formulir, dan kartu utama. */
+   Peta diam di tempatnya, formulir naik menutupinya. Tingginya sisa layar sesudah kepala, formulir, dan isi kartu utama
+   (jam, nomor, dan arah KA); garis posisi KA di bawahnya terlihat sesudah digulir. */
 .pta {
-  --atas: 566px;
+  --atas: 514px;
   position: sticky;
   top: 0;
   height: clamp(
-    96px,
+    120px,
     calc(100svh - var(--atas)),
-    380px
+    400px
   ); /* paling pendek di layar setinggi 640 px */
   margin: -20px -16px 0;
   background: var(--soft);
@@ -117,7 +118,7 @@ main:has(#vc:not([hidden]) .lbr) {
   max-width: none;
 }
 #vc:has(#nban > *) .pta {
-  --atas: 622px; /* ada bilah pemberitahuan */
+  --atas: 570px; /* ada bilah pemberitahuan */
 }
 #ptx,
 #ptx #mpbox {
@@ -174,7 +175,7 @@ main:has(#vc:not([hidden]) .lbr) {
   z-index: 3;
   min-height: calc(100svh - var(--mnh)); /* cukup untuk menutupi peta seluruhnya */
   margin: -16px -16px 0;
-  padding: 28px max(16px, calc(50% - 288px)) 0;
+  padding: 20px max(16px, calc(50% - 288px)) 0;
   border-radius: var(--r-l) var(--r-l) 0 0;
   background: var(--bg);
   box-shadow: var(--lift-2);

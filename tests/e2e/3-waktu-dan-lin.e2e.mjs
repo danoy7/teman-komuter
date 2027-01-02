@@ -841,6 +841,7 @@ await check(
     await p.waitForSelector('#ptx .mt', { state: 'attached' });
     assert.match(await p.textContent('#ptb'), /^\s*\d+ KA berjalan · perkiraan\s*Buka Peta ›/);
     assert.ok(await p.isVisible('.pta > a[href*="openstreetmap.org/copyright"]'));
+    assert.ok((await p.$eval('#pta', (e) => e.offsetHeight)) >= 200, 'tinggi peta');
     // Tombol utama dan jam KA terdekat terlihat tanpa menggulir
     const bawah = (s) => p.$eval(s, (e) => e.getBoundingClientRect().bottom);
     const menu = await p.$eval('#mn', (e) => e.getBoundingClientRect().top);
