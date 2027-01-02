@@ -359,16 +359,22 @@ body:has(main:not(.booting)) .hd {
 .hi {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 2px;
   min-width: 0;
 }
+/* Nama: logo tulisan (public/logo.svg). Huruf di sini hanya tampil bila gambarnya gagal dimuat. */
 .hi b {
-  /* setelan huruf besar atau huruf bawaan yang lebar: judul tidak melebihi layar */
-  font-size: min(var(--f-2xl), 9vw);
-  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  min-height: min(1.77rem, 10.6vw); /* tinggi kepala sama dengan nama yang ditulis biasa */
+  font-size: var(--f-xl);
   font-weight: 700;
   line-height: var(--l-rapat);
-  letter-spacing: -0.01em;
+}
+.hi img {
+  width: min(12.8rem, 100%); /* garis relnya berhenti sebelum badan KA */
+  height: auto;
 }
 .hi small {
   /* tagline; tinggi kepala tetap sama */

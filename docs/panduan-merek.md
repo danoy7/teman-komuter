@@ -3,8 +3,9 @@
 ## Nama dan janji
 
 - Nama: **Teman Komuter**, juga di bawah ikon ponsel (keputusan pemilik, 30 Desember 2026; sebelumnya "Jadwal Commuter Line").
-- Tagline: **Teman perjalanan Anda**. Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar.
-- Deskripsi (sama di `index.html` dan `manifest.webmanifest`): "Teman perjalanan Anda: jadwal KRL delapan lin menurut Gapeka 2026, rute dengan pindah KA, panduan hingga tiba, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
+- Tagline: **Jadwal KRL dalam sekali lihat** (keputusan pemilik, 2 Januari 2027; sebelumnya "Teman perjalanan Anda"). Jangan
+  menggantinya dengan kalimat yang menjanjikan ketepatan waktu atau posisi langsung. Tampil di bawah nama pada kepala aplikasi, kecuali di ponsel mendatar.
+- Deskripsi (sama di `index.html` dan `manifest.webmanifest`): "Jadwal KRL dalam sekali lihat: delapan lin menurut Gapeka 2026, rute dengan pindah KA, panduan hingga tiba, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
 - Keterangan wajib di Bantuan dan pratinjau tautan: "Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter."
 - Jangan memakai logo KAI atau KAI Commuter. "Commuter Line" hanya ditulis untuk nama layanan, bukan
   nama aplikasi. Keterangan "Aplikasi tidak resmi" wajib tetap terlihat.
@@ -95,7 +96,7 @@ teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang (batang grafik be
 
 ## Huruf dan sudut
 
-Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menolak ukuran di luar skala.
+Huruf bawaan perangkat (`system-ui`), kecuali nama aplikasi di kepala, yang berupa logo tulisan. Skala ada di `src/css/base.css`; tes menolak ukuran di luar skala.
 
 - Huruf: 13 (keterangan pendek), 15 (teks isi), 16, 18, 20, 24 px, ditulis dalam rem agar mengikuti setelan huruf
   browser. Ukuran 12 px hanya di dalam grafik, lencana kecil, dan atribusi peta.
@@ -247,6 +248,11 @@ Setiap layar menjawab satu pertanyaan dahulu; yang lain mengalah.
 
 ## Logo dan ikon
 
+- Logo tulisan: nama dengan huruf "o" pada "Komuter" sebagai titik stasiun dan garis rel yang menuju kereta. Hurufnya digambar
+  sendiri, bukan dari jenis huruf. `public/logo.svg` (putih, garis rel panjang) untuk kepala aplikasi, dan
+  `docs/logo-teman-komuter.svg` (`--tx`, garis rel pendek) untuk latar terang dan bahan promosi; di latar gelap ubah menjadi
+  putih. Selalu satu warna, tanpa bayangan, gradasi, atau gerak. Lebar minimal 110 px; di bawah itu tulis namanya biasa.
+- Kata "Teman Komuter" di dalam kalimat tetap ditulis biasa, bukan dengan logo.
 - Kereta di kepala (`src/index.html`, kelas `.ha`) mengikuti kereta di poster KA Tambahan Tahun Baru 2027: muka berwarna
   (`--ka` dan turunannya), badan samping tetap siluet yang memudar ke arah judul. Logo KAI di kacanya tidak ikut digambar.
   Pantograf di atapnya menempel pada kabel listrik; bila kabel digeser, geser juga pantografnya.

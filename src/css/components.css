@@ -389,12 +389,8 @@ details.pre .d {
 }
 @media (prefers-reduced-motion: reduce) {
   .trn,
-  .d .fill,
-  .d .fm {
+  .d .fill {
     transition: none;
-  }
-  .d .fm {
-    animation: none;
   }
 }
 
